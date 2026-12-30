@@ -1483,7 +1483,6 @@
     $('#cdadd').addEventListener('click', addCountdown);
     $('#cdsave').addEventListener('click', saveCountdown);
     $('#petnamesave').addEventListener('click', petSaveName);
-    $('#setbtn').addEventListener('click', function () { openSheet('set'); });
     $('#sheetx').addEventListener('click', closeSheet);
     $('#sheet').addEventListener('click', function (e) { if (e.target.id === 'sheet') closeSheet(); });
     $('#notifallow').addEventListener('click', askNotifications);
