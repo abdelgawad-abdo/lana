@@ -1980,6 +1980,23 @@
   function showBanners() { paintBanners(); }
 
   function openHelp() { $('#helpsheet').classList.add('on'); }
+  function testPushNow() {
+    if (!swReg) { toast('لسه بنجهز… جرب تاني'); return; }
+    sb.auth.getSession().then(function (r) {
+      var tok = r.data && r.data.session && r.data.session.access_token;
+      if (!tok) { toast('محتاج تدخل تاني'); return; }
+      fetch(CFG.url + '/functions/v1/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: CFG.anon, Authorization: 'Bearer ' + tok },
+        body: JSON.stringify({ selfTest: true })
+      }).then(function (x) { return x.json(); }).then(function (d) {
+        if (!d || !d.results || !d.results.length) { toast('مفيش اشتراك إشعارات متسجل على الجهاز ده'); return; }
+        var r0 = d.results[0];
+        if (r0.ok) toast('اتبعت (كود ' + r0.status + ') — اقفل التطبيق واستنى');
+        else toast('الخدمة رفضت (كود ' + r0.status + ')');
+      }).catch(function () { toast('الاختبار مش راضي يبعت'); });
+    });
+  }
 
   var deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', function (e) {
@@ -2034,6 +2051,7 @@
     $('#installhelp').addEventListener('click', openHelp);
     $('#helpbtn').addEventListener('click', openHelp);
     $('#helpclose').addEventListener('click', function () { $('#helpsheet').classList.remove('on'); });
+    $('#pushtest').addEventListener('click', testPushNow);
     $('#helpsheet').addEventListener('click', function (e) { if (e.target.id === 'helpsheet') $('#helpsheet').classList.remove('on'); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
       b.addEventListener('click', function () {
