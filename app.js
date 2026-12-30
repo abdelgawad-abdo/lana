@@ -155,13 +155,21 @@
     ['سؤال النهاردة مستنيك: ', 'سؤال النهاردة مستنياكي: '],
     ['حالتك: ', 'حالتك: ']
   ];
+  GP.push(['بتعملي إيه؟', 'بتعمل إيه؟']);
+  GP.push(['حالتك دلوقتي', 'حالتك دلوقتي']);
+  function normAr(x) {
+    return String(x).replace(/[\u064B-\u0652\u0670\u0640\u200f\u200e]/g, '')
+      .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/\s+/g, ' ').trim();
+  }
   var GF = {}, GM = {};
-  GP.forEach(function (p) { GF[p[0]] = p[1]; GM[p[1]] = p[0]; });
+  GP.forEach(function (p) { GF[normAr(p[0])] = p[1]; GM[normAr(p[1])] = p[0]; });
   function fixG(str) {
     if (!me || !str) return str;
     var t = String(str).trim();
     if (!t) return str;
-    var r = me.who === 'abouda' ? GF[t] : GM[t];
+    var k = normAr(t);
+    var r = me.who === 'abouda' ? GF[k] : GM[k];
     if (r !== undefined) return String(str).replace(t, r);
     var out = String(str);
     for (var i = 0; i < GSUB.length; i++) {
