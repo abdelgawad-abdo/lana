@@ -4,22 +4,22 @@
   var $ = function (s) { return document.querySelector(s); };
   var NAMES = { abouda: 'عبوده', shosho: 'شوشو' };
   var STATUS = [
-    { k: 'bzakr', t: 'بذاكر', s: 'book' },
-    { k: 'bla3b', t: 'بلعب', s: 'game' },
-    { k: 'bakol', t: 'باكل', s: 'plate' },
-    { k: 'bashrab', t: 'بشرب', s: 'cup' },
-    { k: 'naem', t: 'نايم', s: 'moon' },
-    { k: 'shoghl', t: 'في الشغل', s: 'case' },
-    { k: 'tareeq', t: 'في الطريق', s: 'road' },
-    { k: 'mashghoul', t: 'مشغول', s: 'clock' },
-    { k: 'fadi', t: 'فاضي', s: 'leaf' },
-    { k: 'ta3ban', t: 'تعبان', s: 'battery' },
-    { k: 'marid', t: 'مريض', s: 'thermo' },
-    { k: 'mabsout', t: 'مبسوط', s: 'sun' },
-    { k: 'mshtaq', t: 'مشتاقلك', s: 'heart' },
-    { k: 'zah2an', t: 'زهقان', s: 'cloud' },
-    { k: 'btrn', t: 'بتمرن', s: 'gym' },
-    { k: 'filbait', t: 'في البيت', s: 'home' }
+    { k: 'bzakr', t: 'بذاكر', s: 'book', c: '150,172,205' },
+    { k: 'bla3b', t: 'بلعب', s: 'game', c: '203,160,214' },
+    { k: 'bakol', t: 'باكل', s: 'plate', c: '228,172,118' },
+    { k: 'bashrab', t: 'بشرب', s: 'cup', c: '126,186,190' },
+    { k: 'naem', t: 'نايم', s: 'moon', c: '134,144,196' },
+    { k: 'shoghl', t: 'في الشغل', s: 'case', c: '204,178,132' },
+    { k: 'tareeq', t: 'في الطريق', s: 'road', c: '146,196,172' },
+    { k: 'mashghoul', t: 'مشغول', s: 'clock', c: '221,142,118' },
+    { k: 'fadi', t: 'فاضي', s: 'leaf', c: '172,190,140' },
+    { k: 'ta3ban', t: 'تعبان', s: 'battery', c: '192,168,138' },
+    { k: 'marid', t: 'مريض', s: 'thermo', c: '203,152,157' },
+    { k: 'mabsout', t: 'مبسوط', s: 'sun', c: '236,201,120' },
+    { k: 'mshtaq', t: 'مشتاقلك', s: 'heart', c: '232,142,162' },
+    { k: 'zah2an', t: 'زهقان', s: 'cloud', c: '152,162,172' },
+    { k: 'btrn', t: 'بتمرن', s: 'gym', c: '166,192,150' },
+    { k: 'filbait', t: 'في البيت', s: 'home', c: '212,182,152' }
   ];
   var ICON = {
     book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/>',
@@ -272,6 +272,12 @@
     setInterval(function () { if (channel) channel.track({ at: new Date().toISOString() }); }, 25000);
   }
 
+  function tickStatus() {
+    if (myProfile && myProfile.status_key) $('#heroAgo').textContent = myProfile.status_at ? since(myProfile.status_at) : '';
+    if (otherProfile && otherProfile.status_key) $('#otago').textContent = otherProfile.status_at ? '· ' + since(otherProfile.status_at) : '';
+  }
+  setInterval(tickStatus, 30000);
+
   function touchSeen() {
     sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', me.id).then(function () {});
     setInterval(function () {
@@ -433,25 +439,37 @@
     });
   }
 
+  var heroKey = null;
   function paintSlots() {
-    var o = otherProfile, nm = NAMES[other] || 'شوشو';
+    var o = otherProfile, nm = NAMES[other] || 'شوشو', mp = myProfile || {};
+    var mst = mp.status_key ? statusByKey(mp.status_key) : null;
+    var hero = $('#hero');
+    hero.style.setProperty('--acc', mst ? mst.c : '226,196,139');
+    hero.classList.toggle('empty', !mst);
+    $('#heroIc').innerHTML = icon(mst ? mst.s : 'heart');
+    $('#heroWord').textContent = mst ? (mp.status_text || mst.t) : 'اختار حالتك من تحت';
+    $('#heroAgo').textContent = mst ? (mp.status_at ? since(mp.status_at) : '') : 'لمسة واحدة وتبقى';
+    var hk = mp.status_key || '';
+    if (heroKey !== null && hk !== heroKey) {
+      var f = $('#heroFace'); f.classList.remove('swap'); void f.offsetWidth; f.classList.add('swap');
+    }
+    heroKey = hk;
+
     $('#otname').textContent = nm;
     $('#otav').textContent = other === 'abouda' ? 'ع' : 'ش';
-    var box = $('#otstate');
     if (o && o.status_key) {
       var st = statusByKey(o.status_key);
-      box.innerHTML = icon(st ? st.s : 'heart') + '<b>' + esc(o.status_text || (st ? st.t : '')) + '</b>';
-      $('#otago').textContent = o.status_at ? since(o.status_at) : '';
-      $('#oslot').classList.add('live');
+      $('#otstate').textContent = o.status_text || (st ? st.t : '');
+      $('#otago').textContent = o.status_at ? '· ' + since(o.status_at) : '';
     } else {
-      box.innerHTML = '<span class="fb">' + (o && o.last_seen ? 'مش هنا دلوقتي · آخر مرة ' + since(o.last_seen) : 'لسه مكتبتش حالتها') + '</span>';
+      $('#otstate').textContent = o && o.last_seen ? 'مش هنا دلوقتي' : 'لسه مكتبتش حالتها';
       $('#otago').textContent = '';
-      $('#oslot').classList.remove('live');
     }
+
     var grid = $('#slotgrid'), html = '';
     STATUS.forEach(function (st) {
-      var on = myProfile && myProfile.status_key === st.k;
-      html += '<button class="slot' + (on ? ' on' : '') + '" data-k="' + st.k + '">' + icon(st.s) + '<span>' + st.t + '</span></button>';
+      var on = mp.status_key === st.k;
+      html += '<button class="slot' + (on ? ' on' : '') + '" data-k="' + st.k + '" style="--sc:' + st.c + '">' + icon(st.s) + '<span>' + st.t + '</span></button>';
     });
     grid.innerHTML = html;
     Array.prototype.forEach.call(grid.querySelectorAll('button'), function (b) {
