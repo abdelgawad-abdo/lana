@@ -1832,6 +1832,7 @@
 
   function start() {
     wireAll();
+    startGender();
     var raw = store(STORE);
     if (!raw) { callGate({ action: 'status' }).then(function (r) { gateReady = !!(r.data && r.data.ready); }); return; }
     var saved;
