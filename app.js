@@ -1707,7 +1707,7 @@
     $('#radiosub').textContent = sub;
     $('#radiolive').textContent = playing ? 'على الهوا' : '';
     $('#radiolive').classList.toggle('on', playing);
-    if (!a.paused) { $('#radiobar').firstChild.style.width = Math.round((a.currentTime / (a.duration || 1)) * 100) + '%'; }
+    if (!a.paused) { $('#radiobar').style.width = Math.round((a.currentTime / (a.duration || 1)) * 100) + '%'; }
   }
   function loadRadio() {
     sb.from('radio').select('id,playing,pos,track,by,updated_at').eq('id', 1).maybeSingle().then(function (r) {
@@ -1759,7 +1759,7 @@
     if (a) {
       a.addEventListener('timeupdate', function () {
         var bar = $('#radiobar');
-        if (bar && bar.firstChild && a.duration) bar.firstChild.style.width = Math.round((a.currentTime / a.duration) * 100) + '%';
+        if (bar && a.duration) bar.style.width = Math.round((a.currentTime / a.duration) * 100) + '%';
       });
       a.addEventListener('play', function () { $('#radiocard').classList.add('on'); });
       a.addEventListener('pause', function () { $('#radiocard').classList.remove('on'); });
