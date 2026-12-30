@@ -601,3 +601,33 @@ h2.sec{font-family:"Aref";font-size:22px;color:var(--gold);text-align:right;marg
 
 #inotspacer{height:0;transition:height .3s cubic-bezier(.2,.8,.25,1)}
 #inotspacer.on{height:78px}
+
+/* ---------- spotify playlist ---------- */
+.spcard{border:1px solid rgba(226,196,139,.28);border-radius:22px;padding:14px;margin-bottom:16px;
+  background:linear-gradient(160deg,rgba(42,14,22,.72),rgba(24,10,16,.88))}
+.spbadge{font-size:9.5px;letter-spacing:.1em;color:#9ee6b6;border:1px solid rgba(30,215,96,.32);
+  border-radius:999px;padding:2px 8px;background:rgba(30,215,96,.08)}
+.spembed{border-radius:14px;overflow:hidden;background:#121212;margin-bottom:12px}
+.spembed iframe{display:block;width:100%;border:0}
+.splist{list-style:none;margin:0;padding:0}
+.splist li{border-bottom:1px solid rgba(255,255,255,.06)}
+.splist li:last-child{border-bottom:0}
+.splist a{display:flex;align-items:center;gap:10px;padding:9px 2px;text-decoration:none;min-height:44px}
+.splist a:active{background:rgba(255,255,255,.04)}
+.splist .n{flex:0 0 22px;text-align:center;font-size:11px;color:var(--gold);opacity:.75}
+.splist .tt{flex:1;min-width:0;font-size:13px;color:#f4e9da;line-height:1.35;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.splist .ar{font-size:10.5px;color:var(--dim);max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.splist .pl{flex:0 0 14px;opacity:.5}
+.splist .pl svg{width:14px;height:14px;stroke:var(--gold);fill:none;stroke-width:2}
+.spopen{display:block;text-align:center;text-decoration:none;font-size:12px;color:#9ee6b6;
+  border:1px solid rgba(30,215,96,.28);border-radius:12px;padding:9px;margin-top:10px;background:rgba(30,215,96,.07)}
+
+.splist .sprow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;
+  padding:9px 2px;min-height:44px;text-align:right;font:inherit;color:inherit;cursor:pointer}
+.splist .sprow .tt{color:#f7ecdc}
+.splist li.local .n{color:#9ee6b6}
+.splist .sp-ic-pause{display:none}
+.splist li.local.on .sp-ic-play{display:none}
+.splist li.local.on .sp-ic-pause{display:block}
+.splist li.local.on .tt{color:#9ee6b6}
