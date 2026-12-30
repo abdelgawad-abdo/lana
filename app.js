@@ -150,6 +150,8 @@
         loadLines();
         loadRecap();
         loadLists();
+        loadJar();
+        loadSafa();
         live();
         touchSeen();
         initPush();
@@ -238,6 +240,9 @@
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'letters' }, function () { loadLetters(); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'lists' }, function () { loadLists(); })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'jar_answers' }, function (p) {
+        if (p.new) { loadJar(); loadSafa(); }
+      })
       .on('presence', { event: 'sync' }, function () {
         var st = channel.presenceState();
         otherOnline = Object.keys(st).some(function (k) { return k === other && st[k] && st[k].length; });
@@ -834,6 +839,136 @@
     });
   }
 
+  /* ---------- question jar + safa ---------- */
+  var JAR = [
+    'إيه أول حاجة في يومك بتفكر فيها؟',
+    'إيه اللي نفسك تسمعه من حد دلوقتي؟',
+    'إيه أكتر حاجة بتخاف منها ومقولتهاش؟',
+    'إيه أكتر حاجة بتحبها في نفسك؟',
+    'إيه اللي بتعمله لما تزعل وانت لوحدك؟',
+    'إيه أحلى ذكرى من غير ما تحكيها لأي حد؟',
+    'إيه الحاجة اللي نفسك تتغير فيك؟',
+    'إيه أكتر حاجة بتطمنك؟',
+    'إيه اللي نفسك يحصل السنة الجاية؟',
+    'إيه الحاجة اللي بتفتخر إنك عملتها؟',
+    'إيه أكتر حاجة بتحس إن محدش فاهمها فيك؟',
+    'إيه اللي بتحس إنك محتاج تقوله ومحدش سامعك؟',
+    'إيه أحلى حاجة حد قالهالك؟',
+    'إيه اللي نفسك تعمله معايا ومش قلته؟',
+    'إيه الحاجة اللي بتخليك تحس إنك في مكانك الصح؟',
+    'إيه أكتر وقت حسيت فيه إنك كبير؟',
+    'إيه اللي نفسك تسامح نفسك عليه؟',
+    'إيه الحاجة اللي بتعمله وبتخليك مرتاح؟',
+    'إيه أكتر حاجة نفسك أقولها ليك؟',
+    'إيه اللي نفسك يبقى بينا بعد سنين؟'
+  ];
+  var SAFAA = [
+    'إيه أكتر حاجة نفسك أسمعها منك دلوقتي؟',
+    'إيه الحاجة اللي نفسك تفهمها عني ومش سألتني عنها؟',
+    'إيه أكتر لحظة حسيت فيها إنك عايز تسيب كل حاجة وتيجي؟',
+    'إيه اللي نفسك نغيروا فينا؟',
+    'إيه الحلم اللي نفسك نبدأ فيه بكرة الصبح؟'
+  ];
+  var jarRow = null, jarAns = [], safaRows = [];
+
+  function loadJar() {
+    sb.from('jar').select('id,question,by,created_at,kind').eq('kind', 'jar').order('id', { ascending: false }).limit(1).then(function (r) {
+      jarRow = (r.data && r.data[0]) || null;
+      if (!jarRow) { $('#jarq').textContent = 'لسه مسحبتوش سؤال. دوس سحب.'; $('#jaranswers').innerHTML = ''; return; }
+      $('#jarq').textContent = jarRow.question;
+      sb.from('jar_answers').select('who,answer').eq('jar_id', jarRow.id).then(function (r2) {
+        jarAns = r2.data || [];
+        paintJar();
+      });
+    });
+  }
+
+  function paintJar() {
+    var mine = jarAns.find(function (x) { return x.who === me.who; });
+    var theirs = jarAns.find(function (x) { return x.who !== me.who; });
+    var box = $('#jaranswers');
+    if (mine && theirs) {
+      box.innerHTML = '<div class="a"><div class="w">' + NAMES[me.who] + '</div><div class="t">' + esc(mine.answer) + '</div></div>' +
+        '<div class="a"><div class="w">' + NAMES[theirs.who] + '</div><div class="t">' + esc(theirs.answer) + '</div></div>';
+      $('#jarlock').textContent = 'اتفتح، دي إجابتكوا إنتوا الاتنين';
+      $('#jarin').value = '';
+    } else if (mine) {
+      box.innerHTML = '<div class="a mine"><div class="w">إجابتك · مقفولة</div><div class="t">' + esc(mine.answer) + '</div></div>';
+      $('#jarlock').textContent = 'مستني إجابتها…';
+      $('#jarin').value = '';
+    } else {
+      box.innerHTML = '';
+      $('#jarlock').textContent = theirs ? 'هي جاوبت، وإجابتها مقفولة لحد ما تجاوب' : '';
+    }
+  }
+
+  function drawJar() {
+    var q = JAR[Math.floor(Math.random() * JAR.length)];
+    sb.from('jar').insert({ question: q, by: me.who, kind: 'jar', day: todayKey() }).then(function (r) {
+      if (r.error) { toast('مش عارف أسحب'); return; }
+      toast('سحبت سؤال');
+      loadJar();
+      send('سحبت سؤال من الجرة: ' + q, 'dq');
+    });
+  }
+
+  function saveJar() {
+    if (!jarRow) { toast('اسحب سؤال الأول'); return; }
+    var v = ($('#jarin').value || '').trim();
+    if (!v) { toast('اكتب إجابتك'); return; }
+    sb.from('jar_answers').upsert({ jar_id: jarRow.id, who: me.who, answer: v }, { onConflict: 'jar_id,who' }).then(function (r) {
+      if (r.error) { toast('مش عارف أحفظ'); return; }
+      jarAns = jarAns.filter(function (x) { return x.who !== me.who; }).concat([{ who: me.who, answer: v }]);
+      paintJar();
+      toast('اتقفلت ✓');
+    });
+  }
+
+  function loadSafa() {
+    sb.from('jar').select('id,question').eq('kind', 'safa').eq('day', todayKey()).order('id', { ascending: true }).then(function (r) {
+      safaRows = r.data || [];
+      if (!safaRows.length) { $('#safalist').innerHTML = ''; $('#safastart').classList.remove('hidden'); return; }
+      $('#safastart').classList.add('hidden');
+      sb.from('jar_answers').select('jar_id,who,answer').in('jar_id', safaRows.map(function (x) { return x.id; })).then(function (r2) {
+        var ans = r2.data || [];
+        var html = '';
+        safaRows.forEach(function (row, i) {
+          var mine = ans.find(function (x) { return x.jar_id === row.id && x.who === me.who; });
+          var theirs = ans.find(function (x) { return x.jar_id === row.id && x.who !== me.who; });
+          html += '<div class="sf"><div class="q">' + ar(i + 1) + '. ' + esc(row.question) + '</div>';
+          if (mine && theirs) {
+            html += '<div class="ans"><b>' + NAMES[me.who] + '</b>' + esc(mine.answer) + '</div>' +
+              '<div class="ans"><b>' + NAMES[theirs.who] + '</b>' + esc(theirs.answer) + '</div>';
+          } else if (mine) {
+            html += '<div class="ans" style="opacity:.7"><b>إجابتك · مقفولة</b>' + esc(mine.answer) + '</div>';
+          } else if (theirs) {
+            html += '<div class="ans" style="opacity:.55"><b>' + NAMES[theirs.who] + ' جاوبت</b>مقفولة لحد ما تجاوب</div>';
+          }
+          if (!mine) html += '<input data-jar="' + row.id + '" placeholder="إجابتك…">';
+          html += '</div>';
+        });
+        $('#safalist').innerHTML = html;
+        Array.prototype.forEach.call(document.querySelectorAll('#safalist input'), function (inp) {
+          inp.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter') return;
+            var v = (inp.value || '').trim(); if (!v) return;
+            sb.from('jar_answers').upsert({ jar_id: Number(inp.getAttribute('data-jar')), who: me.who, answer: v }, { onConflict: 'jar_id,who' })
+              .then(function () { loadSafa(); });
+          });
+        });
+      });
+    });
+  }
+
+  function startSafa() {
+    var rows = SAFAA.map(function (q) { return { question: q, by: me.who, kind: 'safa', day: todayKey() }; });
+    sb.from('jar').insert(rows).then(function (r) {
+      if (r.error) { toast('مش عارف أبدأ'); return; }
+      loadSafa();
+      send('قعدة صفا بدأت، خمس أسئلة مستنياك', 'dq');
+    });
+  }
+
   /* ---------- shared lists ---------- */
   var listRows = [];
 
@@ -1293,6 +1428,9 @@
     $('#photofile').addEventListener('change', function (e) { uploadPhotos(e.target.files); });
     $('#linesave').addEventListener('click', saveLine);
     $('#wishadd').addEventListener('click', function () { addItem('wish', '#wishin'); });
+    $('#jardraw').addEventListener('click', drawJar);
+    $('#jarsend').addEventListener('click', saveJar);
+    $('#safastart').addEventListener('click', startSafa);
     $('#todoadd').addEventListener('click', function () { addItem('todo', '#todoin'); });
     $('#lseal').addEventListener('click', sealLetter);
     $('#lclose').addEventListener('click', function () { $('#lsheet').classList.remove('on'); });
