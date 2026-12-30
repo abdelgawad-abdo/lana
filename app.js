@@ -150,10 +150,9 @@
     ['قادرة', 'قادر']
   ];
   var GSUB = [
-    ['سحبت سؤال من الجرة: ', 'سحبتي سؤال من الجرة: '],
-    ['سحبت سؤال', 'سحبتي سؤال'],
-    ['سؤال النهاردة مستنيك: ', 'سؤال النهاردة مستنياكي: '],
-    ['حالتك: ', 'حالتك: ']
+    ['سحبتي سؤال من الجرة: ', 'سحبت سؤال من الجرة: '],
+    ['سحبتي سؤال', 'سحبت سؤال'],
+    ['سؤال النهاردة مستنياكي: ', 'سؤال النهاردة مستنيك: ']
   ];
   GP.push(['بتعملي إيه؟', 'بتعمل إيه؟']);
   GP.push(['حالتك دلوقتي', 'حالتك دلوقتي']);
@@ -187,8 +186,9 @@
     while ((n = walker.nextNode())) {
       var v = n.nodeValue;
       if (!v || !/[\u0600-\u06FF]/.test(v)) continue;
+      if (n.__gdone === v) continue;
       var nv = fixG(v);
-      if (nv !== v) n.nodeValue = nv;
+      if (nv !== v) { n.nodeValue = nv; n.__gdone = nv; } else { n.__gdone = v; }
     }
     var els = root.querySelectorAll ? root.querySelectorAll('[placeholder],[aria-label],[title]') : [];
     Array.prototype.forEach.call(els, function (el) {
@@ -200,22 +200,30 @@
       });
     });
   }
-  var genderStarted = false;
+  var genderStarted = false, genderQueued = false;
   function startGender() {
     if (genderStarted) return;
     if (!me) { setTimeout(startGender, 250); return; }
     genderStarted = true;
     genderPass(document.body);
     var mo = new MutationObserver(function (muts) {
+      if (genderQueued) return;
+      var roots = [];
       for (var i = 0; i < muts.length; i++) {
         var m = muts[i];
-        if (m.type === 'characterData') { genderPass(m.target.parentNode || m.target); continue; }
+        if (m.type === 'characterData') { roots.push(m.target.parentNode || m.target); continue; }
         for (var j = 0; j < m.addedNodes.length; j++) {
           var node = m.addedNodes[j];
-          if (node.nodeType === 3) genderPass(node.parentNode || node);
-          else if (node.nodeType === 1) genderPass(node);
+          if (node.nodeType === 3) roots.push(node.parentNode || node);
+          else if (node.nodeType === 1) roots.push(node);
         }
       }
+      if (!roots.length) return;
+      genderQueued = true;
+      requestAnimationFrame(function () {
+        genderQueued = false;
+        for (var k = 0; k < roots.length && k < 20; k++) genderPass(roots[k]);
+      });
     });
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
