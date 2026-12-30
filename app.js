@@ -40,6 +40,174 @@
     home: '<path d="M3 10.5 12 3.5l9 7"/><path d="M5.5 9.5V20h13V9.5"/>'
   };
   function g(m, f) { return me && me.who === 'abouda' ? m : f; }
+
+  /* ---------- in-app notifications ---------- */
+  var inotQ = [], inotBusy = false;
+  function inotTop() {
+    if (view === 'home') {
+      var h = $('#hero');
+      if (h) { var r = h.getBoundingClientRect(); if (r.bottom > 0) return Math.round(r.bottom + 10); }
+    }
+    return 12;
+  }
+  function inotify(o) { inotQ.push(o); pumpInot(); }
+  function pumpInot() {
+    if (inotBusy || !inotQ.length) return;
+    var box = $('#inot'); if (!box) return;
+    inotBusy = true;
+    var it = inotQ.shift();
+    box.style.top = 'calc(env(safe-area-inset-top) + ' + inotTop() + 'px)';
+    box.innerHTML = '<div class="inot-card">' +
+      '<span class="inot-ic">' + icon(it.ic || 'heart') + '</span>' +
+      '<span class="inot-tx"><span class="inot-t">' + esc(it.t) + '</span>' +
+      (it.b ? '<span class="inot-b">' + esc(it.b) + '</span>' : '') + '</span>' +
+      '<button class="inot-x">×</button></div>';
+    var card = box.firstChild, closed = false;
+    function close() {
+      if (closed) return; closed = true;
+      card.classList.add('out');
+      setTimeout(function () { box.innerHTML = ''; inotBusy = false; pumpInot(); }, 260);
+    }
+    card.addEventListener('click', function (e) {
+      var isX = e.target && e.target.classList && e.target.classList.contains('inot-x');
+      close();
+      if (!isX && it.view) go(it.view);
+    });
+    setTimeout(close, it.ms || 4200);
+  }
+  function whoIs(slug) { return NAMES[slug] || (slug === 'abouda' ? 'عبوده' : 'شوشو'); }
+
+  /* ---------- gendered copy (one source of truth) ---------- */
+  var GP = [
+    ['اختاري حالتك من تحت', 'اختار حالتك من تحت'],
+    ['اختاري ووصلها على طول', 'اختار ووصلها على طول'],
+    ['ابدأي الكلام من «كلامنا»', 'ابدأ الكلام من «كلامنا»'],
+    ['فعّلي', 'فعّل'],
+    ['فعّلي الإشعارات عشان «وحشتيني» وكلامي يوصلك على طول.', 'فعّل الإشعارات عشان «وحشتيني» وكلامي يوصلك على طول.'],
+    ['ثبتي المكان على الشاشة، يبقى زي التطبيق بالظبط.', 'ثبّت المكان على الشاشة، يبقى زي التطبيق بالظبط.'],
+    ['ثبتيه', 'ثبّته'],
+    ['إزاي تفعّليها', 'إزاي تفعّلها'],
+    ['إزاي تفعّليها؟', 'إزاي تفعّلها؟'],
+    ['نزّلي التطبيق', 'نزّل التطبيق'],
+    ['اقفلي الجهاز ده', 'اقفل الجهاز ده'],
+    ['دوسي، وهيوصلك على طول.', 'دوس، وهيوصلك على طول.'],
+    ['دوسي عليها، وشوفي هيقول إيه', 'دوس عليها، وشوف هيقول إيه'],
+    ['لسه مسحبتوش سؤال. دوسي سحب.', 'لسه مسحبتوش سؤال. دوس سحب.'],
+    ['احفظي إجابتك', 'احفظ إجابتك'],
+    ['احفظي سطر النهاردة', 'احفظ سطر النهاردة'],
+    ['اقفليها بإجابتك', 'اقفلها بإجابتك'],
+    ['إنتي بتعملي إيه دلوقتي؟', 'إنت بتعمل إيه دلوقتي؟'],
+    ['اكتبي إجابتك…', 'اكتب إجابتك…'],
+    ['اكتبي…', 'اكتب…'],
+    ['اكتبي سطر واحد يوصف النهاردة…', 'اكتب سطر واحد يوصف النهاردة…'],
+    ['اكتبي أول حاجة على بالك', 'اكتب أول حاجة على بالك'],
+    ['اكتبي كلمة بينا وافتحي', 'اكتب كلمة بينا وافتح'],
+    ['اكتبي حاجة الأول', 'اكتب حاجة الأول'],
+    ['اكتبي سطر الأول', 'اكتب سطر الأول'],
+    ['اكتبي بنعدّ لإيه', 'اكتب بنعدّ لإيه'],
+    ['اختاري مين الأول', 'اختار مين الأول'],
+    ['اختاري التاريخ', 'اختار التاريخ'],
+    ['اسحبي موقف الأول', 'اسحب موقف الأول'],
+    ['اسحبي سؤال الأول', 'اسحب سؤال الأول'],
+    ['اسحبي موقف', 'اسحب موقف'],
+    ['اسحبي سؤال', 'اسحب سؤال'],
+    ['اسحبي', 'اسحب'],
+    ['دوسي تاني', 'دوس تاني'],
+    ['دوسي تاني تبعيها', 'دوس تاني تبعتها'],
+    ['عدّلي سطر النهاردة', 'عدّل سطر النهاردة'],
+    ['الكلمة غلط، جربي تاني', 'الكلمة غلط، جرب تاني'],
+    ['لسه بنجهز… جربي تاني', 'لسه بنجهز… جرب تاني'],
+    ['في مشكلة في الاتصال، جربي تاني', 'في مشكلة في الاتصال، جرب تاني'],
+    ['الإشعارات مقفولة، شوفي الخطوات تحت', 'الإشعارات مقفولة، شوف الخطوات تحت'],
+    ['محتاجة إذن المايك', 'محتاج إذن المايك'],
+    ['مسودة — عدّلي الكلام زي ما تحبي، ولما تخلصي اختميها وهي هتقفل عليها.', 'مسودة — عدّل الكلام زي ما تحب، ولما تخلص اختمها وهي هتقفل عليها.'],
+    ['سؤال النهاردة مستنياك: ', 'سؤال النهاردة مستنيك: '],
+    ['قعدة صفا بدأت، خمس أسئلة مستنياكي', 'قعدة صفا بدأت، خمس أسئلة مستنياك'],
+    ['مستنية إجابتها…', 'مستني إجابتها…'],
+    ['هي جاوبت، وإجابتها مقفولة لحد ما تجاوبي', 'هي جاوبت، وإجابتها مقفولة لحد ما تجاوب'],
+    ['مش عارفة أبدأ', 'مش عارف أبدأ'],
+    ['مش عارفة أحفظ', 'مش عارف أحفظ'],
+    ['مش عارفة أختمها', 'مش عارف أختمها'],
+    ['مش عارفة أسحب', 'مش عارف أسحب'],
+    ['مش عارفة أضيف', 'مش عارف أضيف'],
+    ['مش عارفة أوصل', 'مش عارف أوصل'],
+    ['مش قادرة أجيب الكلام', 'مش قادر أجيب الكلام'],
+    ['أول مرة هنا؟ اختاري كلمة بينا إنتي وشوشو، وكل واحد هيدخلها. متنسوهاش.', 'أول مرة هنا؟ اختار كلمة بينا إنت وشوشو، وكل واحد هيدخلها. متنسوهاش.'],
+    ['أول واحدة ترجع مبيخسرش حاجة. ارجعي إنتي.', 'أول واحد يرجع مبيخسرش حاجة. ارجع إنت.'],
+    ['سحبتي سؤال من الجرة: ', 'سحبت سؤال من الجرة: '],
+    ['سحبتي سؤال', 'سحبت سؤال'],
+    ['بعتّهوله', 'بعتهولها'],
+    ['اقفلي', 'اقفل'],
+    ['اختاري', 'اختار'],
+    ['دوسي', 'دوس'],
+    ['اكتبي', 'اكتب'],
+    ['جربي', 'جرب'],
+    ['شوفي', 'شوف'],
+    ['قوليلي', 'قوللي'],
+    ['قولّيلي', 'قولّي'],
+    ['مستنياكي', 'مستنياك'],
+    ['عارفة', 'عارف'],
+    ['قادرة', 'قادر']
+  ];
+  var GSUB = [
+    ['سحبت سؤال من الجرة: ', 'سحبتي سؤال من الجرة: '],
+    ['سحبت سؤال', 'سحبتي سؤال'],
+    ['سؤال النهاردة مستنيك: ', 'سؤال النهاردة مستنياكي: '],
+    ['حالتك: ', 'حالتك: ']
+  ];
+  var GF = {}, GM = {};
+  GP.forEach(function (p) { GF[p[0]] = p[1]; GM[p[1]] = p[0]; });
+  function fixG(str) {
+    if (!me || !str) return str;
+    var t = String(str).trim();
+    if (!t) return str;
+    var r = me.who === 'abouda' ? GF[t] : GM[t];
+    if (r !== undefined) return String(str).replace(t, r);
+    var out = String(str);
+    for (var i = 0; i < GSUB.length; i++) {
+      var fem = GSUB[i][0], mas = GSUB[i][1];
+      var from = me.who === 'abouda' ? fem : mas;
+      var to = me.who === 'abouda' ? mas : fem;
+      if (from !== to && out.indexOf(from) >= 0) out = out.split(from).join(to);
+    }
+    return out;
+  }
+  function genderPass(root) {
+    if (!me || !root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      var v = n.nodeValue;
+      if (!v || !/[\u0600-\u06FF]/.test(v)) continue;
+      var nv = fixG(v);
+      if (nv !== v) n.nodeValue = nv;
+    }
+    var els = root.querySelectorAll ? root.querySelectorAll('[placeholder],[aria-label],[title]') : [];
+    Array.prototype.forEach.call(els, function (el) {
+      ['placeholder', 'aria-label', 'title'].forEach(function (a) {
+        var v = el.getAttribute(a);
+        if (!v) return;
+        var nv = fixG(v);
+        if (nv !== v) el.setAttribute(a, nv);
+      });
+    });
+  }
+  function startGender() {
+    genderPass(document.body);
+    var mo = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === 'characterData') { genderPass(m.target.parentNode || m.target); continue; }
+        for (var j = 0; j < m.addedNodes.length; j++) {
+          var node = m.addedNodes[j];
+          if (node.nodeType === 3) genderPass(node.parentNode || node);
+          else if (node.nodeType === 1) genderPass(node);
+        }
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  function byActor(slug, m, f) { return slug === 'abouda' ? m : f; }
   function icon(name, cls) { return '<svg viewBox="0 0 24 24"' + (cls ? ' class="' + cls + '"' : '') + '>' + (ICON[name] || ICON.heart) + '</svg>'; }
   var otherProfile = null, myProfile = null, sheetMode = 'set';
   var sb = window.supabase.createClient(CFG.url, CFG.anon, {
@@ -221,7 +389,12 @@
         if (m.author_id !== me.id) {
           if (m.kind === 'ask') openSheet('answer');
           if (view === 'chat') markRead();
-          else { unread++; paintBadge(); }
+          else {
+            unread++; paintBadge();
+            var from = m.author_slug || other;
+            inotify({ ic: 'heart', t: whoIs(from) + ' ' + byActor(from, 'بعتلك رسالة', 'بعتتلك رسالة'),
+              b: (m.kind === 'voice' ? 'رسالة صوتية' : (m.body || '')), view: 'chat', ms: 3600 });
+          }
         }
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, function (p) {
@@ -231,27 +404,87 @@
         else {
           var changed = otherProfile && otherProfile.status_key !== row.status_key;
           otherProfile = row;
-          if (changed && row.status_key) toast(NAMES[other] + ' بقت: ' + (row.status_text || ''));
+          if (changed && row.status_key) {
+            var stx = statusByKey(row.status_key);
+            inotify({ ic: stx ? stx.s : 'heart', t: NAMES[other] + ' ' + byActor(other, 'بقى', 'بقت') + ': ' + (row.status_text || ''),
+              b: byActor(other, 'حالته اتغيرت دلوقتي', 'حالتها اتغيرت دلوقتي'), view: 'home' });
+          }
         }
         paintSlots(); paintPresence();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'pet' }, function (p) {
         if (!p.new) return;
+        var prevAct = petRow && petRow.last_action, prevBy = petRow && petRow.last_by;
         petRow = p.new;
         paintPet();
+        if (p.new.last_by && p.new.last_by !== me.who && (p.new.last_action !== prevAct || p.new.last_by !== prevBy)) {
+          var a = p.new.last_action;
+          var line = a === 'eat' ? byActor(p.new.last_by, 'أكّله', 'أكّلته')
+            : a === 'play' ? byActor(p.new.last_by, 'لعب معاه', 'لعبت معاه')
+            : a === 'rename' ? byActor(p.new.last_by, 'غيّر اسمه', 'غيّرت اسمه')
+            : byActor(p.new.last_by, 'اعتنى بيه', 'اعتنتبيه');
+          inotify({ ic: 'heart', t: whoIs(p.new.last_by) + ' ' + line, b: 'القط بتاعكوا', view: 'home' });
+        }
       })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'dq' }, function () { loadDq(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'dq' }, function (p) {
+        loadDq();
+        if (p.eventType === 'INSERT' && p.new && p.new.who !== me.who) {
+          inotify({ ic: 'sun', t: whoIs(p.new.who) + ' ' + byActor(p.new.who, 'جاوب', 'جاوبت') + ' على سؤال النهاردة',
+            b: 'شوف إجابتها', view: 'home' });
+        }
+      })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, function (p) {
-        if (p.eventType === 'INSERT' && p.new && p.new.who !== me.who) toast(NAMES[p.new.who] + ' نزّلت صورة جديدة');
+        if (p.eventType === 'INSERT' && p.new && p.new.who !== me.who) {
+          inotify({ ic: 'heart', t: whoIs(p.new.who) + ' ' + byActor(p.new.who, 'نزّل', 'نزّلت') + ' صورة جديدة',
+            b: 'في صورنا', view: 'photos' });
+        }
         loadPhotos();
       })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'letters' }, function () { loadLetters(); })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'lists' }, function () { loadLists(); })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'jar' }, function () { loadJar(); loadSafa(); })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'jar_answers' }, function () { loadJar(); loadSafa(); })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'countdowns' }, function () { loadCountdowns(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'letters' }, function (p) {
+        loadLetters();
+        if (p.new && p.old && p.old.status !== p.new.status && p.new.status === 'sealed' && p.new.author && p.new.author !== me.who) {
+          inotify({ ic: 'book', t: whoIs(p.new.author) + ' ' + byActor(p.new.author, 'ختم', 'ختمت') + ' رسالة',
+            b: '«' + (p.new.title || '') + '»', view: 'bina' });
+        }
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'lists' }, function (p) {
+        loadLists();
+        if (p.new && p.new.who && p.new.who !== me.who) {
+          if (p.eventType === 'INSERT') {
+            inotify({ ic: 'leaf', t: whoIs(p.new.who) + ' ' + byActor(p.new.who, 'ضاف', 'ضافت') + ' حاجة في ' + (p.new.kind === 'wish' ? '«نفسنا فيها»' : '«اللي علينا»'),
+              b: p.new.title || '', view: 'bina' });
+          } else if (p.eventType === 'UPDATE' && p.old && p.old.done !== p.new.done) {
+            inotify({ ic: 'leaf', t: whoIs(p.new.who) + ' ' + byActor(p.new.who, p.new.done ? 'علّم' : 'شال', p.new.done ? 'علّمت' : 'شالت') + ' على حاجة',
+              b: p.new.title || '', view: 'bina' });
+          }
+        }
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'jar' }, function (p) {
+        loadJar(); loadSafa();
+        if (p.eventType === 'INSERT' && p.new && p.new.by !== me.who) {
+          inotify({ ic: 'cloud', t: whoIs(p.new.by) + ' ' + byActor(p.new.by, p.new.kind === 'safa' ? 'بدأ قعدة صفا' : 'سحب سؤال من الجرة', p.new.kind === 'safa' ? 'بدأت قعدة صفا' : 'سحبت سؤال من الجرة'),
+            b: p.new.question || '', view: 'bina' });
+        }
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'jar_answers' }, function (p) {
+        loadJar(); loadSafa();
+        if (p.eventType === 'INSERT' && p.new && p.new.who !== me.who) {
+          inotify({ ic: 'cloud', t: whoIs(p.new.who) + ' ' + byActor(p.new.who, 'جاوب', 'جاوبت') + ' على سؤال الجرة', b: 'في بينا', view: 'bina' });
+        }
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'countdowns' }, function (p) {
+        loadCountdowns();
+        if (p.eventType === 'INSERT' && p.new && p.new.created_by && p.new.created_by !== me.who) {
+          inotify({ ic: 'clock', t: whoIs(p.new.created_by) + ' ' + byActor(p.new.created_by, 'ضاف', 'ضافت') + ' مناسبة', b: p.new.title || '', view: 'home' });
+        }
+      })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'story' }, function () { loadStory(); })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'dayline' }, function () { loadLines(); loadRecap(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'dayline' }, function (p) {
+        loadLines(); loadRecap();
+        if (p.new && p.new.who && p.new.who !== me.who) {
+          inotify({ ic: 'leaf', t: whoIs(p.new.who) + ' ' + byActor(p.new.who, 'كتب', 'كتبت') + ' سطر النهاردة', b: p.new.line || '', view: 'story' });
+        }
+      })
       .on('presence', { event: 'sync' }, function () {
         var st = channel.presenceState();
         otherOnline = Object.keys(st).some(function (k) { return k === other && st[k] && st[k].length; });

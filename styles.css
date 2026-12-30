@@ -509,3 +509,22 @@ h2.sec{font-family:"Aref";font-size:22px;color:var(--gold);text-align:right;marg
 .slot.on{border-color:rgba(var(--sc,226,196,139),.85);background:linear-gradient(180deg,rgba(var(--sc,226,196,139),.2),rgba(var(--sc,226,196,139),.07));
   box-shadow:0 0 0 1px rgba(226,196,139,.25),0 8px 20px rgba(0,0,0,.25)}
 .slot:active{transform:scale(.96)}
+
+/* ---------- in-app notifications ---------- */
+#inot{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 12px);z-index:120;display:flex;justify-content:center;
+  pointer-events:none;transition:top .35s cubic-bezier(.2,.8,.25,1)}
+.inot-card{pointer-events:auto;width:calc(100% - 28px);max-width:430px;display:flex;align-items:center;gap:10px;
+  border:1px solid rgba(226,196,139,.42);border-radius:18px;padding:10px 12px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(52,22,31,.97),rgba(26,11,16,.98));
+  box-shadow:0 20px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);
+  animation:inotIn .36s cubic-bezier(.2,.8,.25,1) both;backdrop-filter:blur(12px)}
+.inot-card.out{animation:inotOut .26s ease forwards}
+@keyframes inotIn{from{opacity:0;transform:translateY(-16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes inotOut{to{opacity:0;transform:translateY(-12px) scale(.97)}}
+.inot-ic{width:34px;height:34px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;
+  background:rgba(226,196,139,.13);border:1px solid rgba(226,196,139,.3)}
+.inot-ic svg{width:18px;height:18px;stroke:var(--gold);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.inot-tx{flex:1;min-width:0}
+.inot-t{display:block;font-family:"Aref";font-size:14.5px;color:#f8eede;line-height:1.35}
+.inot-b{display:block;font-size:11px;color:#c9b7a1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inot-x{flex:0 0 auto;color:var(--dim);font-size:15px;padding:0 2px;background:none;border:0}
