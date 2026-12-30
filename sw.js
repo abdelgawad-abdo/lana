@@ -44,7 +44,7 @@ self.addEventListener('push', (e) => {
   const opts = {
     body: d.body,
     icon: './icons/notif-large.png',
-    badge: './icons/notif-small.png',
+    badge: './icons/badge-heart.png',
     dir: 'rtl',
     lang: 'ar',
     tag: d.tag || 'msg',
