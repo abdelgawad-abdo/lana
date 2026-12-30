@@ -699,10 +699,11 @@
   function statusByKey(k) { for (var i = 0; i < STATUS.length; i++) if (STATUS[i].k === k) return STATUS[i]; return null; }
 
   function loadProfiles() {
-    sb.from('profiles').select('id,slug,display_name,status_key,status_text,status_at,last_seen').then(function (r) {
+    sb.from('profiles').select('id,slug,display_name,status_key,status_text,status_at,last_seen,push_ver').then(function (r) {
       if (r.error || !r.data) return;
       r.data.forEach(function (p) { if (p.id === me.id) myProfile = p; else otherProfile = p; });
       paintSlots();
+      repairPush();
     });
   }
 
@@ -1930,6 +1931,27 @@
     return out;
   }
 
+  var pushRepaired = false;
+  function repairPush() {
+    if (pushRepaired) return;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    if (!myProfile || myProfile.push_ver === 2) { pushRepaired = true; return; }
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    pushRepaired = true;
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (sub) {
+        var old = sub ? sub.unsubscribe().catch(function () {}) : Promise.resolve();
+        return old.then(function () {
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(CFG.vapid) });
+        });
+      }).then(function (ns) {
+        return saveSub(ns).then(function () {
+          sb.from('profiles').update({ push_ver: 2 }).eq('id', me.id).then(function () {});
+        });
+      });
+    }).catch(function () {});
+  }
+
   function initPush() {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
     navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
@@ -1953,11 +1975,11 @@
     var j = sub.toJSON();
     var keys = j.keys || {};
     var ua = navigator.userAgent.slice(0, 180);
-    sb.from('push_subs').upsert({
+    return sb.from('push_subs').upsert({
       user_id: me.id, endpoint: j.endpoint, p256dh: keys.p256dh, auth: keys.auth, ua: ua
     }, { onConflict: 'endpoint' }).then(function (r) {
       if (r.error) { toast('الإشعارات مش متسجلة'); return; }
-      sb.from('push_subs').delete().eq('user_id', me.id).eq('ua', ua).neq('endpoint', j.endpoint).then(function () {});
+      return sb.from('push_subs').delete().eq('user_id', me.id).eq('ua', ua).neq('endpoint', j.endpoint).then(function () {});
     });
   }
 
