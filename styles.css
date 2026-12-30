@@ -536,3 +536,24 @@ h2.sec{font-family:"Aref";font-size:22px;color:var(--gold);text-align:right;marg
 .cd .del{position:absolute;top:6px;left:8px;font-size:13px;color:var(--dim);opacity:.7}
 .cd{position:relative}
 .cd .nt{font-size:10.5px;color:var(--dim);margin-top:3px;line-height:1.5}
+
+/* ---------- radio ---------- */
+.radio{border:1px solid rgba(226,196,139,.28);border-radius:22px;padding:14px;margin-bottom:16px;
+  background:linear-gradient(180deg,rgba(226,196,139,.1),rgba(255,255,255,.012))}
+.radio.on{border-color:rgba(226,196,139,.62);box-shadow:0 0 0 1px rgba(226,196,139,.18),0 14px 34px rgba(0,0,0,.32)}
+.rtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rk{font-size:10.5px;letter-spacing:.22em;color:var(--gold);opacity:.9}
+.rlive{font-size:10.5px;color:#8fdca8;opacity:0;transition:.3s}
+.rlive.on{opacity:1}
+.rmid{display:flex;align-items:center;gap:12px}
+.rplay{width:52px;height:52px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(180deg,#f0d9ad,#cfa76b);color:#2a1118}
+.rplay svg{width:22px;height:22px;fill:#2a1118}
+.rplay .ic-pause{display:none}
+.radio.on .rplay .ic-play{display:none}
+.radio.on .rplay .ic-pause{display:block}
+.rtx{flex:1;min-width:0}
+.rtrack{font-family:"Aref";font-size:18px;color:#f7ecdc}
+.rsub{font-size:11px;color:var(--dim);margin-top:3px;line-height:1.6}
+.rbar{height:3px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:12px;overflow:hidden}
+.rbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#cfa76b,#e2c48b);transition:width .3s linear}

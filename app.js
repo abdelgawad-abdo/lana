@@ -1687,6 +1687,85 @@
   });
   $('#lb').addEventListener('click', function (e) { if (e.target.id === 'lb') $('#lb').classList.remove('on'); });
 
+  /* ---------- radio ---------- */
+  var radioRow = null;
+  function paintRadio() {
+    var card = $('#radiocard'), a = $('#audio');
+    if (!card || !a) return;
+    var playing = !!(radioRow && radioRow.playing);
+    card.classList.toggle('on', playing);
+    $('#radiotrack').textContent = (radioRow && radioRow.track) || 'أنا حالف';
+    var by = radioRow && radioRow.by;
+    var sub;
+    if (playing && by && by !== me.who) {
+      sub = whoIs(by) + ' ' + byActor(by, 'شغّلها', 'شغّلتها') + ' — دوس تسمع معاه';
+    } else if (playing) {
+      sub = 'شغالة دلوقتي · شوشو تقدر تسمع معاك';
+    } else {
+      sub = 'دوس وشغّلها، وهتشتغل معاكوا الاتنين';
+    }
+    $('#radiosub').textContent = sub;
+    $('#radiolive').textContent = playing ? 'على الهوا' : '';
+    $('#radiolive').classList.toggle('on', playing);
+    if (!a.paused) { $('#radiobar').firstChild.style.width = Math.round((a.currentTime / (a.duration || 1)) * 100) + '%'; }
+  }
+  function loadRadio() {
+    sb.from('radio').select('id,playing,pos,track,by,updated_at').eq('id', 1).maybeSingle().then(function (r) {
+      if (!r.data) return;
+      radioRow = r.data;
+      paintRadio();
+    });
+  }
+  function applyRadio(remote) {
+    var a = $('#audio');
+    if (!a || !remote) return;
+    var prev = radioRow;
+    radioRow = remote;
+    if (remote.playing && prev && !prev.playing) {
+      var pos = Number(remote.pos) || 0;
+      var elapsed = (Date.now() - new Date(remote.updated_at).getTime()) / 1000;
+      try { a.currentTime = Math.max(0, pos + (isFinite(elapsed) && elapsed > 0 && elapsed < 7200 ? elapsed : 0)); } catch (e) {}
+      if (remote.by !== me.who) {
+        a.play().catch(function () {
+          $('#radiosub').textContent = whoIs(remote.by) + ' ' + byActor(remote.by, 'شغّلها', 'شغّلتها') + ' — دوس تسمع معاه';
+        });
+      } else { a.play().catch(function () {}); }
+    } else if (!remote.playing && prev && prev.playing) {
+      a.pause();
+    }
+    paintRadio();
+  }
+  function toggleRadio() {
+    var a = $('#audio');
+    if (!a) return;
+    var willPlay = a.paused;
+    var row = { playing: willPlay, pos: Math.round(a.currentTime || 0), track: 'أنا حالف', by: me.who, updated_at: new Date().toISOString() };
+    radioRow = row;
+    if (willPlay) { a.play().catch(function () {}); } else { a.pause(); }
+    paintRadio();
+    sb.from('radio').update(row).eq('id', 1).then(function (r) {
+      if (r.error) toast('الراديو مش راضي يشتغل');
+    });
+  }
+  function wireRadio() {
+    loadRadio();
+    sb.channel('mb_radio')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'radio' }, function (p) {
+        if (p.new) applyRadio(p.new);
+      })
+      .subscribe();
+    $('#radioplay').addEventListener('click', toggleRadio);
+    var a = $('#audio');
+    if (a) {
+      a.addEventListener('timeupdate', function () {
+        var bar = $('#radiobar');
+        if (bar && bar.firstChild && a.duration) bar.firstChild.style.width = Math.round((a.currentTime / a.duration) * 100) + '%';
+      });
+      a.addEventListener('play', function () { $('#radiocard').classList.add('on'); });
+      a.addEventListener('pause', function () { $('#radiocard').classList.remove('on'); });
+    }
+  }
+
   /* ---------- song ---------- */
   function wireSong() {
     var a = $('#audio'), d = $('#disc'), st = $('#songstate'), bar = $('#songbar');
@@ -1879,6 +1958,7 @@
 
   function start() {
     wireAll();
+    wireRadio();
     startGender();
     var raw = store(STORE);
     if (!raw) { callGate({ action: 'status' }).then(function (r) { gateReady = !!(r.data && r.data.ready); }); return; }
