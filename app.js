@@ -704,6 +704,7 @@
       r.data.forEach(function (p) { if (p.id === me.id) myProfile = p; else otherProfile = p; });
       paintSlots();
       repairPush();
+      nativeRegister();
     });
   }
 
@@ -1929,6 +1930,17 @@
     var out = new Uint8Array(b.length);
     for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i);
     return out;
+  }
+
+  function nativeRegister() {
+    if (!window.MbNative || !window.MbNative.register || !me) return;
+    try {
+      sb.auth.getSession().then(function (r) {
+        var s = r.data && r.data.session;
+        if (!s) return;
+        try { window.MbNative.register(me.id, s.access_token); } catch (e) {}
+      });
+    } catch (e) {}
   }
 
   var pushRepaired = false;
