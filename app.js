@@ -17,7 +17,9 @@
     { k: 'marid', t: 'مريض', s: 'thermo' },
     { k: 'mabsout', t: 'مبسوط', s: 'sun' },
     { k: 'mshtaq', t: 'مشتاقلك', s: 'heart' },
-    { k: 'zah2an', t: 'زهقان', s: 'cloud' }
+    { k: 'zah2an', t: 'زهقان', s: 'cloud' },
+    { k: 'btrn', t: 'بتمرن', s: 'gym' },
+    { k: 'filbait', t: 'في البيت', s: 'home' }
   ];
   var ICON = {
     book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/>',
@@ -33,7 +35,9 @@
     thermo: '<path d="M14 4.5v9.6a3 3 0 1 1-4 0V4.5a2 2 0 0 1 4 0z"/><path d="M12 9.5v6.5"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/>',
     heart: '<path d="M12 20s-7-4.3-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.7 12 20 12 20z"/>',
-    cloud: '<path d="M7 18h10a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6-1.2A3.9 3.9 0 0 0 7 18z"/>'
+    cloud: '<path d="M7 18h10a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6-1.2A3.9 3.9 0 0 0 7 18z"/>',
+    gym: '<path d="M4.5 9.5v5M7.5 7.5v9M16.5 7.5v9M19.5 9.5v5M7.5 12h9"/>',
+    home: '<path d="M3 10.5 12 3.5l9 7"/><path d="M5.5 9.5V20h13V9.5"/>'
   };
   function g(m, f) { return me && me.who === 'abouda' ? m : f; }
   function icon(name, cls) { return '<svg viewBox="0 0 24 24"' + (cls ? ' class="' + cls + '"' : '') + '>' + (ICON[name] || ICON.heart) + '</svg>'; }
