@@ -340,3 +340,57 @@ h2.sec{font-family:"Aref";font-size:22px;color:var(--gold);text-align:right;marg
 .bub.voice{display:flex;align-items:center;gap:9px;padding:8px 10px}
 .bub.voice audio{height:34px;max-width:190px}
 .bub.voice .dur{font-size:10.5px;opacity:.7}
+.dqans .a.mine{opacity:.72;border-style:dashed}
+
+/* ---------- custom voice player ---------- */
+.bub.voice{padding:9px 12px 9px 10px;gap:10px;min-width:150px}
+.bub.voice .vplay{width:30px;height:30px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18)}
+.bub.me .vplay{background:rgba(42,17,24,.16);border-color:rgba(42,17,24,.25)}
+.bub.voice .vplay svg{width:14px;height:14px;fill:currentColor;stroke:none}
+.bub.voice .vplay .ic-play{transform:translateX(1px)}
+.bub.voice .vplay.on .ic-play{transform:none}
+.bub.voice .vbar{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;min-width:56px}
+.bub.me .vbar{background:rgba(42,17,24,.22)}
+.bub.voice .vbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .18s linear}
+.bub.me .vbar i{background:#7a3b2c}
+.bub.voice .dur{font-size:11px;opacity:.75;flex:0 0 auto}
+.bub.voice audio{display:none}
+
+/* ---------- day separator + empty chat ---------- */
+.daysep{display:flex;align-items:center;gap:10px;justify-content:center;margin:14px 0 6px;
+  font-size:11px;color:var(--gold);opacity:.75;letter-spacing:.08em}
+.daysep:before,.daysep:after{content:"";height:1px;width:34px;background:linear-gradient(90deg,transparent,rgba(226,196,139,.45))}
+.daysep:after{background:linear-gradient(270deg,transparent,rgba(226,196,139,.45))}
+.chatempty{text-align:center;padding:26px 20px 8px;opacity:.9}
+.chatempty .ce-orn{color:var(--gold);opacity:.5;letter-spacing:.5em;font-size:13px}
+.chatempty .ce-t{font-family:"Aref";font-size:20px;color:var(--gold);margin-top:6px}
+.chatempty .ce-s{font-size:12px;color:var(--dim);margin-top:4px}
+
+/* ---------- letters ---------- */
+.lt{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:18px;padding:14px 15px;margin-bottom:9px;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));text-align:right;width:100%}
+.lt .seal{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#d9697c,#8d2b3c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.35);
+  font-family:"Aref";font-size:15px;color:#ffe9ee}
+.lt .seal.open{background:radial-gradient(circle at 35% 30%,#f0d9ad,#b3863f);color:#2a1118}
+.lt .tt{flex:1;min-width:0}
+.lt .t1{font-size:14.5px;color:#f3e5d0}
+.lt .t2{font-size:11.5px;color:var(--dim);margin-top:1px}
+.lt .badge2{font-size:10px;border:1px solid rgba(226,196,139,.4);border-radius:8px;padding:1px 7px;color:var(--gold);flex:0 0 auto}
+.letterbody{font-size:14.5px;line-height:2.1;color:#f4e7d3;white-space:pre-wrap;max-height:44vh;overflow:auto;
+  border:1px solid var(--line);border-radius:15px;padding:14px;background:rgba(0,0,0,.22);margin-bottom:10px}
+#ledit{width:100%;background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:14px;color:var(--cream);
+  font-size:14px;line-height:1.95;padding:12px;resize:vertical;min-height:120px}
+#ledit:focus{outline:none;border-color:rgba(226,196,139,.6)}
+.lrow{display:flex;gap:8px;margin-top:11px}
+.lrow button{flex:1;border-radius:13px;padding:12px;font-size:13.5px;font-weight:600;border:1px solid var(--line);
+  color:var(--dim);background:transparent}
+.lrow button.primary{border-color:transparent;color:#2a1118;background:linear-gradient(180deg,#f0d9ad,#cfa76b)}
+.cap{border:1px solid rgba(226,196,139,.35);border-radius:20px;padding:16px;text-align:center;
+  background:linear-gradient(180deg,rgba(226,196,139,.1),rgba(255,255,255,.012))}
+.cap .n{font-family:"Amiri";font-weight:700;font-size:34px;line-height:1.2;
+  background:linear-gradient(180deg,#fff4e2,#e2c48b 60%,#a97c46);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cap .u{font-size:12px;color:var(--gold);opacity:.9}
+.cap .t{font-size:13.5px;color:#efdfc9;margin-top:6px}
+.cap .s{font-size:11.5px;color:var(--dim);margin-top:4px}

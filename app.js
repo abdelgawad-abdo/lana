@@ -146,6 +146,7 @@
         loadCountdowns();
         loadStory();
         loadDq();
+        loadLetters();
         live();
         touchSeen();
         initPush();
@@ -232,6 +233,7 @@
         renderWall();
         if (p.new.who !== me.who) toast(NAMES[p.new.who] + ' نزّلت صورة جديدة');
       })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'letters' }, function () { loadLetters(); })
       .on('presence', { event: 'sync' }, function () {
         var st = channel.presenceState();
         otherOnline = Object.keys(st).some(function (k) { return k === other && st[k] && st[k].length; });
@@ -284,8 +286,11 @@
         html += '<div class="bub state">' + icon('heart') + '<span>' + (mine ? 'حالتك: ' : NAMES[m.author_slug] + ' بقت: ') + esc(m.body) + '</span>' +
           '<span class="t">' + timeOf(m.created_at) + '</span></div>';
       } else if (m.kind === 'voice') {
-        html += '<div class="bub ' + (mine ? 'me' : 'them') + ' voice"><audio controls preload="none" data-path="' + esc(m.media_path || '') + '"></audio>' +
-          '<span class="dur">' + ar(m.dur || 0) + '″</span></div>';
+        html += '<div class="bub ' + (mine ? 'me' : 'them') + ' voice">' +
+          '<button class="vplay" aria-label="شغل"><svg viewBox="0 0 24 24"><path class="ic-play" d="M8 5v14l11-7z"/></svg></button>' +
+          '<span class="vbar"><i></i></span>' +
+          '<span class="dur">' + ar(m.dur || 0) + '″</span>' +
+          '<audio preload="none" data-path="' + esc(m.media_path || '') + '"></audio></div>';
       } else if (m.kind === 'dq') {
         html += '<div class="bub ask">' + esc(m.body) + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
       } else if (m.kind === 'squeeze') {
@@ -298,11 +303,33 @@
           '<span class="t">' + timeOf(m.created_at) + (mine && m.read_at ? ' · اتقرت' : '') + '</span></div>';
       }
     });
-    if (!msgs.length) html = '<div class="daysep">لسه مفيش كلام بينا… ابدأي</div>';
+    if (msgs.length < 3) {
+      html = '<div class="chatempty"><div class="ce-orn">✦</div><div class="ce-t">' +
+        (msgs.length ? 'أول كلام بينا' : 'لسه مفيش كلام بينا') + '</div><div class="ce-s">' +
+        g('اكتب أول حاجة على بالك', 'اكتبي أول حاجة على بالك') + '</div></div>' + html;
+    }
     t.innerHTML = html;
     Array.prototype.forEach.call(t.querySelectorAll('audio[data-path]'), function (a) {
       var p = a.getAttribute('data-path');
       if (p && !a.src) signedUrl(p).then(function (u) { if (u) a.src = u; });
+    });
+    Array.prototype.forEach.call(t.querySelectorAll('.vplay'), function (btn) {
+      btn.addEventListener('click', function () {
+        var wrap = btn.parentNode, a = wrap.querySelector('audio'), bar = wrap.querySelector('.vbar i');
+        if (!a) return;
+        if (a.paused) {
+          Array.prototype.forEach.call(t.querySelectorAll('audio'), function (x) { if (x !== a) { x.pause(); } });
+          a.play().catch(function () {});
+        } else { a.pause(); }
+        var paint = function () {
+          var on = !a.paused;
+          btn.classList.toggle('on', on);
+          bar.style.width = a.duration ? (a.currentTime / a.duration * 100) + '%' : '0%';
+        };
+        a.onplay = paint; a.onpause = paint; a.ontimeupdate = paint;
+        a.onended = function () { btn.classList.remove('on'); bar.style.width = '0%'; };
+        paint();
+      });
     });
     if (view === 'chat') window.scrollTo(0, document.body.scrollHeight);
   }
@@ -621,8 +648,9 @@
         '<div class="a"><div class="w">' + NAMES[theirs.who] + '</div><div class="t">' + esc(theirs.answer) + '</div></div>';
       $('#dqlock').textContent = 'اتفتح، دي إجابتكوا إنتوا الاتنين';
     } else if (mine) {
-      box.classList.add('hidden');
-      $('#dqlock').innerHTML = 'قفلت إجابتك ✓ مستني إجابتها… <button id="dqnudge" style="color:var(--gold);text-decoration:underline;font-size:12px">فكّرها</button>';
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="a mine"><div class="w">إجابتك · مقفولة</div><div class="t">' + esc(mine.answer) + '</div></div>';
+      $('#dqlock').innerHTML = 'مستني إجابتها… <button id="dqnudge" style="color:var(--gold);text-decoration:underline;font-size:12px">فكّرها</button>';
       var nb = $('#dqnudge');
       if (nb) nb.addEventListener('click', function () {
         send('سؤال النهاردة مستنيك: ' + dqQuestion, 'dq');
@@ -799,6 +827,97 @@
         if (m && !msgs.some(function (x) { return x.id === m.id; })) { msgs.push(m); renderThread(); }
         notify('text', 'بعتلك رسالة صوتية');
       });
+    });
+  }
+
+  /* ---------- letters ---------- */
+  var letters = [], openSlug = null;
+
+  function loadLetters() {
+    sb.from('letters').select('*').order('sort', { ascending: true }).then(function (r) {
+      if (r.data) { letters = r.data; paintLetters(); }
+    });
+  }
+
+  function letterState(L) {
+    var now = Date.now();
+    if (L.status !== 'sealed') return 'draft';
+    if (L.opens_at && new Date(L.opens_at).getTime() > now) return 'waiting';
+    return 'open';
+  }
+
+  function paintLetters() {
+    var box = $('#letters'), cap = $('#capsule'), html = '', capHtml = '';
+    letters.forEach(function (L) {
+      var st = letterState(L);
+      var mine = L.author === me.who;
+      var badge = st === 'draft' ? (mine ? 'مسودة' : 'لسه بتتكتب') : st === 'waiting' ? 'مقفولة' : (L.opened_at ? 'اتفتحت' : 'مستنياك');
+      var seal = st === 'open' ? '♥' : '✦';
+      var target = L.slug === 'capsule' ? cap : box;
+      var card = '<button class="lt" data-slug="' + L.slug + '">' +
+        '<span class="seal' + (st === 'open' ? ' open' : '') + '">' + seal + '</span>' +
+        '<span class="tt"><span class="t1">' + esc(L.title) + '</span><span class="t2">' + esc(L.hint || '') + '</span></span>' +
+        '<span class="badge2">' + badge + '</span></button>';
+      if (L.slug === 'capsule') capHtml = card; else html += card;
+    });
+    box.innerHTML = html;
+    cap.innerHTML = capHtml || '<div class="cap"><div class="t">لسه مفيش كبسولة</div></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('.lt'), function (b) {
+      b.addEventListener('click', function () { openLetter(b.getAttribute('data-slug')); });
+    });
+    // capsule countdown
+    var C = letters.find(function (x) { return x.slug === 'capsule'; });
+    if (C && C.opens_at) {
+      var days = Math.ceil((new Date(C.opens_at).getTime() - Date.now()) / 86400000);
+      if (days > 0) {
+        $('#capsule').insertAdjacentHTML('afterbegin',
+          '<div class="cap" style="margin-bottom:9px"><div class="n">' + ar(days) + '</div><div class="u">' + (days === 1 ? 'يوم فاضل' : 'يوم') +
+          '</div><div class="t">بتتفتح ٢٨ فبراير ٢٠٢٧</div><div class="s">' + (C.status === 'sealed' ? 'مقفولة ومختومة' : 'لسه بتتكتب') + '</div></div>');
+      }
+    }
+  }
+
+  function openLetter(slug) {
+    var L = letters.find(function (x) { return x.slug === slug; });
+    if (!L) return;
+    openSlug = slug;
+    var st = letterState(L), mine = L.author === me.who;
+    $('#lsheetTitle').textContent = L.title;
+    $('#lsheetHint').textContent = L.hint || '';
+    var body = $('#lbody'), edit = $('#ledit'), seal = $('#lseal');
+    body.classList.add('hidden'); edit.classList.add('hidden'); seal.classList.add('hidden');
+    if (st === 'draft') {
+      if (mine) {
+        edit.classList.remove('hidden'); seal.classList.remove('hidden');
+        edit.value = L.body || '';
+        $('#lsheetHint').textContent = 'مسودة — عدّل الكلام زي ما تحب، ولما تخلص اختمها وهي هتقفل عليها.';
+        seal.textContent = 'اختمها';
+      } else {
+        body.classList.remove('hidden');
+        body.textContent = 'لسه بتتكتب… لما تخلص هتلاقيها هنا.';
+      }
+    } else if (st === 'waiting') {
+      var days = Math.ceil((new Date(L.opens_at).getTime() - Date.now()) / 86400000);
+      body.classList.remove('hidden');
+      body.textContent = 'مقفولة لحد ما يحين وقتها. فاضل ' + ar(days) + ' يوم.';
+    } else {
+      body.classList.remove('hidden');
+      body.textContent = L.body || '';
+      if (!L.opened_at) {
+        sb.from('letters').update({ opened_at: new Date().toISOString(), opened_by: me.who }).eq('slug', slug).then(function () { loadLetters(); });
+      }
+    }
+    $('#lsheet').classList.add('on');
+  }
+
+  function sealLetter() {
+    var v = ($('#ledit').value || '').trim();
+    if (!v) { toast('اكتب حاجة الأول'); return; }
+    sb.from('letters').update({ body: v, status: 'sealed', updated_at: new Date().toISOString() }).eq('slug', openSlug).then(function (r) {
+      if (r.error) { toast('مش عارف أختمها'); return; }
+      $('#lsheet').classList.remove('on');
+      loadLetters();
+      toast('اتختمت ✓');
     });
   }
 
@@ -1070,6 +1189,9 @@
     $('#dqsend').addEventListener('click', saveDq);
     $('#photoadd').addEventListener('click', function () { $('#photofile').click(); });
     $('#photofile').addEventListener('change', function (e) { uploadPhotos(e.target.files); });
+    $('#lseal').addEventListener('click', sealLetter);
+    $('#lclose').addEventListener('click', function () { $('#lsheet').classList.remove('on'); });
+    $('#lsheet').addEventListener('click', function (e) { if (e.target.id === 'lsheet') $('#lsheet').classList.remove('on'); });
     $('#micbtn').addEventListener('click', function () {
       if (rec && rec.state === 'recording') stopRec(); else startRec();
     });
