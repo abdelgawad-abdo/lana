@@ -1,9 +1,11 @@
-const CACHE = 'mabayna-v1';
+const CACHE = 'mabayna-v2';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './vendor/supabase.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './media/fonts/aref-ruqaa-ar.woff2', './media/fonts/amiri-700-ar.woff2',
-  './media/fonts/cairo-400-ar.woff2', './media/fonts/cairo-600-ar.woff2'
+  './media/fonts/cairo-400-ar.woff2', './media/fonts/cairo-600-ar.woff2',
+  './media/pet/base.jpg', './media/pet/happy.jpg', './media/pet/sad.jpg',
+  './media/pet/eat.jpg', './media/pet/play.jpg'
 ];
 
 self.addEventListener('install', (e) => {

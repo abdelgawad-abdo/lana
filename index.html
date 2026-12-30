@@ -60,7 +60,7 @@
       </div>
       <div class="stacts">
         <button class="primary" id="askbtn">بتعمل إيه؟</button>
-        <button id="setbtn">أنا بقول إيه</button>
+        <button id="setbtn">غيّر حالتي</button>
       </div>
       <div class="mine" id="minestatus"></div>
     </div>
@@ -69,6 +69,32 @@
       <button class="missbtn" id="missbtn"><span>وحشتيني</span> <span style="font-size:19px">♥</span></button>
       <p class="missnote" id="missnote">دوسي، وهيوصلك على طول.</p>
       <p class="misscount" id="misscount"></p>
+    </div>
+
+    <div class="card petcard">
+      <div class="petimgwrap">
+        <span class="petbadge" id="petlevel">مستوى ١</span>
+        <img id="petimg" src="./media/pet/base.jpg" alt="">
+        <div class="petname">
+          <b id="petname">…</b>
+          <button class="ren" id="petrename">سمّوه</button>
+        </div>
+      </div>
+      <div class="petbody">
+        <div class="bars">
+          <div class="barline" id="barfull"><span class="lb">شبع</span><span class="tr"><i id="fullbar"></i></span></div>
+          <div class="barline" id="barmood"><span class="lb">مزاج</span><span class="tr"><i id="moodbar"></i></span></div>
+        </div>
+        <div class="petacts">
+          <button class="primary" id="feedbtn"><svg viewBox="0 0 24 24"><path d="M5 8h11v5a5 5 0 0 1-10 0z"/><path d="M16 9.5h1.8a2.4 2.4 0 0 1 0 4.8H16"/></svg>أكل</button>
+          <button id="playbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 9.5h.01M15 9.5h.01"/><path d="M9 14.5c1.8 1.4 4.2 1.4 6 0"/></svg>لعب</button>
+        </div>
+        <p class="petnote" id="petnote"></p>
+        <div class="petnameform hidden" id="petnameform">
+          <input id="petnameinput" placeholder="اسمه إيه؟" maxlength="14">
+          <button id="petnamesave">سمّوه</button>
+        </div>
+      </div>
     </div>
 
     <div class="card lastmsg" id="lastcard">

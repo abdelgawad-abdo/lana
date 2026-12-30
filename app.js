@@ -9,7 +9,6 @@
     { k: 'fadi', t: 'فاضي', s: 'cup' },
     { k: 'naem', t: 'نايم', s: 'moon' },
     { k: 'shoghl', t: 'في الشغل', s: 'case' },
-    { k: 'tareeq', t: 'في الطريق', s: 'road' },
     { k: 'mshtaq', t: 'مشتاقلك', s: 'heart' },
     { k: 'mabsout', t: 'مبسوط', s: 'sun' },
     { k: 'ta3ban', t: 'تعبان', s: 'bed' },
@@ -27,6 +26,7 @@
     bed: '<path d="M3 19v-7h18v7"/><path d="M3 12V7"/><path d="M7 12V9.5h5V12"/>',
     cloud: '<path d="M7 18h10a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6-1.2A3.9 3.9 0 0 0 7 18z"/>'
   };
+  function g(m, f) { return me && me.who === 'abouda' ? m : f; }
   function icon(name, cls) { return '<svg viewBox="0 0 24 24"' + (cls ? ' class="' + cls + '"' : '') + '>' + (ICON[name] || ICON.heart) + '</svg>'; }
   var otherProfile = null, myProfile = null, sheetMode = 'set';
   var sb = window.supabase.createClient(CFG.url, CFG.anon, {
@@ -142,6 +142,7 @@
         wireSong();
         loadMessages();
         loadProfiles();
+        loadPet();
         live();
         touchSeen();
         initPush();
@@ -206,6 +207,11 @@
           if (changed && row.status_key) toast(NAMES[other] + ' بقت: ' + (row.status_text || ''));
         }
         paintStatus();
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'pet' }, function (p) {
+        if (!p.new) return;
+        petRow = p.new;
+        paintPet();
       })
       .on('presence', { event: 'sync' }, function () {
         var st = channel.presenceState();
@@ -366,7 +372,7 @@
       var ms = statusByKey(m.status_key);
       $('#minestatus').innerHTML = 'حالتك دلوقتي: ' + esc(m.status_text || (ms ? ms.t : '')) + ' · ' + since(m.status_at);
     } else {
-      $('#minestatus').textContent = 'قولها إنت كمان عشان تعرف حالتك';
+      $('#minestatus').textContent = g('اختار حالتك عشان تعرف هي إنت فين', 'اختاري حالتك عشان يعرف إنتِ فين');
     }
   }
 
@@ -397,10 +403,10 @@
     });
     if (mode === 'answer') {
       $('#sheeth').textContent = (NAMES[other] || '') + ' بيسألك';
-      $('#sheets').textContent = 'بتعملي إيه دلوقتي؟ اختاري وهيوصلها على طول';
+      $('#sheets').textContent = g('بتعمل إيه دلوقتي؟ اختار وهيوصلها على طول', 'بتعملي إيه دلوقتي؟ اختاري وهيوصلها على طول');
     } else {
-      $('#sheeth').textContent = 'إنت بتعمل إيه دلوقتي؟';
-      $('#sheets').textContent = 'اختار حالتك، وهيظهر عندها على طول';
+      $('#sheeth').textContent = g('إنت بتعمل إيه دلوقتي؟', 'إنتِ بتعملي إيه دلوقتي؟');
+      $('#sheets').textContent = g('اختار حالتك، وهتظهرلها على طول', 'اختاري حالتك، وهتظهرله على طول');
     }
     $('#sheet').classList.add('on');
   }
@@ -409,7 +415,100 @@
 
   function askOther() {
     send('بتعملي إيه دلوقتي؟', 'ask');
-    toast('سألتها، هيوصلها إشعار');
+    toast(g('سألتها، هيوصلها إشعار', 'سألته، هيوصل إشعار'));
+  }
+
+  /* ---------- pet ---------- */
+  var petRow = null, petFaceShown = '';
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  function petCalc(p) {
+    var now = Date.now();
+    var hf = p.last_fed ? (now - new Date(p.last_fed).getTime()) / 3600000 : 18;
+    var hp = p.last_played ? (now - new Date(p.last_played).getTime()) / 3600000 : 18;
+    var fullness = clamp(p.hunger - hf * 3.1, 0, 100);
+    var mood = clamp(p.mood - hp * 2.4 - (100 - fullness) * 0.1, 0, 100);
+    var face = 'base';
+    if (p.last_face && p.last_face_at && (now - new Date(p.last_face_at).getTime()) < 5 * 60000) face = p.last_face;
+    else if (fullness < 25 || mood < 25) face = 'sad';
+    else if (fullness > 70 && mood > 70) face = 'happy';
+    return { fullness: Math.round(fullness), mood: Math.round(mood), face: face };
+  }
+
+  function loadPet() {
+    sb.from('pet').select('*').eq('id', 1).maybeSingle().then(function (r) {
+      if (r.data) { petRow = r.data; paintPet(); }
+    });
+  }
+
+  function paintPet() {
+    if (!petRow) return;
+    var st = petCalc(petRow);
+    if (st.face !== petFaceShown) {
+      var img = $('#petimg');
+      img.style.opacity = '0.25';
+      setTimeout(function () { img.src = './media/pet/' + st.face + '.jpg'; img.style.opacity = '1'; }, 120);
+      petFaceShown = st.face;
+    }
+    $('#petlevel').textContent = 'مستوى ' + ar(petRow.level || 1);
+    $('#fullbar').style.width = st.fullness + '%';
+    $('#moodbar').style.width = st.mood + '%';
+    $('#barfull').classList.toggle('low', st.fullness < 25);
+    $('#barmood').classList.toggle('low', st.mood < 25);
+    var nm = petRow.name;
+    $('#petname').textContent = nm || 'من غير اسم';
+    $('#petnameform').classList.toggle('hidden', !!nm);
+    $('#petrename').classList.toggle('hidden', !nm);
+    var note = '';
+    if (st.face === 'sad') note = g('وحشني… هاتلي أكل أو العب معايا', 'وحشتني… هاتلي أكل أو العب معايا');
+    else if (petRow.last_by) {
+      var who = NAMES[petRow.last_by] || '';
+      var when = petRow.last_fed && petRow.last_played
+        ? (new Date(petRow.last_fed) > new Date(petRow.last_played) ? petRow.last_fed : petRow.last_played)
+        : (petRow.last_fed || petRow.last_played);
+      note = (petRow.last_action === 'eat' ? who + ' أكّله' : who + ' لعب معاه') + (when ? ' · ' + since(when) : '');
+    } else {
+      note = 'مستني أول أكل وأول لعب منكوا';
+    }
+    $('#petnote').textContent = note;
+  }
+
+  function petAct(action) {
+    if (!petRow) return;
+    var st = petCalc(petRow);
+    var xp = (petRow.xp || 0) + (action === 'eat' ? 6 : 10);
+    var row = {
+      hunger: action === 'eat' ? clamp(st.fullness + 30, 0, 100) : clamp(st.fullness - 6, 0, 100),
+      mood: action === 'eat' ? clamp(st.mood + 6, 0, 100) : clamp(st.mood + 28, 0, 100),
+      xp: xp,
+      level: 1 + Math.floor(xp / 50),
+      last_face: action === 'eat' ? 'eat' : 'play',
+      last_face_at: new Date().toISOString(),
+      last_by: me.who,
+      last_action: action,
+      updated_at: new Date().toISOString()
+    };
+    if (action === 'eat') row.last_fed = new Date().toISOString(); else row.last_played = new Date().toISOString();
+    petRow = Object.assign({}, petRow, row);
+    paintPet();
+    sb.from('pet').update(row).eq('id', 1).then(function (r) {
+      if (r.error) toast('مش عارف أوصل');
+    });
+  }
+
+  function petRename() {
+    var form = $('#petnameform');
+    form.classList.remove('hidden');
+    $('#petnameinput').focus();
+  }
+
+  function petSaveName() {
+    var v = ($('#petnameinput').value || '').trim();
+    if (!v) return;
+    petRow.name = v;
+    paintPet();
+    $('#petnameform').classList.add('hidden');
+    sb.from('pet').update({ name: v }).eq('id', 1).then(function () { toast('اسمه بقى ' + v); });
   }
 
   /* ---------- ui wiring ---------- */
@@ -578,6 +677,10 @@
   function wireAll() {
     wireMiss();
     $('#askbtn').addEventListener('click', askOther);
+    $('#feedbtn').addEventListener('click', function () { petAct('eat'); });
+    $('#playbtn').addEventListener('click', function () { petAct('play'); });
+    $('#petrename').addEventListener('click', petRename);
+    $('#petnamesave').addEventListener('click', petSaveName);
     $('#setbtn').addEventListener('click', function () { openSheet('set'); });
     $('#sheetx').addEventListener('click', closeSheet);
     $('#sheet').addEventListener('click', function (e) { if (e.target.id === 'sheet') closeSheet(); });
