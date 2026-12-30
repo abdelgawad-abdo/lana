@@ -384,7 +384,9 @@
   }
 
   function live() {
+    try {
     channel = sb.channel('mabayna', { config: { presence: { key: me.who } } });
+    window.__ch = channel;
     channel
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, function (p) {
         if (p.eventType === 'DELETE') {
@@ -511,6 +513,7 @@
         if (status === 'SUBSCRIBED') channel.track({ at: new Date().toISOString() });
       });
     setInterval(function () { if (channel) channel.track({ at: new Date().toISOString() }); }, 25000);
+    } catch (e) { window.__liveErr = String(e && e.message || e); }
   }
 
   function tickStatus() {
