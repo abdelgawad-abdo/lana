@@ -1024,23 +1024,48 @@
   }
 
   /* ---------- countdowns ---------- */
+  function nextOccasion(c) {
+    var d = new Date(c.at + 'T00:00:00');
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    if (c.yearly) {
+      d.setFullYear(today.getFullYear());
+      if (d.getTime() < today.getTime()) d.setFullYear(today.getFullYear() + 1);
+    }
+    return d;
+  }
   function loadCountdowns() {
-    sb.from('countdowns').select('id,title,at').order('at', { ascending: true }).then(function (r) {
+    sb.from('countdowns').select('id,title,at,created_by,yearly,note').then(function (r) {
       if (!r.data) return;
+      var rows = r.data.map(function (c) {
+        var d = nextOccasion(c);
+        return { c: c, d: d, days: Math.round((d.getTime() - new Date().setHours(0, 0, 0, 0)) / 86400000) };
+      }).sort(function (a, b) { return a.days - b.days; });
       var html = '';
-      r.data.forEach(function (c) {
-        var days = Math.ceil((new Date(c.at + 'T00:00:00').getTime() - Date.now()) / 86400000);
-        var past = days < 0;
-        html += '<div class="cd' + (past ? ' past' : '') + '">' +
-          '<div class="n">' + (past ? 'خلص' : ar(Math.abs(days))) + '</div>' +
-          '<div class="u">' + (past ? 'اليوم ده عدّى' : (days === 0 ? 'النهاردة' : (days === 1 ? 'يوم فاضل' : 'يوم'))) + '</div>' +
+      rows.forEach(function (x) {
+        var c = x.c, days = x.days;
+        var when = x.d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+        var unit = days === 0 ? 'النهاردة' : days === 1 ? 'بكرة' : 'يوم';
+        html += '<div class="cd' + (days === 0 ? ' today' : '') + '">' +
+          (c.created_by === me.who ? '<button class="del" data-cd="' + c.id + '">×</button>' : '') +
+          '<div class="n">' + (days === 0 ? '♥' : ar(days)) + '</div>' +
+          '<div class="u">' + unit + '</div>' +
           '<div class="t">' + esc(c.title) + '</div>' +
-          '<div class="d">' + c.at + '</div></div>';
+          '<div class="d">' + esc(when) + (c.yearly ? ' · كل سنة' : '') + '</div>' +
+          (c.note ? '<div class="nt">' + esc(c.note) + '</div>' : '') +
+          '</div>';
       });
-      $('#cds').innerHTML = html || '<div class="cd"><div class="t">لسه مفيش حاجة</div></div>';
+      $('#cds').innerHTML = html || '<div class="cd"><div class="t">لسه مفيش مناسبة</div></div>';
+      Array.prototype.forEach.call(document.querySelectorAll('#cds .del'), function (b) {
+        b.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var id = Number(b.getAttribute('data-cd'));
+          sb.from('countdowns').delete().eq('id', id).then(function () { loadCountdowns(); });
+        });
+      });
     });
   }
 
+  var cdYearly = false;
   function addCountdown() {
     $('#cdf').classList.toggle('hidden');
     if (!$('#cdf').classList.contains('hidden')) $('#cdtitle').focus();
@@ -1051,9 +1076,10 @@
     var d = $('#cddate').value;
     if (!t) { toast('اكتب بنعدّ لإيه'); return; }
     if (!d) { toast('اختار التاريخ'); return; }
-    sb.from('countdowns').insert({ title: t, at: d, created_by: me.who }).then(function (r) {
+    sb.from('countdowns').insert({ title: t, at: d, created_by: me.who, yearly: cdYearly }).then(function (r) {
       if (r.error) { toast('مش عارف أضيف'); return; }
       $('#cdtitle').value = ''; $('#cddate').value = '';
+      cdYearly = false; $('#cdyear').classList.remove('on');
       $('#cdf').classList.add('hidden');
       loadCountdowns();
     });
@@ -1812,6 +1838,10 @@
     });
     $('#cdadd').addEventListener('click', addCountdown);
     $('#cdsave').addEventListener('click', saveCountdown);
+    $('#cdyear').addEventListener('click', function () {
+      cdYearly = !cdYearly;
+      $('#cdyear').classList.toggle('on', cdYearly);
+    });
     $('#petnamesave').addEventListener('click', petSaveName);
     $('#sheetx').addEventListener('click', closeSheet);
     $('#sheet').addEventListener('click', function (e) { if (e.target.id === 'sheet') closeSheet(); });
