@@ -460,3 +460,18 @@ h2.sec{font-family:"Aref";font-size:22px;color:var(--gold);text-align:right;marg
 .studyacts button{flex:1;border-radius:13px;padding:12px;font-size:13.5px;font-weight:600;
   border:1px solid var(--line);color:var(--dim);background:transparent}
 .studyacts button.primary{border-color:transparent;color:#2a1118;background:linear-gradient(180deg,#f0d9ad,#cfa76b)}
+
+/* ---------- situation deck ---------- */
+.deckwrap{margin-bottom:6px}
+.deckcard{border:1px solid rgba(226,196,139,.35);border-radius:20px;padding:20px 18px;min-height:132px;
+  background:linear-gradient(160deg,rgba(201,87,107,.16),rgba(255,255,255,.02) 60%);
+  box-shadow:0 16px 40px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);position:relative;overflow:hidden}
+.deckcard:after{content:"";position:absolute;inset:6px;border:1px solid rgba(226,196,139,.16);border-radius:15px;pointer-events:none}
+.deckcard .dt{font-family:"Aref";font-size:20px;color:var(--gold);line-height:1.6}
+.deckcard .db{font-size:14px;color:#f0e2ce;line-height:2;margin-top:8px}
+.deckcard.flip{animation:dflip .5s ease both}
+@keyframes dflip{from{transform:rotateX(60deg) scale(.96);opacity:.3}to{transform:none;opacity:1}}
+.deckacts{display:flex;gap:8px;margin-top:10px}
+.deckacts button{flex:1;border-radius:13px;padding:11px;font-size:13px;font-weight:600;
+  border:1px solid var(--line);color:var(--dim);background:transparent}
+.deckacts button.primary{border-color:transparent;color:#2a1118;background:linear-gradient(180deg,#f0d9ad,#cfa76b)}

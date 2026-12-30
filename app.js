@@ -843,6 +843,41 @@
     });
   }
 
+  /* ---------- situation deck ---------- */
+  var DECK = [
+    ['لو زعلت منك', 'متعملش حاجة. اقعد جنبها وسيبها تتكلم الأول، وبعدين اتكلم.'],
+    ['لو الدنيا ضاقت', 'مش محتاجة حل، محتاجة حد يسمع. اسمع بس.'],
+    ['لو اتخانقتوا', 'أول واحد يرجع مبيخسرش حاجة. ارجع إنت.'],
+    ['لو بعيدة عنك', 'ابعتلها حاجة صغيرة من غير مناسبة. المفاجأة هي الرسالة.'],
+    ['لو فرحانة', 'كبّر فرحها. قولها بصوت عالي إنك مبسوط لها.'],
+    ['لو تعبانة', 'مش كل حاجة عايزة كلام. ساعات القعدة الساكتة كفاية.'],
+    ['لو مشغولة', 'سيبها في حالها، بس قولها إنك موجود ومش مستعجل.'],
+    ['لو يومها وحش', 'افتكرلها حاجة حلوة عملتوها مع بعض، واحكيهالها بالتفصيل.'],
+    ['لو حسيت إنها بعيدة', 'اسألها سؤال حقيقي، مش «عاملة إيه».'],
+    ['لو عايز تفاجئها', 'حاجة صغيرة في وقت مش متوقع أحسن من حاجة كبيرة في يوم متوقع.'],
+    ['لو هي اللي زعلانة ومش بتقول', 'متركزش على «مالك»، ركز إنك موجود.'],
+    ['لو إنت اللي غلطت', 'اعتذر من غير «بس». الشرح بعدين.'],
+    ['لو حسيت إنك مقصر', 'قولها إنك حاسس، من غير ما تستنى منها تطمنك.'],
+    ['لو هي نجحت في حاجة', 'خليك أول واحد يقولها، وأول واحد يفتخر بيها قدام الناس.'],
+    ['لو اليوم عدى ومكلمتوش', 'ابعت سطر واحد قبل ما تنام. السطر بيفرق.']
+  ];
+  var deckIdx = -1;
+
+  function deckDraw() {
+    var i; do { i = Math.floor(Math.random() * DECK.length); } while (DECK.length > 1 && i === deckIdx);
+    deckIdx = i;
+    $('#decktitle').textContent = DECK[i][0];
+    $('#deckbody').textContent = DECK[i][1];
+    var c = $('#deckcard'); c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip');
+    if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+  }
+
+  function deckSend() {
+    if (deckIdx < 0) { toast('اسحب موقف الأول'); return; }
+    send(DECK[deckIdx][0] + ' — ' + DECK[deckIdx][1], 'dq');
+    toast('بعتهولها');
+  }
+
   /* ---------- study mode ---------- */
   var study = { left: 25 * 60, total: 25 * 60, timer: null, running: false };
 
@@ -1477,6 +1512,8 @@
     $('#photofile').addEventListener('change', function (e) { uploadPhotos(e.target.files); });
     $('#linesave').addEventListener('click', saveLine);
     $('#wishadd').addEventListener('click', function () { addItem('wish', '#wishin'); });
+    $('#deckdraw').addEventListener('click', deckDraw);
+    $('#decksend').addEventListener('click', deckSend);
     $('#studystart').addEventListener('click', studyStart);
     $('#studystop').addEventListener('click', studyStop);
     $('#jardraw').addEventListener('click', drawJar);
