@@ -136,7 +136,7 @@
         $('#app').classList.add('on');
         startCounter();
         paintGreeting();
-        buildWall();
+        loadPhotos();
         wireNav();
         wireComposer();
         wireSong();
@@ -225,6 +225,13 @@
         paintDq();
         if (row.who !== me.who && dqRows.some(function (x) { return x.who === me.who; })) toast('اتفتح، شوف إجابتها');
       })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'photos' }, function (p) {
+        if (!p.new) return;
+        if (photoRows.some(function (x) { return x.id === p.new.id; })) return;
+        photoRows.unshift(p.new);
+        renderWall();
+        if (p.new.who !== me.who) toast(NAMES[p.new.who] + ' نزّلت صورة جديدة');
+      })
       .on('presence', { event: 'sync' }, function () {
         var st = channel.presenceState();
         otherOnline = Object.keys(st).some(function (k) { return k === other && st[k] && st[k].length; });
@@ -276,6 +283,9 @@
       } else if (m.kind === 'status') {
         html += '<div class="bub state">' + icon('heart') + '<span>' + (mine ? 'حالتك: ' : NAMES[m.author_slug] + ' بقت: ') + esc(m.body) + '</span>' +
           '<span class="t">' + timeOf(m.created_at) + '</span></div>';
+      } else if (m.kind === 'voice') {
+        html += '<div class="bub ' + (mine ? 'me' : 'them') + ' voice"><audio controls preload="none" data-path="' + esc(m.media_path || '') + '"></audio>' +
+          '<span class="dur">' + ar(m.dur || 0) + '″</span></div>';
       } else if (m.kind === 'dq') {
         html += '<div class="bub ask">' + esc(m.body) + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
       } else if (m.kind === 'squeeze') {
@@ -290,6 +300,10 @@
     });
     if (!msgs.length) html = '<div class="daysep">لسه مفيش كلام بينا… ابدأي</div>';
     t.innerHTML = html;
+    Array.prototype.forEach.call(t.querySelectorAll('audio[data-path]'), function (a) {
+      var p = a.getAttribute('data-path');
+      if (p && !a.src) signedUrl(p).then(function (u) { if (u) a.src = u; });
+    });
     if (view === 'chat') window.scrollTo(0, document.body.scrollHeight);
   }
 
@@ -733,12 +747,58 @@
       if (!r.data) return;
       var html = '';
       r.data.forEach(function (s) {
-        var when = s.at ? new Date(s.at + 'T00:00:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+        var when = s.at ? new Date(s.at + 'T00:00:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) : 'قبل كل حاجة';
         html += '<div class="tl"><div class="when">' + esc(when) + '</div><div class="what">' + esc(s.title) + '</div>' +
           (s.note ? '<div class="sub2">' + esc(s.note) + '</div>' : '') + '</div>';
       });
       $('#timeline').innerHTML = html;
       $('#storycount').textContent = ar(r.data.length) + ' محطة';
+    });
+  }
+
+  /* ---------- voice notes ---------- */
+  var rec = null, recChunks = [], recStart = 0;
+
+  function startRec() {
+    if (!navigator.mediaDevices || !window.MediaRecorder) { toast('الريكورد مش متاح هنا'); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+        : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+      rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      recChunks = [];
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data); };
+      rec.onstop = function () {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        sendVoice();
+      };
+      rec.start();
+      recStart = Date.now();
+      $('#micbtn').classList.add('rec');
+      toast('بيسجل… دوس تاني تبعتها');
+    }).catch(function () { toast('محتاج إذن المايك'); });
+  }
+
+  function stopRec() {
+    $('#micbtn').classList.remove('rec');
+    if (rec && rec.state === 'recording') rec.stop();
+  }
+
+  function sendVoice() {
+    var dur = Math.round((Date.now() - recStart) / 1000);
+    if (!recChunks.length || dur < 1) { toast('قصيرة أوي'); return; }
+    var blob = new Blob(recChunks, { type: recChunks[0].type || 'audio/webm' });
+    var ext = blob.type.indexOf('mp4') >= 0 ? 'm4a' : 'webm';
+    var path = 'voice/' + me.who + '/' + Date.now() + '.' + ext;
+    toast('بيرفع الصوت…');
+    sb.storage.from('media').upload(path, blob, { contentType: blob.type }).then(function (r) {
+      if (r.error) { toast('الصوت مبعتش'); return; }
+      sb.from('messages').insert({
+        author_id: me.id, author_slug: me.who, kind: 'voice', body: 'رسالة صوتية', media_path: path, dur: dur
+      }).select().then(function (rr) {
+        var m = rr.data && rr.data[0];
+        if (m && !msgs.some(function (x) { return x.id === m.id; })) { msgs.push(m); renderThread(); }
+        notify('text', 'بعتلك رسالة صوتية');
+      });
     });
   }
 
@@ -816,22 +876,117 @@
 
   /* ---------- photos ---------- */
   var PHOTOS = ['p17','p05','p09','p11','p13','p18','p14','p21','p16','p26','p23','p29','p24','p34','p07','p36','p06','p39'];
-  function buildWall() {
-    var wall = $('#wall'), html = '';
-    PHOTOS.forEach(function (n, i) {
-      html += '<figure><img src="./media/photos/' + n + '.jpg" loading="' + (i < 4 ? 'eager' : 'lazy') + '" alt="" data-i="' + i + '"></figure>';
-    });
-    wall.innerHTML = html;
-    $('#photocount').textContent = ar(PHOTOS.length) + ' صورة';
-    Array.prototype.forEach.call(wall.querySelectorAll('img'), function (img) {
-      img.addEventListener('click', function () { showLb(Number(img.getAttribute('data-i'))); });
+  var photoRows = [], signCache = {}, wallSrc = [];
+  try { signCache = JSON.parse(localStorage.getItem('mb_sign') || '{}'); } catch (e) { signCache = {}; }
+
+  function signedUrl(path) {
+    var c = signCache[path];
+    if (c && c.exp > Date.now() + 60000) return Promise.resolve(c.url);
+    return sb.storage.from('media').createSignedUrl(path, 604800).then(function (r) {
+      if (r.error || !r.data) return null;
+      signCache[path] = { url: r.data.signedUrl, exp: Date.now() + 7 * 86400000 - 180000 };
+      try { localStorage.setItem('mb_sign', JSON.stringify(signCache)); } catch (e) {}
+      return r.data.signedUrl;
+    }).catch(function () { return null; });
+  }
+
+  function loadPhotos() {
+    sb.from('photos').select('id,path,who,created_at').order('created_at', { ascending: false }).limit(120).then(function (r) {
+      if (r.data) { photoRows = r.data; renderWall(); }
     });
   }
+
+  function renderWall() {
+    var wall = $('#wall'), html = '', n = 0;
+    photoRows.forEach(function (p, i) {
+      html += '<figure class="new"><img data-up="' + i + '" alt=""></figure>';
+      wallSrc[n++] = '';
+    });
+    PHOTOS.forEach(function (nm) {
+      html += '<figure><img data-seed="' + nm + '" src="./media/photos/' + nm + '.jpg" loading="lazy" alt=""></figure>';
+      wallSrc[n++] = './media/photos/' + nm + '.jpg';
+    });
+    wall.innerHTML = html;
+    $('#photocount').textContent = ar(photoRows.length + PHOTOS.length) + ' صورة';
+    Array.prototype.forEach.call(wall.querySelectorAll('img'), function (img) {
+      img.addEventListener('click', function () {
+        var i = Number(img.getAttribute('data-i') || img.getAttribute('data-seed-i') || -1);
+        if (i >= 0 && wallSrc[i]) showLbUrl(wallSrc[i]);
+      });
+    });
+    // fill uploaded
+    photoRows.forEach(function (p, i) {
+      signedUrl(p.path).then(function (u) {
+        if (!u) return;
+        var img = wall.querySelector('img[data-up="' + i + '"]');
+        if (!img) return;
+        img.src = u;
+        wallSrc[i] = u;
+        img.setAttribute('data-i', i);
+      });
+    });
+    Array.prototype.forEach.call(wall.querySelectorAll('img[data-seed]'), function (img) {
+      var idx = wallSrc.indexOf('./media/photos/' + img.getAttribute('data-seed') + '.jpg');
+      img.setAttribute('data-i', idx);
+    });
+  }
+
+  function compress(file, max) {
+    return new Promise(function (res) {
+      var url = URL.createObjectURL(file);
+      var im = new Image();
+      im.onload = function () {
+        var sc = Math.min(1, (max || 1400) / Math.max(im.width, im.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { res(b); }, 'image/jpeg', 0.84);
+      };
+      im.onerror = function () { res(null); };
+      im.src = url;
+    });
+  }
+
+  function uploadPhotos(files) {
+    if (!files || !files.length) return;
+    var btn = $('#photoadd');
+    btn.classList.add('busy'); btn.textContent = 'بيرفع…';
+    var arr = Array.prototype.slice.call(files).slice(0, 8);
+    var chain = Promise.resolve();
+    arr.forEach(function (f, i) {
+      chain = chain.then(function () {
+        return compress(f).then(function (blob) {
+          if (!blob) return;
+          var path = me.who + '/' + Date.now() + '-' + i + '.jpg';
+          return sb.storage.from('media').upload(path, blob, { contentType: 'image/jpeg', upsert: false })
+            .then(function (r) {
+              if (r.error) { toast('الصورة مبعتتش'); return; }
+              return sb.from('photos').insert({ path: path, who: me.who });
+            });
+        });
+      });
+    });
+    chain.then(function () {
+      btn.classList.remove('busy'); btn.textContent = '+ صورة من الموبايل';
+      $('#photofile').value = '';
+      loadPhotos();
+      toast('نزلت في صورنا');
+    }).catch(function () {
+      btn.classList.remove('busy'); btn.textContent = '+ صورة من الموبايل';
+      toast('في مشكلة في الرفع');
+    });
+  }
+
   var cur = 0;
-  function showLb(i) { cur = i; $('#lbimg').src = './media/photos/' + PHOTOS[i] + '.jpg'; $('#lb').classList.add('on'); }
+  function showLbUrl(u) { $('#lbimg').src = u; $('#lb').classList.add('on'); }
   $('#lbx').addEventListener('click', function () { $('#lb').classList.remove('on'); });
-  $('#lbprev').addEventListener('click', function (e) { e.stopPropagation(); showLb((cur + PHOTOS.length - 1) % PHOTOS.length); });
-  $('#lbnext').addEventListener('click', function (e) { e.stopPropagation(); showLb((cur + 1) % PHOTOS.length); });
+  $('#lbprev').addEventListener('click', function (e) {
+    e.stopPropagation(); cur = (cur + wallSrc.length - 1) % wallSrc.length; if (wallSrc[cur]) $('#lbimg').src = wallSrc[cur];
+  });
+  $('#lbnext').addEventListener('click', function (e) {
+    e.stopPropagation(); cur = (cur + 1) % wallSrc.length; if (wallSrc[cur]) $('#lbimg').src = wallSrc[cur];
+  });
   $('#lb').addEventListener('click', function (e) { if (e.target.id === 'lb') $('#lb').classList.remove('on'); });
 
   /* ---------- song ---------- */
@@ -913,6 +1068,11 @@
     $('#petrename').addEventListener('click', petRename);
     $('#sqbtn').addEventListener('click', squeeze);
     $('#dqsend').addEventListener('click', saveDq);
+    $('#photoadd').addEventListener('click', function () { $('#photofile').click(); });
+    $('#photofile').addEventListener('change', function (e) { uploadPhotos(e.target.files); });
+    $('#micbtn').addEventListener('click', function () {
+      if (rec && rec.state === 'recording') stopRec(); else startRec();
+    });
     $('#cdadd').addEventListener('click', addCountdown);
     $('#cdsave').addEventListener('click', saveCountdown);
     $('#petnamesave').addEventListener('click', petSaveName);
