@@ -440,11 +440,12 @@
     var box = $('#otstate');
     if (o && o.status_key) {
       var st = statusByKey(o.status_key);
-      box.innerHTML = icon(st ? st.s : 'heart') + '<b>' + esc(o.status_text || (st ? st.t : '')) + '</b>' +
-        (o.status_at ? '<span class="ago">' + since(o.status_at) + '</span>' : '');
+      box.innerHTML = icon(st ? st.s : 'heart') + '<b>' + esc(o.status_text || (st ? st.t : '')) + '</b>';
+      $('#otago').textContent = o.status_at ? since(o.status_at) : '';
       $('#oslot').classList.add('live');
     } else {
-      box.innerHTML = '<span>' + (o && o.last_seen ? 'مش هنا دلوقتي · آخر مرة ' + since(o.last_seen) : 'لسه مكتبتش حالتها') + '</span>';
+      box.innerHTML = '<span class="fb">' + (o && o.last_seen ? 'مش هنا دلوقتي · آخر مرة ' + since(o.last_seen) : 'لسه مكتبتش حالتها') + '</span>';
+      $('#otago').textContent = '';
       $('#oslot').classList.remove('live');
     }
     var grid = $('#slotgrid'), html = '';

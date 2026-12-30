@@ -1,4 +1,4 @@
-const CACHE = 'mabayna-v11';
+const CACHE = 'mabayna-v12';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './vendor/supabase.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',

@@ -473,10 +473,12 @@ h2.sec{font-family:"Aref";font-size:22px;color:var(--gold);text-align:right;marg
   font-family:"Aref";font-size:20px;color:#2a1118;background:linear-gradient(180deg,#f0d9ad,#cfa76b)}
 .otx{flex:1;min-width:0}
 .onm{font-size:11.5px;color:var(--gold);opacity:.9}
-.ostate{display:flex;align-items:center;gap:7px;font-size:16px;color:#f4e6d0;margin-top:3px;flex-wrap:wrap}
-.ostate svg{width:19px;height:19px;stroke:var(--gold);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.ostate b{font-weight:600}
-.ostate .ago{font-size:10.5px;color:var(--dim);font-weight:400;white-space:nowrap}
+.ostate{display:flex;align-items:center;gap:7px;font-size:16px;color:#f4e6d0;margin-top:3px;min-width:0}
+.ostate svg{width:19px;height:19px;flex:0 0 auto;stroke:var(--gold);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ostate b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ostate .fb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:13px;color:var(--dim)}
+.oago{font-size:10.5px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oago:empty{display:none}
 .onudge{flex:0 0 auto;border:1px solid rgba(226,196,139,.45);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--gold)}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
 .slot{border:1px solid var(--line);border-radius:15px;padding:10px 3px 8px;background:rgba(255,255,255,.035);
