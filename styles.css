@@ -191,3 +191,43 @@ footer button{font-size:11px;color:var(--dim);text-decoration:underline;opacity:
   z-index:90;background:rgba(30,16,21,.96);border:1px solid var(--line);color:var(--cream);
   padding:10px 18px;border-radius:14px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;max-width:86vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- status ---------- */
+.stcard{padding:16px 16px 14px}
+.strow{display:flex;align-items:center;gap:12px}
+.strow .av{width:44px;height:44px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  font-family:"Aref";font-size:19px;color:#2a1118;background:linear-gradient(180deg,#f0d9ad,#cfa76b)}
+.strow .who3{flex:1;min-width:0}
+.strow .nm{font-size:12px;color:var(--gold);opacity:.9}
+.strow .sv{font-size:15.5px;color:#f1e3cf;display:flex;align-items:center;gap:7px;margin-top:2px}
+.strow .sv svg{width:16px;height:16px;stroke:var(--gold);fill:none;stroke-width:1.6}
+.strow .sv .ago{font-size:11px;color:var(--dim);opacity:.8}
+.stacts{display:flex;gap:8px;margin-top:14px}
+.stacts button{flex:1;border-radius:14px;padding:11px 8px;font-size:13px;font-weight:600;
+  border:1px solid var(--line);color:#f0e2ce;background:rgba(255,255,255,.04)}
+.stacts button.primary{border-color:transparent;color:#2a1118;background:linear-gradient(180deg,#f0d9ad,#cfa76b)}
+.mine{margin-top:10px;font-size:11.5px;color:var(--dim);text-align:center}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:85;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(8,4,6,.62);backdrop-filter:blur(3px)}
+.sheet.on{display:flex}
+.sheetbox{width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#241119,#150c10);border-top:1px solid rgba(226,196,139,.22);
+  box-shadow:0 -20px 50px rgba(0,0,0,.5);animation:up .28s cubic-bezier(.22,.9,.28,1) both}
+@keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+.sheet-h{font-family:"Aref";font-size:21px;color:var(--gold);text-align:center;margin:0 0 4px}
+.sheet-s{font-size:12px;color:var(--dim);text-align:center;margin:0 0 14px}
+.statusgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.statusgrid button{border:1px solid var(--line);border-radius:16px;padding:12px 4px 10px;background:rgba(255,255,255,.035);
+  color:#e9dbc7;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:7px;transition:.15s}
+.statusgrid button svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.statusgrid button.on{border-color:rgba(226,196,139,.75);background:rgba(226,196,139,.13)}
+.statusgrid button:active{transform:scale(.97)}
+.sheetx{width:100%;margin-top:14px;border-radius:14px;padding:12px;font-size:13px;color:var(--dim);
+  border:1px solid var(--line);background:transparent}
+.bub.ask{align-self:center;background:linear-gradient(180deg,rgba(226,196,139,.16),rgba(226,196,139,.05));
+  border:1px solid rgba(226,196,139,.4);color:#f4e6cf;font-size:14px;text-align:center;max-width:86%}
+.bub.state{align-self:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+  color:#e6d7c2;font-size:13.5px;display:flex;align-items:center;gap:8px;justify-content:center}
+.bub.state svg{width:16px;height:16px;stroke:var(--gold);fill:none;stroke-width:1.6}

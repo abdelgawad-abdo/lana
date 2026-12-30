@@ -3,6 +3,32 @@
   var CFG = window.MB;
   var $ = function (s) { return document.querySelector(s); };
   var NAMES = { abouda: 'عبوده', shosho: 'شوشو' };
+  var STATUS = [
+    { k: 'bzakr', t: 'بذاكر', s: 'book' },
+    { k: 'mashghoul', t: 'مشغول', s: 'clock' },
+    { k: 'fadi', t: 'فاضي', s: 'cup' },
+    { k: 'naem', t: 'نايم', s: 'moon' },
+    { k: 'shoghl', t: 'في الشغل', s: 'case' },
+    { k: 'tareeq', t: 'في الطريق', s: 'road' },
+    { k: 'mshtaq', t: 'مشتاقلك', s: 'heart' },
+    { k: 'mabsout', t: 'مبسوط', s: 'sun' },
+    { k: 'ta3ban', t: 'تعبان', s: 'bed' },
+    { k: 'zah2an', t: 'زهقان', s: 'cloud' }
+  ];
+  var ICON = {
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    cup: '<path d="M5 8h11v5a5 5 0 0 1-10 0z"/><path d="M16 9.5h1.8a2.4 2.4 0 0 1 0 4.8H16"/>',
+    moon: '<path d="M20 14.2A8.4 8.4 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2z"/>',
+    case: '<rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/>',
+    road: '<path d="M6.5 21 9.5 3"/><path d="M17.5 21 14.5 3"/><path d="M12 6v2M12 11v2M12 16v2"/>',
+    heart: '<path d="M12 20s-7-4.3-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.7 12 20 12 20z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/>',
+    bed: '<path d="M3 19v-7h18v7"/><path d="M3 12V7"/><path d="M7 12V9.5h5V12"/>',
+    cloud: '<path d="M7 18h10a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6-1.2A3.9 3.9 0 0 0 7 18z"/>'
+  };
+  function icon(name, cls) { return '<svg viewBox="0 0 24 24"' + (cls ? ' class="' + cls + '"' : '') + '>' + (ICON[name] || ICON.heart) + '</svg>'; }
+  var otherProfile = null, myProfile = null, sheetMode = 'set';
   var sb = window.supabase.createClient(CFG.url, CFG.anon, {
     auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'mb-auth' }
   });
@@ -115,6 +141,7 @@
         wireComposer();
         wireSong();
         loadMessages();
+        loadProfiles();
         live();
         touchSeen();
         initPush();
@@ -160,6 +187,7 @@
         msgs.push(m);
         renderThread(); renderLast(); countMiss();
         if (m.author_id !== me.id) {
+          if (m.kind === 'ask') openSheet('answer');
           if (view === 'chat') markRead();
           else { unread++; paintBadge(); }
         }
@@ -167,6 +195,17 @@
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages' }, function (p) {
         var m = p.new, i = msgs.findIndex(function (x) { return x.id === m.id; });
         if (i >= 0) { msgs[i] = m; renderThread(); }
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, function (p) {
+        var row = p.new;
+        if (!row) return;
+        if (row.id === me.id) { myProfile = row; }
+        else {
+          var changed = otherProfile && otherProfile.status_key !== row.status_key;
+          otherProfile = row;
+          if (changed && row.status_key) toast(NAMES[other] + ' بقت: ' + (row.status_text || ''));
+        }
+        paintStatus();
       })
       .on('presence', { event: 'sync' }, function () {
         var st = channel.presenceState();
@@ -213,7 +252,13 @@
       var day = dayOf(m.created_at);
       if (day !== lastDay) { html += '<div class="daysep">' + day + '</div>'; lastDay = day; }
       var mine = m.author_id === me.id;
-      if (m.kind === 'miss') {
+      if (m.kind === 'ask') {
+        html += '<div class="bub ask">' + (mine ? 'سألت: ' : 'بتسألك: ') + esc(m.body || 'بتعملي إيه؟') +
+          '<span class="t">' + timeOf(m.created_at) + '</span></div>';
+      } else if (m.kind === 'status') {
+        html += '<div class="bub state">' + icon('heart') + '<span>' + (mine ? 'حالتك: ' : NAMES[m.author_slug] + ' بقت: ') + esc(m.body) + '</span>' +
+          '<span class="t">' + timeOf(m.created_at) + '</span></div>';
+      } else if (m.kind === 'miss') {
         html += '<div class="bub miss">' + esc(m.body || 'وحشتيني') + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
       } else {
         html += '<div class="bub ' + (mine ? 'me' : 'them') + '">' + esc(m.body) +
@@ -288,6 +333,83 @@
         body: JSON.stringify({ kind: kind, preview: preview, silent: otherOnline })
       }).catch(function () {});
     });
+  }
+
+  /* ---------- status ---------- */
+  function statusByKey(k) { for (var i = 0; i < STATUS.length; i++) if (STATUS[i].k === k) return STATUS[i]; return null; }
+
+  function loadProfiles() {
+    sb.from('profiles').select('id,slug,display_name,status_key,status_text,status_at,last_seen').then(function (r) {
+      if (r.error || !r.data) return;
+      r.data.forEach(function (p) { if (p.id === me.id) myProfile = p; else otherProfile = p; });
+      paintStatus();
+    });
+  }
+
+  function paintStatus() {
+    var o = otherProfile;
+    var nm = NAMES[other] || 'شوشو';
+    $('#otname').textContent = nm;
+    $('#otav').textContent = other === 'abouda' ? 'ع' : 'ش';
+    var box = $('#otstatus');
+    if (o && o.status_key) {
+      var st = statusByKey(o.status_key);
+      box.innerHTML = icon(st ? st.s : 'heart') + '<span>' + esc(o.status_text || (st ? st.t : '')) + '</span>' +
+        (o.status_at ? '<span class="ago">' + since(o.status_at) + '</span>' : '');
+    } else if (o && o.last_seen) {
+      box.innerHTML = '<span>' + nm + ' مش هنا دلوقتي · آخر مرة ' + since(o.last_seen) + '</span>';
+    } else {
+      box.innerHTML = '<span>لسه مكتبتش حالتها</span>';
+    }
+    var m = myProfile;
+    if (m && m.status_key) {
+      var ms = statusByKey(m.status_key);
+      $('#minestatus').innerHTML = 'حالتك دلوقتي: ' + esc(m.status_text || (ms ? ms.t : '')) + ' · ' + since(m.status_at);
+    } else {
+      $('#minestatus').textContent = 'قولها إنت كمان عشان تعرف حالتك';
+    }
+  }
+
+  function setStatus(key) {
+    var st = statusByKey(key);
+    if (!st) return;
+    var now = new Date().toISOString();
+    var row = { status_key: st.k, status_text: st.t, status_at: now };
+    if (myProfile) { myProfile.status_key = st.k; myProfile.status_text = st.t; myProfile.status_at = now; }
+    paintStatus();
+    sb.from('profiles').update(row).eq('id', me.id).then(function (r) {
+      if (r.error) { toast('الحالة مبعتتش'); return; }
+      toast('حالتك بقت: ' + st.t);
+    });
+    if (sheetMode === 'answer') send(st.t, 'status');
+  }
+
+  function openSheet(mode) {
+    sheetMode = mode;
+    var grid = $('#statusgrid'), html = '';
+    STATUS.forEach(function (st) {
+      var on = myProfile && myProfile.status_key === st.k ? ' on' : '';
+      html += '<button class="' + on.trim() + '" data-k="' + st.k + '">' + icon(st.s) + '<span>' + st.t + '</span></button>';
+    });
+    grid.innerHTML = html;
+    Array.prototype.forEach.call(grid.querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () { closeSheet(); setStatus(b.getAttribute('data-k')); });
+    });
+    if (mode === 'answer') {
+      $('#sheeth').textContent = (NAMES[other] || '') + ' بيسألك';
+      $('#sheets').textContent = 'بتعملي إيه دلوقتي؟ اختاري وهيوصلها على طول';
+    } else {
+      $('#sheeth').textContent = 'إنت بتعمل إيه دلوقتي؟';
+      $('#sheets').textContent = 'اختار حالتك، وهيظهر عندها على طول';
+    }
+    $('#sheet').classList.add('on');
+  }
+
+  function closeSheet() { $('#sheet').classList.remove('on'); }
+
+  function askOther() {
+    send('بتعملي إيه دلوقتي؟', 'ask');
+    toast('سألتها، هيوصلها إشعار');
   }
 
   /* ---------- ui wiring ---------- */
@@ -455,6 +577,10 @@
   /* ---------- init ---------- */
   function wireAll() {
     wireMiss();
+    $('#askbtn').addEventListener('click', askOther);
+    $('#setbtn').addEventListener('click', function () { openSheet('set'); });
+    $('#sheetx').addEventListener('click', closeSheet);
+    $('#sheet').addEventListener('click', function (e) { if (e.target.id === 'sheet') closeSheet(); });
     $('#notifallow').addEventListener('click', askNotifications);
     $('#installbtn').addEventListener('click', function () {
       if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; return; }
