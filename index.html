@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#150a0e">
+<meta name="robots" content="noindex, nofollow">
+<title>ما بينّا</title>
+<style>
+@font-face{font-family:"Aref Ruqaa";src:url("media/fonts/aref-ruqaa-ar.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Amiri";src:url("media/fonts/amiri-700-ar.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Cairo";src:url("media/fonts/cairo-400-ar.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Cairo";src:url("media/fonts/cairo-600-ar.woff2") format("woff2");font-weight:600;font-display:swap}
+:root{--ink:#150a0e;--cream:#f4e8d5;--gold:#e2c48b;--rose:#c9576b;--dim:#c9b79f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{background:radial-gradient(120% 80% at 50% -10%,#3a1620 0%,#1c0d12 45%,#120a0d 100%);
+ color:var(--cream);font-family:"Cairo","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+ min-height:100vh;line-height:1.9}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.45;
+ background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:3px 3px}
+body.locked{overflow:hidden;height:100vh}
+.wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 18px 60px}
+#site{display:none}
+body.open #site{display:block;animation:fade .8s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* ---------- lock ---------- */
+#lock{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:22px;
+ background:radial-gradient(120% 80% at 50% 0%,#3a1620 0%,#1b0c11 55%,#100a0c 100%)}
+#lock.hide{animation:lift .7s ease forwards}
+@keyframes lift{to{opacity:0;visibility:hidden}}
+.lockbox{width:100%;max-width:360px;text-align:center;border:1px solid rgba(226,196,139,.28);border-radius:22px;
+ padding:30px 22px 26px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+ box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.lockbox .orn{font-size:20px;color:var(--gold);letter-spacing:.5em;opacity:.8;margin-bottom:10px}
+.lockbox h1{font-family:"Aref Ruqaa",serif;font-weight:400;font-size:34px;margin:0;color:var(--gold);line-height:1.4}
+.lockbox p{font-size:14px;color:var(--dim);margin:12px 0 22px;line-height:1.9}
+.pw{display:flex;gap:8px}
+.pw input{flex:1 1 auto;min-width:0;background:rgba(0,0,0,.35);border:1px solid rgba(226,196,139,.3);border-radius:12px;
+ color:var(--cream);font-family:"Cairo",sans-serif;font-size:16px;padding:12px 14px;text-align:center;direction:ltr;letter-spacing:.08em}
+.pw input:focus{outline:none;border-color:var(--gold)}
+.pw button{flex:0 0 auto;background:linear-gradient(180deg,#e8cfa0,#c9a468);border:0;border-radius:12px;color:#2a1118;
+ font-family:"Cairo",sans-serif;font-weight:600;font-size:15px;padding:12px 18px}
+.wrong{color:var(--rose);font-size:13px;height:18px;margin-top:12px;opacity:0;transition:.2s}
+.wrong.on{opacity:1}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* ---------- hero ---------- */
+.hero{min-height:82vh;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:44px 0 24px}
+.kick{font-size:12px;letter-spacing:.3em;color:var(--gold);opacity:.85;margin:0 0 12px}
+.names{font-family:"Amiri",serif;font-size:clamp(22px,7vw,32px);color:var(--gold);margin:0 0 6px;font-weight:700}
+.hero:before{content:"";position:absolute;top:6%;left:50%;transform:translateX(-50%);width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(201,87,107,.22),transparent 70%);pointer-events:none}
+h1.big{position:relative;font-family:"Amiri",serif;font-weight:700;font-size:clamp(46px,15vw,96px);line-height:1.05;margin:0;
+ background:linear-gradient(180deg,#fff4e2,#e2c48b 55%,#a97c46);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 10px 26px rgba(0,0,0,.45))}
+.orn2{color:var(--gold);font-size:14px;opacity:.7;margin:2px 0 10px;letter-spacing:.4em}
+.hr{width:52px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:26px auto 0;opacity:.7}
+.hint2{font-size:11.5px;letter-spacing:.22em;color:var(--dim);opacity:.6;margin:18px 0 0;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.lead{max-width:420px;margin:22px auto 0;font-size:15px;line-height:2.1;color:#e8d9c4;opacity:.92}
+
+/* ---------- counter ---------- */
+.counter{margin:30px auto 0;text-align:center;border-top:1px solid rgba(226,196,139,.16);border-bottom:1px solid rgba(226,196,139,.16);padding:20px 8px}
+.counter .lbl{font-size:12px;letter-spacing:.18em;color:var(--dim);opacity:.85}
+.counter .num{font-family:"Amiri",serif;font-weight:700;font-size:clamp(38px,13vw,62px);line-height:1.2;
+ background:linear-gradient(180deg,#fff4e2,#e2c48b 60%,#a97c46);-webkit-background-clip:text;background-clip:text;color:transparent}
+.counter .unit{font-size:14px;color:var(--gold);opacity:.9}
+.counter .tick{font-size:13px;color:var(--dim);margin-top:6px;direction:ltr;font-variant-numeric:tabular-nums}
+
+/* ---------- sections ---------- */
+h2{font-family:"Aref Ruqaa",serif;font-size:clamp(24px,7vw,32px);margin:56px 0 6px;color:var(--gold);text-align:center;font-weight:400}
+.sub{text-align:center;color:var(--dim);font-size:13px;margin:0 0 20px;padding:0 8px}
+
+/* ---------- miss button ---------- */
+.misswrap{text-align:center;margin:44px auto 0;padding:26px 16px;border-radius:24px;position:relative;
+ border:1px solid rgba(226,196,139,.2);background:linear-gradient(180deg,rgba(226,196,139,.07),rgba(226,196,139,.015))}
+.missbtn{display:inline-block;border:0;cursor:pointer;font-family:"Aref Ruqaa",serif;font-size:26px;color:#2a1118;
+ padding:16px 40px;border-radius:999px;background:linear-gradient(180deg,#f0d9ad,#cfa76b);
+ box-shadow:0 12px 30px rgba(201,87,107,.28),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .12s}
+.missbtn:active{transform:scale(.95)}
+.missbtn.beat{animation:beat .5s}
+@keyframes beat{40%{transform:scale(1.12)}}
+.missnote{margin:14px 0 0;font-size:14px;color:#f0e3cf;min-height:22px;line-height:1.9}
+.misscount{font-size:12px;color:var(--dim);margin:6px 0 0;opacity:.85}
+.heart{position:fixed;pointer-events:none;z-index:60;font-size:20px;animation:fly 1.1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),-120px) scale(.4);opacity:0}}
+
+/* ---------- photos ---------- */
+.wall{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+.wall figure{margin:0;position:relative;overflow:hidden;border-radius:14px;border:1px solid rgba(226,196,139,.14);background:rgba(0,0,0,.3);aspect-ratio:3/4}
+.wall img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.94) contrast(1.02);transition:transform .5s}
+.wall figure:active img{transform:scale(1.04)}
+.wall figure:nth-child(3n+1){grid-row:span 1}
+
+/* lightbox */
+#lb{position:fixed;inset:0;z-index:70;background:rgba(8,4,6,.96);display:none;align-items:center;justify-content:center;padding:12px}
+#lb.on{display:flex}
+#lb img{max-width:100%;max-height:88vh;border-radius:12px;object-fit:contain}
+#lb .x{position:absolute;top:14px;left:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(226,196,139,.4);
+ background:rgba(0,0,0,.5);color:var(--gold);font-size:20px;line-height:38px;text-align:center}
+#lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;
+ border:1px solid rgba(226,196,139,.4);background:rgba(0,0,0,.5);color:var(--gold);font-size:20px;line-height:42px;text-align:center}
+#lb .prev{right:10px}#lb .next{left:10px}
+
+/* ---------- notes ---------- */
+.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.tab{border:1px solid rgba(226,196,139,.28);background:transparent;color:var(--dim);font-family:"Cairo",sans-serif;
+ font-size:14px;padding:9px 22px;border-radius:999px;cursor:pointer}
+.tab.on{background:linear-gradient(180deg,rgba(226,196,139,.9),rgba(201,164,104,.9));color:#2a1118;font-weight:600;border-color:transparent}
+.writebox{border:1px solid rgba(226,196,139,.2);border-radius:18px;padding:14px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012))}
+.writebox textarea{width:100%;min-height:96px;resize:vertical;background:rgba(0,0,0,.3);border:1px solid rgba(226,196,139,.2);
+ border-radius:12px;color:var(--cream);font-family:"Cairo",sans-serif;font-size:15px;line-height:1.9;padding:12px}
+.writebox textarea:focus{outline:none;border-color:var(--gold)}
+.savebtn{margin-top:10px;width:100%;border:0;border-radius:12px;padding:13px;cursor:pointer;
+ background:linear-gradient(180deg,#e8cfa0,#c9a468);color:#2a1118;font-family:"Cairo",sans-serif;font-weight:600;font-size:15px}
+.notelist{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.notelist li{border:1px solid rgba(226,196,139,.16);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.95;
+ color:#f0e3cf;background:rgba(255,255,255,.03);white-space:pre-wrap;word-break:break-word}
+.notelist li small{display:block;margin-top:8px;font-size:11px;color:var(--dim);opacity:.8;letter-spacing:.03em}
+.empty{text-align:center;color:var(--dim);font-size:13px;opacity:.7;padding:14px 0}
+
+/* ---------- song ---------- */
+.song{display:flex;align-items:center;gap:16px;justify-content:center;margin-top:8px;padding:18px;border-radius:22px;
+ border:1px solid rgba(226,196,139,.2);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012))}
+.disc{width:84px;height:84px;border-radius:50%;flex:0 0 auto;cursor:pointer;position:relative;
+ background:radial-gradient(circle at 50% 50%,#e2c48b 0 8%,#1a0d12 9% 100%);border:1px solid rgba(226,196,139,.5);
+ box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.disc:after{content:"";position:absolute;inset:26px;border-radius:50%;background:radial-gradient(circle,#c9576b,#7d2a38)}
+.disc.spin{animation:sp 4s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.songtxt{text-align:right}
+.songtxt b{display:block;font-family:"Aref Ruqaa",serif;font-size:19px;color:var(--gold);font-weight:400}
+.songtxt span{display:block;font-size:12.5px;color:var(--dim);margin-top:2px}
+.songtxt em{display:block;font-size:11.5px;color:var(--rose);margin-top:6px;font-style:normal}
+
+/* ---------- footer ---------- */
+footer{margin:56px auto 0;text-align:center;font-size:13px;color:var(--dim);opacity:.8;line-height:2.2;padding:0 10px}
+footer .catch{font-family:"Aref Ruqaa",serif;font-size:24px;color:var(--rose);display:block;margin-top:10px;letter-spacing:.05em}
+.tiny{font-size:11px;opacity:.55;margin-top:10px;display:block}
+</style>
+</head>
+<body class="locked">
+
+<div id="lock">
+  <div class="lockbox">
+    <div class="orn">✦ ✦ ✦</div>
+    <h1>ما بينّا</h1>
+    <p>المكان ده لينا إحنا الاتنين.<br>اكتب الباسورد وادخل.</p>
+    <div class="pw">
+      <input id="pwin" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="الباسورد">
+      <button id="pwgo">افتح</button>
+    </div>
+    <div class="wrong" id="pwwrong">مش هي، جرّب تاني</div>
+  </div>
+</div>
+
+<div id="site">
+  <div class="wrap">
+    <section class="hero">
+      <p class="kick">لينا إحنا</p>
+      <div class="orn2">✦</div>
+      <p class="names">عبوده &amp; شوشو</p>
+      <h1 class="big">ما بينّا</h1>
+      <p class="lead">المكان ده ليكي إنتِ بس. مفيش حد تاني بيشوفه، ولا حد تاني ليه فيه حاجة.</p>
+      <div class="hr"></div>
+      <p class="hint2">انزلي تحت</p>
+    </section>
+
+    <section class="counter">
+      <div class="lbl">من أول يوم</div>
+      <div class="num" id="days">0</div>
+      <div class="unit">يوم وإحنا مع بعض</div>
+      <div class="tick" id="tick">00:00:00</div>
+    </section>
+
+    <section class="misswrap">
+      <button class="missbtn" id="missbtn">وحشتيني</button>
+      <p class="missnote" id="missnote">دوسي، وأنا أقولك.</p>
+      <p class="misscount" id="misscount"></p>
+    </section>
+
+    <h2>صورنا</h2>
+    <p class="sub">دوسي على أي صورة تكبر.</p>
+    <div class="wall" id="wall"></div>
+
+    <h2>كلامنا</h2>
+    <p class="sub">اكتب اللي في دماغك وسيبه هنا، واقراه لما ترجع.</p>
+    <div class="tabs">
+      <button class="tab on" data-who="abouda">عبوده</button>
+      <button class="tab" data-who="shosho">شوشو</button>
+    </div>
+    <div class="writebox">
+      <textarea id="notebox" placeholder="اكتب هنا…"></textarea>
+      <button class="savebtn" id="savenote">سيبه هنا</button>
+    </div>
+    <ul class="notelist" id="notes"></ul>
+
+    <h2>أغنيتنا</h2>
+    <p class="sub">دوسي على الأسطوانة.</p>
+    <div class="song">
+      <div class="disc" id="disc"></div>
+      <div class="songtxt">
+        <b>أنا حالف</b>
+        <span>جورج وسوف</span>
+        <em id="songstate"></em>
+      </div>
+    </div>
+    <audio id="audio" preload="none" loop playsinline>
+      <source src="media/song.mp3" type="audio/mpeg">
+    </audio>
+
+    <footer>
+      من عبوده لشوشو
+      <span class="catch">الشااااااااكيت</span>
+      <span class="tiny">الكلام اللي بتكتبوه بيتحفظ على الجهاز اللي بتكتبوا منه.</span>
+    </footer>
+  </div>
+</div>
+
+<div id="lb">
+  <div class="x" id="lbx">×</div>
+  <div class="nav prev" id="lbprev">‹</div>
+  <img id="lbimg" alt="">
+  <div class="nav next" id="lbnext">›</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY_UNLOCK = "mb_open";
+  var START = new Date(2026, 6, 1, 0, 0, 0); // 1 July 2026, local time
+
+  /* ---------- lock ---------- */
+  function h(s){var x=0;for(var i=0;i<s.length;i++){x=(x*31+s.charCodeAt(i))>>>0;}return x.toString(16);}
+  var PASS_HASH = "8835dcec";
+
+  var lock=document.getElementById("lock"), body=document.body,
+      pwin=document.getElementById("pwin"), pwgo=document.getElementById("pwgo"),
+      wrong=document.getElementById("pwwrong");
+
+  function openSite(remember){
+    body.classList.remove("locked"); body.classList.add("open");
+    lock.classList.add("hide");
+    setTimeout(function(){lock.style.display="none";},700);
+    if(remember){try{localStorage.setItem(KEY_UNLOCK,String(Date.now()));}catch(e){}}
+    startCounter(); drawNotes();
+  }
+  function tryPass(){
+    var v=(pwin.value||"").trim().toLowerCase();
+    if(h(v)===PASS_HASH){ wrong.classList.remove("on"); openSite(true); }
+    else{ wrong.classList.add("on"); lock.querySelector(".lockbox").classList.add("shake");
+          setTimeout(function(){lock.querySelector(".lockbox").classList.remove("shake");},450); }
+  }
+  pwgo.addEventListener("click",tryPass);
+  pwin.addEventListener("keydown",function(e){if(e.key==="Enter"){tryPass();}});
+
+
+  /* ---------- counter ---------- */
+  function pad(n){return (n<10?"0":"")+n;}
+  var daysEl=document.getElementById("days"), tickEl=document.getElementById("tick");
+  function startCounter(){
+    function upd(){
+      var now=new Date(), ms=now-START;
+      if(ms<0){ms=0;}
+      var d=Math.floor(ms/86400000), rem=ms%86400000;
+      daysEl.textContent=d.toLocaleString("ar-EG");
+      var hh=Math.floor(rem/3600000), mm=Math.floor((rem%3600000)/60000), ss=Math.floor((rem%60000)/1000);
+      tickEl.textContent="و "+pad(hh)+":"+pad(mm)+":"+pad(ss)+" كمان";
+    }
+    upd(); setInterval(upd,1000);
+  }
+
+  /* ---------- وحشتيني ---------- */
+  var lines=["وأنا كمان والله.","وأكتر.","كل يوم.","وأنا قاعد مستني.","حتى وأنا مشغول.","ده أنا بفكر فيكي على طول."];
+  var lastLine=-1, missCount=0;
+  try{missCount=parseInt(localStorage.getItem("mb_miss")||"0",10)||0;}catch(e){}
+  var missBtn=document.getElementById("missbtn"), missNote=document.getElementById("missnote"),
+      missCountEl=document.getElementById("misscount");
+  function paintMiss(){
+    missCountEl.textContent = missCount>0 ? "قلتها "+missCount.toLocaleString("ar-EG")+" مرة" : "";
+  }
+  function burst(el){
+    var r=el.getBoundingClientRect();
+    for(var i=0;i<7;i++){
+      var s=document.createElement("span");
+      s.className="heart"; s.textContent="♥";
+      s.style.left=(r.left+r.width/2-8)+"px"; s.style.top=(r.top+10)+"px";
+      s.style.setProperty("--dx",(Math.random()*160-80)+"px");
+      s.style.color=i%2?"#c9576b":"#e2c48b";
+      document.body.appendChild(s);
+      setTimeout(function(n){return function(){n.remove();};}(s),1150);
+    }
+  }
+  missBtn.addEventListener("click",function(){
+    var i; do{ i=Math.floor(Math.random()*lines.length); }while(lines.length>1 && i===lastLine);
+    lastLine=i; missNote.textContent=lines[i];
+    missCount++; paintMiss();
+    try{localStorage.setItem("mb_miss",String(missCount));}catch(e){}
+    missBtn.classList.add("beat"); setTimeout(function(){missBtn.classList.remove("beat");},520);
+    burst(missBtn);
+    if(navigator.vibrate){try{navigator.vibrate(18);}catch(e){}}
+  });
+  paintMiss();
+
+  /* ---------- photos ---------- */
+  var PHOTOS=["p17","p05","p09","p11","p13","p18","p14","p21","p16","p26","p23","p29","p24","p34","p07","p36","p06","p39"];
+  var wall=document.getElementById("wall");
+  PHOTOS.forEach(function(n,i){
+    var f=document.createElement("figure");
+    var img=document.createElement("img");
+    img.src="media/photos/"+n+".jpg"; img.loading=(i<4?"eager":"lazy"); img.alt="";
+    img.addEventListener("click",function(){showLb(i);});
+    f.appendChild(img); wall.appendChild(f);
+  });
+  var lb=document.getElementById("lb"), lbimg=document.getElementById("lbimg"), cur=0;
+  function showLb(i){ cur=i; lbimg.src="media/photos/"+PHOTOS[i]+".jpg"; lb.classList.add("on"); }
+  document.getElementById("lbx").addEventListener("click",function(){lb.classList.remove("on");});
+  document.getElementById("lbprev").addEventListener("click",function(e){e.stopPropagation();showLb((cur+PHOTOS.length-1)%PHOTOS.length);});
+  document.getElementById("lbnext").addEventListener("click",function(e){e.stopPropagation();showLb((cur+1)%PHOTOS.length);});
+  lb.addEventListener("click",function(e){if(e.target===lb){lb.classList.remove("on");}});
+  document.addEventListener("keydown",function(e){
+    if(!lb.classList.contains("on"))return;
+    if(e.key==="Escape")lb.classList.remove("on");
+    if(e.key==="ArrowLeft")showLb((cur+1)%PHOTOS.length);
+    if(e.key==="ArrowRight")showLb((cur+PHOTOS.length-1)%PHOTOS.length);
+  });
+
+  /* ---------- notes ---------- */
+  var who="abouda";
+  var tabs=document.querySelectorAll(".tab");
+  var noteBox=document.getElementById("notebox"), noteList=document.getElementById("notes");
+  function keyFor(w){return "mb_notes_"+w;}
+  function readNotes(w){ try{return JSON.parse(localStorage.getItem(keyFor(w))||"[]");}catch(e){return [];} }
+  function drawNotes(){
+    var arr=readNotes(who);
+    noteList.innerHTML="";
+    if(!arr.length){
+      var p=document.createElement("li"); p.className="empty"; p.style.border="0"; p.style.background="none";
+      p.textContent="لسه مفيش كلام هنا."; noteList.appendChild(p); return;
+    }
+    arr.slice().reverse().forEach(function(it){
+      var li=document.createElement("li");
+      li.textContent=it.t;
+      var s=document.createElement("small");
+      s.textContent=(it.w==="abouda"?"عبوده":"شوشو")+" · "+it.d;
+      li.appendChild(s); noteList.appendChild(li);
+    });
+  }
+  Array.prototype.forEach.call(tabs,function(t){
+    t.addEventListener("click",function(){
+      Array.prototype.forEach.call(tabs,function(x){x.classList.remove("on");});
+      t.classList.add("on"); who=t.getAttribute("data-who");
+      noteBox.placeholder = who==="abouda" ? "اكتب هنا يا عبوده…" : "اكتب هنا يا شوشو…";
+      drawNotes();
+    });
+  });
+  document.getElementById("savenote").addEventListener("click",function(){
+    var v=(noteBox.value||"").trim(); if(!v)return;
+    var arr=readNotes(who);
+    var d=new Date();
+    var ds=d.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"})+" - "+pad(d.getHours())+":"+pad(d.getMinutes());
+    arr.push({t:v,d:ds,w:who});
+    try{localStorage.setItem(keyFor(who),JSON.stringify(arr));}catch(e){}
+    noteBox.value=""; drawNotes();
+  });
+
+  /* ---------- song ---------- */
+  var audio=document.getElementById("audio"), disc=document.getElementById("disc"),
+      state=document.getElementById("songstate");
+  disc.addEventListener("click",function(){
+    if(audio.paused){
+      audio.play().then(function(){disc.classList.add("spin");state.textContent="شغالة";})
+        .catch(function(){state.textContent="دوس تاني";});
+    }else{
+      audio.pause(); disc.classList.remove("spin"); state.textContent="وقفت";
+    }
+  });
+  audio.addEventListener("ended",function(){disc.classList.remove("spin");state.textContent="خلصت";});
+
+  /* ---------- remembered unlock ---------- */
+  var saved=null; try{saved=localStorage.getItem(KEY_UNLOCK);}catch(e){}
+  if(saved && (Date.now()-parseInt(saved,10) < 7*86400000)){ openSite(false); }
+})();
+</script>
+</body>
+</html>
