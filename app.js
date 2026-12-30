@@ -63,11 +63,16 @@
       '<span class="inot-tx"><span class="inot-t">' + esc(it.t) + '</span>' +
       (it.b ? '<span class="inot-b">' + esc(it.b) + '</span>' : '') + '</span>' +
       '<button class="inot-x">×</button></div>';
+    var sp = $('#inotspacer'); if (sp) sp.classList.add('on');
     var card = box.firstChild, closed = false;
     function close() {
       if (closed) return; closed = true;
       card.classList.add('out');
-      setTimeout(function () { box.innerHTML = ''; inotBusy = false; pumpInot(); }, 260);
+      setTimeout(function () {
+        box.innerHTML = '';
+        var sp2 = $('#inotspacer'); if (sp2) sp2.classList.remove('on');
+        inotBusy = false; pumpInot();
+      }, 260);
     }
     card.addEventListener('click', function (e) {
       var isX = e.target && e.target.classList && e.target.classList.contains('inot-x');

@@ -598,3 +598,6 @@ h2.sec{font-family:"Aref";font-size:22px;color:var(--gold);text-align:right;marg
 .dots i{width:5px;height:5px;border-radius:50%;background:rgba(226,196,139,.3)}
 .dots i.on{background:var(--gold)}
 .bookx{width:100%;border-radius:14px;padding:11px;font-size:12.5px;color:var(--dim);border:1px solid rgba(255,255,255,.08)}
+
+#inotspacer{height:0;transition:height .3s cubic-bezier(.2,.8,.25,1)}
+#inotspacer.on{height:78px}
