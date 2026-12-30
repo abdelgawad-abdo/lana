@@ -200,7 +200,11 @@
       });
     });
   }
+  var genderStarted = false;
   function startGender() {
+    if (genderStarted) return;
+    if (!me) { setTimeout(startGender, 250); return; }
+    genderStarted = true;
     genderPass(document.body);
     var mo = new MutationObserver(function (muts) {
       for (var i = 0; i < muts.length; i++) {
@@ -321,6 +325,7 @@
       .then(function (r) {
         var u = r.data && r.data.user;
         me = { who: who, name: NAMES[who], id: (u && u.id) || session.user_id };
+        startGender();
         other = who === 'abouda' ? 'shosho' : 'abouda';
         $('#gate').classList.add('hidden');
         $('#app').classList.add('on');
