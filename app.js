@@ -46,9 +46,10 @@
   function inotTop() {
     if (view === 'home') {
       var h = $('#hero');
-      if (h) { var r = h.getBoundingClientRect(); if (r.bottom > 0) return Math.round(r.bottom + 10); }
+      if (h) { var r = h.getBoundingClientRect(); if (r.bottom > 0) return Math.round(r.bottom + 16); }
+      return 72;
     }
-    return 12;
+    return 72;
   }
   function inotify(o) { inotQ.push(o); pumpInot(); }
   function pumpInot() {

@@ -513,10 +513,10 @@ h2.sec{font-family:"Aref";font-size:22px;color:var(--gold);text-align:right;marg
 /* ---------- in-app notifications ---------- */
 #inot{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 12px);z-index:120;display:flex;justify-content:center;
   pointer-events:none;transition:top .35s cubic-bezier(.2,.8,.25,1)}
-.inot-card{pointer-events:auto;width:calc(100% - 28px);max-width:430px;display:flex;align-items:center;gap:10px;
+.inot-card{pointer-events:auto;width:calc(100% - 24px);max-width:430px;display:flex;align-items:center;gap:10px;
   border:1px solid rgba(226,196,139,.42);border-radius:18px;padding:10px 12px;cursor:pointer;
-  background:linear-gradient(180deg,rgba(52,22,31,.97),rgba(26,11,16,.98));
-  box-shadow:0 20px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);
+  background:linear-gradient(180deg,#3d1824,#1b0b11);
+  box-shadow:0 26px 60px rgba(0,0,0,.72),0 6px 18px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07);
   animation:inotIn .36s cubic-bezier(.2,.8,.25,1) both;backdrop-filter:blur(12px)}
 .inot-card.out{animation:inotOut .26s ease forwards}
 @keyframes inotIn{from{opacity:0;transform:translateY(-16px) scale(.97)}to{opacity:1;transform:none}}
