@@ -1973,10 +1973,15 @@
     }).catch(function () {});
   }
 
+  function pushUid(uid) {
+    try { caches.open('mb-meta').then(function (c) { c.put(new Request('/__mb_uid'), new Response(String(uid))); }); } catch (e) {}
+  }
+
   function saveSub(sub) {
     var j = sub.toJSON();
     var keys = j.keys || {};
     var ua = navigator.userAgent.slice(0, 180);
+    pushUid(me.id);
     return sb.from('push_subs').upsert({
       user_id: me.id, endpoint: j.endpoint, p256dh: keys.p256dh, auth: keys.auth, ua: ua
     }, { onConflict: 'endpoint' }).then(function (r) {
@@ -2159,6 +2164,17 @@
     $('#helpbtn').addEventListener('click', openHelp);
     $('#helpclose').addEventListener('click', function () { $('#helpsheet').classList.remove('on'); });
     $('#pushtest').addEventListener('click', testPushNow);
+    var lt = $('#localtest');
+    if (lt) lt.addEventListener('click', function () {
+      navigator.serviceWorker.ready.then(function (reg) {
+        return reg.showNotification('اختبار محلي — ما بينّا', {
+          body: 'لو الإشعار ده ظهر، يبقى العرض شغال والمنع من نظام الموبايل.',
+          icon: './icons/notif-large.png', badge: './icons/badge-heart.png',
+          dir: 'rtl', lang: 'ar', tag: 'localtest' + Date.now(), vibrate: [40, 60, 40]
+        });
+      }).then(function () { toast('اتبعت محلي'); })
+        .catch(function (e) { toast('فشل: ' + (e && e.message ? e.message : 'خطأ')); });
+    });
     $('#helpsheet').addEventListener('click', function (e) { if (e.target.id === 'helpsheet') $('#helpsheet').classList.remove('on'); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
       b.addEventListener('click', function () {

@@ -1,4 +1,6 @@
-const CACHE = 'mabayna-v51';
+const CACHE = 'mabayna-v52';
+const SUPA = 'https://phoygqqnwwgxiyjbstho.supabase.co';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBob3lncXFud3dneGl5amJzdGhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1ODQ4OTksImV4cCI6MjExNDE2MDg5OX0.B9oMV60yZ4AgBkcTHFy3ZynB9ZScrycVK_K0NnlMDaU';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './vendor/supabase.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
@@ -38,6 +40,20 @@ self.addEventListener('fetch', (e) => {
   }).catch(() => hit)));
 });
 
+async function mbLog(stage, extra) {
+  try {
+    let uid = '';
+    try { const meta = await caches.open('mb-meta'); const r = await meta.match('/__mb_uid'); if (r) uid = await r.text(); } catch (err) {}
+    let sub = '';
+    try { const s = await self.registration.pushManager.getSubscription(); sub = s ? s.endpoint.slice(-14) : ''; } catch (err) {}
+    await fetch(SUPA + '/rest/v1/push_log', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + ANON, Prefer: 'return=minimal' },
+      body: JSON.stringify({ user_id: uid || null, sub_id: sub, stage: stage, raw_tag: (extra && extra.tag) || '', error: (extra && extra.error) || '' })
+    });
+  } catch (err) {}
+}
+
 self.addEventListener('push', (e) => {
   let d = { title: 'ما بينّا', body: 'في حاجة جديدة', url: './' };
   try { if (e.data) d = Object.assign(d, e.data.json()); } catch (err) { if (e.data) d.body = e.data.text(); }
@@ -54,7 +70,15 @@ self.addEventListener('push', (e) => {
     data: { url: d.url || './', tab: d.tab || 'home' },
   };
   if (d.image) opts.image = d.image;
-  e.waitUntil(self.registration.showNotification(d.title, opts));
+  e.waitUntil((async () => {
+    await mbLog('received', { tag: d.tag });
+    try {
+      await self.registration.showNotification(d.title, opts);
+      await mbLog('shown', { tag: d.tag });
+    } catch (err) {
+      await mbLog('error', { tag: d.tag, error: String((err && err.message) || err) });
+    }
+  })());
 });
 
 self.addEventListener('notificationclick', (e) => {
