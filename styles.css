@@ -528,3 +528,11 @@ h2.sec{font-family:"Aref";font-size:22px;color:var(--gold);text-align:right;marg
 .inot-t{display:block;font-family:"Aref";font-size:14.5px;color:#f8eede;line-height:1.35}
 .inot-b{display:block;font-size:11px;color:#c9b7a1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .inot-x{flex:0 0 auto;color:var(--dim);font-size:15px;padding:0 2px;background:none;border:0}
+
+/* ---------- occasions ---------- */
+.cdyear{align-self:center;border:1px solid rgba(226,196,139,.35);border-radius:11px;padding:8px 12px;font-size:11.5px;color:var(--dim)}
+.cdyear.on{background:linear-gradient(180deg,rgba(226,196,139,.22),rgba(226,196,139,.08));color:var(--gold);border-color:rgba(226,196,139,.75)}
+.cd.today{border-color:rgba(226,196,139,.75);box-shadow:0 0 0 1px rgba(226,196,139,.25),0 12px 26px rgba(0,0,0,.3)}
+.cd .del{position:absolute;top:6px;left:8px;font-size:13px;color:var(--dim);opacity:.7}
+.cd{position:relative}
+.cd .nt{font-size:10.5px;color:var(--dim);margin-top:3px;line-height:1.5}
