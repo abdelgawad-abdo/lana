@@ -40,6 +40,7 @@
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function drop(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ard(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
   function ar(n) { return Number(n).toLocaleString('ar-EG'); }
   function toast(t) {
     var el = $('#toast'); el.textContent = t; el.classList.add('on');
@@ -847,7 +848,7 @@
 
   function studyPaint() {
     var m = Math.floor(study.left / 60), sec = study.left % 60;
-    $('#studyclock').textContent = pad(m) + ':' + pad(sec);
+    $('#studyclock').textContent = ard(pad(m)) + ':' + ard(pad(sec));
     var frac = 1 - study.left / study.total;
     $('#ringfg').style.strokeDashoffset = String(327 * (1 - frac));
     $('#studystate').textContent = study.running ? 'بتركز…' : (study.left === study.total ? 'جاهز' : 'واقف');
@@ -881,7 +882,7 @@
   function studyStop() {
     if (!study.running) { study.left = study.total; studyPaint(); return; }
     clearInterval(study.timer); study.running = false;
-    var done = Math.round((study.total - study.left) / 60);
+    var done = Math.max(1, Math.round((study.total - study.left) / 60));
     study.left = study.total; studyPaint();
     $('#studynote').textContent = 'وقفت بعد ' + ar(done) + ' دقيقة. مفيش مشكلة، كمّل لما ترجع.';
     setStatus('fadi');
