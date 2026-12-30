@@ -339,6 +339,7 @@
       .then(function (r) {
         var u = r.data && r.data.user;
         me = { who: who, name: NAMES[who], id: (u && u.id) || session.user_id };
+        var mb = document.querySelector('#missbtn span'); if (mb) mb.textContent = g('وحشتني', 'وحشتيني');
         startGender();
         other = who === 'abouda' ? 'shosho' : 'abouda';
         $('#gate').classList.add('hidden');
@@ -585,7 +586,7 @@
         html += '<div class="bub miss" style="border-color:rgba(226,196,139,.5);background:linear-gradient(180deg,rgba(226,196,139,.2),rgba(226,196,139,.06))">' +
           esc(m.body) + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
       } else if (m.kind === 'miss') {
-        html += '<div class="bub miss">' + esc(m.body || 'وحشتيني') + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
+        html += '<div class="bub miss">' + esc(m.body || '♥') + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
       } else {
         html += '<div class="bub ' + (mine ? 'me' : 'them') + '">' + esc(m.body) +
           '<span class="t">' + timeOf(m.created_at) + (mine && m.read_at ? ' · اتقرت' : '') + '</span></div>';
@@ -627,7 +628,7 @@
     if (!m) return;
     $('#lastav').textContent = NAMES[m.author_slug] === 'عبوده' ? 'ع' : 'ش';
     $('#lastwho').textContent = m.author_id === me.id ? 'إنت' : NAMES[m.author_slug];
-    $('#lastbody').textContent = m.kind === 'miss' ? '♥ وحشتيني' : m.body;
+    $('#lastbody').textContent = m.kind === 'miss' ? ('♥ ' + (m.body || '')) : m.body;
     $('#lastwhen').textContent = since(m.created_at);
   }
 
@@ -1405,7 +1406,7 @@
       var vals = res.map(function (r) { return (r && r.count) || 0; });
       var cells = [
         [ar(vals[0]), 'كلمة بينا'],
-        [ar(vals[1]), 'وحشتيني'],
+        [ar(vals[1]), g('وحشتني', 'وحشتيني')],
         [ar(vals[2]), 'شاااكيت'],
         [ar(vals[3]), 'صورة جديدة']
       ];
@@ -1573,7 +1574,7 @@
       btn.classList.add('beat'); setTimeout(function () { btn.classList.remove('beat'); }, 560);
       burst(btn);
       if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
-      send('وحشتيني', 'miss');
+      send(g('وحشتني', 'وحشتيني'), 'miss');
       if (view !== 'chat') toast('وصلتلها ♥');
     });
   }
