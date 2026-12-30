@@ -186,6 +186,13 @@
   </section>
 
   <section class="view" id="v-story">
+    <div class="bookcard" id="bookcard">
+      <div class="bk-top"><span class="bk-k">كتاب الشهر</span><span class="bk-m" id="bookmonth"></span></div>
+      <div class="bk-title" id="booktitle">…</div>
+      <div class="bk-sub" id="booksub">شهركوا كله في صفحات</div>
+      <button class="bk-open" id="bookopen">افتح الكتاب</button>
+    </div>
+
     <div class="chathead"><h2>حكايتنا</h2><div class="st"><span id="storycount"></span></div></div>
     <div class="card linecard">
       <div class="dqlock" style="margin:0 0 8px;text-align:right;color:var(--gold);opacity:.9;font-size:11px;letter-spacing:.18em">يوم في سطر</div>
@@ -362,6 +369,18 @@
       <div class="hb-l"><b>التثبيت:</b> من قائمة المتصفح ← «إضافة إلى الشاشة الرئيسية».</div>
     </div>
     <button class="sheetx" id="helpclose">تمام</button>
+  </div>
+</div>
+
+<div class="book" id="book">
+  <div class="bookin">
+    <div class="bookpage" id="bookpage"></div>
+    <div class="booknav">
+      <button id="bookprev">‹</button>
+      <span class="dots" id="bookdots"></span>
+      <button id="booknext">›</button>
+    </div>
+    <button class="bookx" id="bookclose">اقفل الكتاب</button>
   </div>
 </div>
 

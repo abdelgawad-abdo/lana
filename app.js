@@ -1687,6 +1687,96 @@
   });
   $('#lb').addEventListener('click', function (e) { if (e.target.id === 'lb') $('#lb').classList.remove('on'); });
 
+  /* ---------- monthly book ---------- */
+  var bookPages = [], bookIdx = 0;
+  function monthName(d) { return d.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' }); }
+  function paintBookCard() {
+    var d = new Date();
+    $('#bookmonth').textContent = monthName(d);
+    $('#booktitle').textContent = 'كتاب ' + d.toLocaleDateString('ar-EG', { month: 'long' });
+    var start = new Date(d.getFullYear(), d.getMonth(), 1).toISOString();
+    sb.from('messages').select('id', { count: 'exact', head: true }).gte('created_at', start).then(function (r) {
+      var n = (r && r.count) || 0;
+      $('#booksub').textContent = n ? (ar(n) + ' رسالة الشهر ده · افتحه وشوفه') : 'شهركوا كله في صفحات';
+    });
+  }
+  function openBook() {
+    var now = new Date();
+    var start = new Date(now.getFullYear(), now.getMonth(), 1);
+    var iso = start.toISOString();
+    var pages = [];
+    var jobs = [
+      sb.from('messages').select('id,body,author_slug,kind,created_at').gte('created_at', iso).order('created_at', { ascending: true }).limit(400),
+      sb.from('photos').select('id,path,who,created_at').gte('created_at', iso).limit(12),
+      sb.from('dayline').select('day,who,line').gte('day', start.toISOString().slice(0, 10)).order('day', { ascending: true }),
+      sb.from('dq').select('day,who,answer').gte('day', start.toISOString().slice(0, 10)).limit(60)
+    ];
+    Promise.all(jobs).then(function (res) {
+      var msgs = (res[0] && res[0].data) || [];
+      var photos = (res[1] && res[1].data) || [];
+      var lines = (res[2] && res[2].data) || [];
+      var dqs = (res[3] && res[3].data) || [];
+      var words = msgs.filter(function (m) { return m.kind === 'text' || m.kind === 'voice'; });
+      pages.push('<div class="bp-cover"><div class="big">كتاب ' + esc(now.toLocaleDateString('ar-EG', { month: 'long' })) + '</div>' +
+        '<div class="mid">عبوده وشوشو</div>' +
+        '<div class="sm">' + esc(monthName(now)) + '<br>كل اللي بينا في شهر واحد</div></div>');
+      pages.push('<div class="bp-h">الشهر في أرقام</div><div class="bp-nums">' +
+        '<div class="bp-num"><b>' + ar(msgs.length) + '</b><span>رسالة</span></div>' +
+        '<div class="bp-num"><b>' + ar(photos.length) + '</b><span>صورة</span></div>' +
+        '<div class="bp-num"><b>' + ar(lines.length) + '</b><span>سطر كتبتوه</span></div>' +
+        '<div class="bp-num"><b>' + ar(dqs.length) + '</b><span>سؤال اتجاوب</span></div></div>');
+      if (photos.length) {
+        pages.push('<div class="bp-h">صور الشهر</div><div class="bp-photos" id="bookphotos">' +
+          photos.map(function (p, i) { return '<img data-bp="' + i + '" alt="">'; }).join('') + '</div>');
+      }
+      if (words.length) {
+        var pick = words.slice(-6).reverse();
+        pages.push('<div class="bp-h">من كلامكوا</div>' + pick.map(function (m) {
+          return '<div class="bp-msg"><b>' + esc(whoIs(m.author_slug)) + '</b>' + esc((m.body || '').slice(0, 160)) + '</div>';
+        }).join(''));
+      }
+      if (lines.length) {
+        pages.push('<div class="bp-h">سطر كل يوم</div>' + lines.slice(-14).map(function (l) {
+          return '<div class="bp-line"><b>' + esc(whoIs(l.who)) + ' · ' + esc(l.day) + '</b>' + esc(l.line) + '</div>';
+        }).join(''));
+      }
+      if (dqs.length) {
+        pages.push('<div class="bp-h">أسئلة الشهر</div>' + dqs.slice(-6).map(function (q) {
+          return '<div class="bp-msg"><b>' + esc(whoIs(q.who)) + '</b>' + esc((q.answer || '').slice(0, 160)) + '</div>';
+        }).join(''));
+      }
+      if (pages.length === 2) pages.push('<div class="bp-empty">الشهر لسه في أوله.<br>اكتبوا واصوروا، والكتاب هيتكتب لوحده.</div>');
+      bookPages = pages;
+      bookIdx = 0;
+      renderBookPage();
+      $('#book').classList.add('on');
+      if (photos.length) {
+        Array.prototype.forEach.call(document.querySelectorAll('#bookphotos img'), function (img) {
+          var i = Number(img.getAttribute('data-bp'));
+          var p = photos[i];
+          if (p) signedUrl(p.path).then(function (u) { if (u) img.src = u; });
+        });
+      }
+    }).catch(function () { toast('الكتاب مش راضي يفتح'); });
+  }
+  function renderBookPage() {
+    $('#bookpage').innerHTML = bookPages[bookIdx] || '';
+    $('#bookpage').scrollTop = 0;
+    var dots = '';
+    for (var i = 0; i < bookPages.length; i++) dots += '<i class="' + (i === bookIdx ? 'on' : '') + '"></i>';
+    $('#bookdots').innerHTML = dots;
+    $('#bookprev').style.opacity = bookIdx === 0 ? .35 : 1;
+    $('#booknext').style.opacity = bookIdx >= bookPages.length - 1 ? .35 : 1;
+  }
+  function wireBook() {
+    paintBookCard();
+    $('#bookopen').addEventListener('click', openBook);
+    $('#bookclose').addEventListener('click', function () { $('#book').classList.remove('on'); });
+    $('#book').addEventListener('click', function (e) { if (e.target.id === 'book') $('#book').classList.remove('on'); });
+    $('#bookprev').addEventListener('click', function () { if (bookIdx > 0) { bookIdx--; renderBookPage(); } });
+    $('#booknext').addEventListener('click', function () { if (bookIdx < bookPages.length - 1) { bookIdx++; renderBookPage(); } });
+  }
+
   /* ---------- radio ---------- */
   var radioRow = null;
   function paintRadio() {
@@ -1959,6 +2049,7 @@
   function start() {
     wireAll();
     wireRadio();
+    wireBook();
     startGender();
     var raw = store(STORE);
     if (!raw) { callGate({ action: 'status' }).then(function (r) { gateReady = !!(r.data && r.data.ready); }); return; }
