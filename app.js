@@ -348,6 +348,7 @@
         paintGreeting();
         loadPhotos();
         wireNav();
+        applyDeepTab();
         wireComposer();
         wireSong();
         loadMessages();
@@ -1508,6 +1509,14 @@
   }
 
   /* ---------- ui wiring ---------- */
+  function applyDeepTab() {
+    try {
+      var qp = new URLSearchParams(location.search);
+      var tb = qp.get('tab');
+      if (tb && ['home', 'chat', 'photos', 'story', 'us'].indexOf(tb) >= 0) go(tb);
+      if (tb) history.replaceState(null, '', location.pathname);
+    } catch (e) {}
+  }
   function wireNav() {
     Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) {
       b.addEventListener('click', function () { go(b.getAttribute('data-view')); });

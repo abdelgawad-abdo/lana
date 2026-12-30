@@ -41,17 +41,20 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = { title: 'ما بينّا', body: 'في حاجة جديدة', url: './' };
   try { if (e.data) d = Object.assign(d, e.data.json()); } catch (err) { if (e.data) d.body = e.data.text(); }
-  e.waitUntil(self.registration.showNotification(d.title, {
+  const opts = {
     body: d.body,
-    icon: './icons/icon-192.png',
-    badge: './icons/badge.png',
+    icon: './icons/notif-large.png',
+    badge: './icons/notif-small.png',
     dir: 'rtl',
     lang: 'ar',
     tag: d.tag || 'msg',
     renotify: true,
+    requireInteraction: d.kind === 'miss',
     vibrate: d.kind === 'miss' ? [40, 60, 40, 60, 90] : [30],
-    data: { url: d.url || './' }
-  }));
+    data: { url: d.url || './', tab: d.tab || 'home' },
+  };
+  if (d.image) opts.image = d.image;
+  e.waitUntil(self.registration.showNotification(d.title, opts));
 });
 
 self.addEventListener('notificationclick', (e) => {
