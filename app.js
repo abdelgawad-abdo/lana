@@ -457,7 +457,7 @@
         loadLetters();
         if (p.new && p.old && p.old.status !== p.new.status && p.new.status === 'sealed' && p.new.author && p.new.author !== me.who) {
           inotify({ ic: 'book', t: whoIs(p.new.author) + ' ' + byActor(p.new.author, 'ختم', 'ختمت') + ' رسالة',
-            b: '«' + (p.new.title || '') + '»', view: 'bina' });
+            b: '«' + (p.new.title || '') + '»', view: 'us' });
         }
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'lists' }, function (p) {
@@ -465,10 +465,10 @@
         if (p.new && p.new.who && p.new.who !== me.who) {
           if (p.eventType === 'INSERT') {
             inotify({ ic: 'leaf', t: whoIs(p.new.who) + ' ' + byActor(p.new.who, 'ضاف', 'ضافت') + ' حاجة في ' + (p.new.kind === 'wish' ? '«نفسنا فيها»' : '«اللي علينا»'),
-              b: p.new.title || '', view: 'bina' });
+              b: p.new.title || '', view: 'us' });
           } else if (p.eventType === 'UPDATE' && p.old && p.old.done !== p.new.done) {
             inotify({ ic: 'leaf', t: whoIs(p.new.who) + ' ' + byActor(p.new.who, p.new.done ? 'علّم' : 'شال', p.new.done ? 'علّمت' : 'شالت') + ' على حاجة',
-              b: p.new.title || '', view: 'bina' });
+              b: p.new.title || '', view: 'us' });
           }
         }
       })
@@ -476,13 +476,13 @@
         loadJar(); loadSafa();
         if (p.eventType === 'INSERT' && p.new && p.new.by !== me.who) {
           inotify({ ic: 'cloud', t: whoIs(p.new.by) + ' ' + byActor(p.new.by, p.new.kind === 'safa' ? 'بدأ قعدة صفا' : 'سحب سؤال من الجرة', p.new.kind === 'safa' ? 'بدأت قعدة صفا' : 'سحبت سؤال من الجرة'),
-            b: p.new.question || '', view: 'bina' });
+            b: p.new.question || '', view: 'us' });
         }
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'jar_answers' }, function (p) {
         loadJar(); loadSafa();
         if (p.eventType === 'INSERT' && p.new && p.new.who !== me.who) {
-          inotify({ ic: 'cloud', t: whoIs(p.new.who) + ' ' + byActor(p.new.who, 'جاوب', 'جاوبت') + ' على سؤال الجرة', b: 'في بينا', view: 'bina' });
+          inotify({ ic: 'cloud', t: whoIs(p.new.who) + ' ' + byActor(p.new.who, 'جاوب', 'جاوبت') + ' على سؤال الجرة', b: 'في بينا', view: 'us' });
         }
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'countdowns' }, function (p) {
