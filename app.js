@@ -149,6 +149,7 @@
         loadLetters();
         loadLines();
         loadRecap();
+        loadLists();
         live();
         touchSeen();
         initPush();
@@ -236,6 +237,7 @@
         if (p.new.who !== me.who) toast(NAMES[p.new.who] + ' نزّلت صورة جديدة');
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'letters' }, function () { loadLetters(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'lists' }, function () { loadLists(); })
       .on('presence', { event: 'sync' }, function () {
         var st = channel.presenceState();
         otherOnline = Object.keys(st).some(function (k) { return k === other && st[k] && st[k].length; });
@@ -832,6 +834,54 @@
     });
   }
 
+  /* ---------- shared lists ---------- */
+  var listRows = [];
+
+  function loadLists() {
+    sb.from('lists').select('id,kind,title,done,who').order('created_at', { ascending: true }).then(function (r) {
+      if (!r.data) return;
+      listRows = r.data;
+      paintList('wish', '#wishlist');
+      paintList('todo', '#todolist');
+    });
+  }
+
+  function paintList(kind, sel) {
+    var box = $(sel);
+    var rows = listRows.filter(function (x) { return x.kind === kind; });
+    var pending = rows.filter(function (x) { return !x.done; });
+    var done = rows.filter(function (x) { return x.done; });
+    var html = '';
+    pending.concat(done).forEach(function (x) {
+      html += '<div class="li' + (x.done ? ' done' : '') + '" data-id="' + x.id + '">' +
+        '<span class="ck">' + (x.done ? '✓' : '') + '</span>' +
+        '<span class="tx2">' + esc(x.title) + '</span>' +
+        (x.who ? '<span class="by">' + NAMES[x.who] + '</span>' : '') + '</div>';
+    });
+    box.innerHTML = html || '<div class="none">' + (kind === 'wish' ? 'لسه مفيش أمنيات' : 'مفيش حاجة علينا') + '</div>';
+    Array.prototype.forEach.call(box.querySelectorAll('.li'), function (el) {
+      el.addEventListener('click', function () {
+        var id = Number(el.getAttribute('data-id'));
+        var row = listRows.find(function (x) { return x.id === id; });
+        if (!row) return;
+        var done = !row.done;
+        row.done = done;
+        paintList('wish', '#wishlist'); paintList('todo', '#todolist');
+        sb.from('lists').update({ done: done, done_at: done ? new Date().toISOString() : null }).eq('id', id).then(function () {});
+      });
+    });
+  }
+
+  function addItem(kind, inputSel) {
+    var v = ($(inputSel).value || '').trim();
+    if (!v) return;
+    sb.from('lists').insert({ kind: kind, title: v, who: me.who }).then(function (r) {
+      if (r.error) { toast('مش عارف أضيف'); return; }
+      $(inputSel).value = '';
+      loadLists();
+    });
+  }
+
   /* ---------- day line ---------- */
   function loadLines() {
     sb.from('dayline').select('day,who,line').order('day', { ascending: false }).limit(30).then(function (r) {
@@ -1242,6 +1292,8 @@
     $('#photoadd').addEventListener('click', function () { $('#photofile').click(); });
     $('#photofile').addEventListener('change', function (e) { uploadPhotos(e.target.files); });
     $('#linesave').addEventListener('click', saveLine);
+    $('#wishadd').addEventListener('click', function () { addItem('wish', '#wishin'); });
+    $('#todoadd').addEventListener('click', function () { addItem('todo', '#todoin'); });
     $('#lseal').addEventListener('click', sealLetter);
     $('#lclose').addEventListener('click', function () { $('#lsheet').classList.remove('on'); });
     $('#lsheet').addEventListener('click', function (e) { if (e.target.id === 'lsheet') $('#lsheet').classList.remove('on'); });
