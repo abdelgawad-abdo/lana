@@ -1935,7 +1935,8 @@
   function repairPush() {
     if (pushRepaired) return;
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
-    if (!myProfile || myProfile.push_ver === 2) { pushRepaired = true; return; }
+    if (store('mb-pushv') === '2') { pushRepaired = true; return; }
+    if (!myProfile || myProfile.push_ver === 2) { pushRepaired = true; try { store('mb-pushv', '2'); } catch (e) {} return; }
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     pushRepaired = true;
     navigator.serviceWorker.ready.then(function (reg) {
@@ -1946,6 +1947,7 @@
         });
       }).then(function (ns) {
         return saveSub(ns).then(function () {
+          try { store('mb-pushv', '2'); } catch (e) {}
           sb.from('profiles').update({ push_ver: 2 }).eq('id', me.id).then(function () {});
         });
       });
