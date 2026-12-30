@@ -145,6 +145,7 @@
         loadPet();
         loadCountdowns();
         loadStory();
+        loadDq();
         live();
         touchSeen();
         initPush();
@@ -189,6 +190,7 @@
         if (msgs.some(function (x) { return x.id === m.id; })) return;
         msgs.push(m);
         renderThread(); renderLast(); countMiss();
+        paintStreak();
         if (m.author_id !== me.id) {
           if (m.kind === 'ask') openSheet('answer');
           if (view === 'chat') markRead();
@@ -214,6 +216,14 @@
         if (!p.new) return;
         petRow = p.new;
         paintPet();
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dq' }, function (p) {
+        var row = p.new;
+        if (!row || row.day !== dqDay) return;
+        if (dqRows.some(function (x) { return x.who === row.who; })) return;
+        dqRows.push({ who: row.who, answer: row.answer });
+        paintDq();
+        if (row.who !== me.who && dqRows.some(function (x) { return x.who === me.who; })) toast('اتفتح، شوف إجابتها');
       })
       .on('presence', { event: 'sync' }, function () {
         var st = channel.presenceState();
@@ -266,6 +276,8 @@
       } else if (m.kind === 'status') {
         html += '<div class="bub state">' + icon('heart') + '<span>' + (mine ? 'حالتك: ' : NAMES[m.author_slug] + ' بقت: ') + esc(m.body) + '</span>' +
           '<span class="t">' + timeOf(m.created_at) + '</span></div>';
+      } else if (m.kind === 'dq') {
+        html += '<div class="bub ask">' + esc(m.body) + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
       } else if (m.kind === 'squeeze') {
         html += '<div class="bub miss" style="border-color:rgba(226,196,139,.5);background:linear-gradient(180deg,rgba(226,196,139,.2),rgba(226,196,139,.06))">' +
           esc(m.body) + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
@@ -516,6 +528,110 @@
     sb.from('pet').update({ name: v }).eq('id', 1).then(function () { toast('اسمه بقى ' + v); });
   }
 
+  var DQ = [
+    'إيه أول حاجة لاحظتها في شوشو أول مرة شفتها؟',
+    'إيه أكتر حاجة شوشو بتعملها وبتضحّكك؟',
+    'إيه أول حاجة نفسك تعملوها مع بعض أول ما تتقابلوا؟',
+    'إيه أكتر أغنية بقت ليكوا إنت الاتنين؟',
+    'لو شوشو طلبت منك حاجة دلوقتي، نفسك تطلب إيه؟',
+    'إيه أول حاجة هتعملها في بيتكوا؟',
+    'إيه أكتر ذكرى بينكوا نفسك ترجع ليها؟',
+    'إيه الحاجة اللي نفسك تقولها لشوشو ومقولتهاش؟',
+    'إيه أحلى كلام سمعته منها؟',
+    'إيه أحلى حاجة في يومك مع شوشو؟',
+    'لو سافرنا بكرة، تختار فين وليه؟',
+    'إيه أكلة نفسك تاكلها من إيدها؟',
+    'إيه أول حاجة هتشتريها لشوشو لما الدنيا تتظبط؟',
+    'إيه اللي بتعمله شوشو وانت بتحبه من غير ما تقولها؟',
+    'إيه اللي بيفرق بينكوا وبين أي اتنين تانيين؟',
+    'إيه أكتر وقت بتحس فيه إنك محتاجها جنبك؟',
+    'إيه الحاجة اللي شوشو علمتك إياها؟',
+    'إيه أول حاجة هتقولها لو شفتها دلوقتي حالًا؟',
+    'إيه الحلم اللي نفسك تحكيه ليها بس لسه مخبي؟',
+    'إيه أكتر حاجة بتعملها وبتفتكرها على طول؟',
+    'إيه الذكرى اللي متعلقة بأغنية «أنا حالف»؟',
+    'إيه أكتر حاجة بتخليك تفتكر يوم ٨ يناير؟',
+    'لو كتبت رسالة لشوشو بعد عشر سنين، هتبدأها بإيه؟',
+    'إيه الحاجة اللي نفسك تعرفها عنك ومقولتهاش لحد؟',
+    'إيه اللي بتحبه في صوتها؟',
+    'إيه اللي نفسك تعمله عشان تفرّحها النهاردة؟',
+    'إيه أكتر لحظة حسيت فيها إنك محظوظ؟',
+    'إيه اللي بتخفيه عن الناس وعايز تقوله ليها بس؟',
+    'إيه تفصيلة صغيرة فيها بتلاحظها ومحدش لاحظها؟',
+    'إيه اللحظة اللي نفسك تعيشها تاني؟',
+    'إيه حاجة صغيرة عملتهالك ومتوقعتهاش؟',
+    'إيه الحاجة اللي نفسك تتعلموها سوا؟',
+    'إيه أكتر حاجة بتطمنك عليها؟',
+    'إيه أحلى تعليق سمعته عنكوا؟',
+    'إيه اللي هتعمله أول يوم تتقابلوا فيه بعد الغياب؟',
+    'إيه الحاجة اللي بتحس إنها بتفهمها من غير كلام؟',
+    'إيه أكتر وقت بتوحشك فيه؟',
+    'إيه أكتر ذكرى من يوم ١٣ سبتمبر؟',
+    'إيه اللي بتحبه في ضحكتها؟',
+    'إيه الحاجة اللي بتخاف تنساها؟',
+    'إيه الكلام اللي نفسك تسمعه منها كل يوم؟',
+    'إيه أول حاجة عملتها وانت متوتر وعملتها عشانها؟'
+  ];
+
+  /* ---------- daily question ---------- */
+  var dqDay = '', dqRows = [], dqQuestion = '';
+
+  function todayKey() { return dayKey(new Date()); }
+
+  function dqPick() {
+    var start = new Date('2026-07-01T00:00:00');
+    var idx = Math.floor((Date.now() - start.getTime()) / 86400000) % DQ.length;
+    if (idx < 0) idx = 0;
+    return DQ[idx];
+  }
+
+  function loadDq() {
+    dqDay = todayKey();
+    dqQuestion = dqPick();
+    $('#dqq').textContent = dqQuestion;
+    $('#dqday').textContent = new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+    sb.from('dq').select('who,answer').eq('day', dqDay).then(function (r) {
+      dqRows = r.data || [];
+      paintDq();
+    });
+  }
+
+  function paintDq() {
+    var mine = dqRows.find(function (x) { return x.who === me.who; });
+    var theirs = dqRows.find(function (x) { return x.who !== me.who; });
+    $('#dqbody').classList.toggle('hidden', !!mine);
+    var box = $('#dqanswers');
+    if (mine && theirs) {
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="a"><div class="w">' + NAMES[me.who] + '</div><div class="t">' + esc(mine.answer) + '</div></div>' +
+        '<div class="a"><div class="w">' + NAMES[theirs.who] + '</div><div class="t">' + esc(theirs.answer) + '</div></div>';
+      $('#dqlock').textContent = 'اتفتح، دي إجابتكوا إنتوا الاتنين';
+    } else if (mine) {
+      box.classList.add('hidden');
+      $('#dqlock').innerHTML = 'قفلت إجابتك ✓ مستني إجابتها… <button id="dqnudge" style="color:var(--gold);text-decoration:underline;font-size:12px">فكّرها</button>';
+      var nb = $('#dqnudge');
+      if (nb) nb.addEventListener('click', function () {
+        send('سؤال النهاردة مستنيك: ' + dqQuestion, 'dq');
+        toast('فكّرتها');
+      });
+    } else {
+      box.classList.add('hidden');
+      $('#dqlock').textContent = theirs ? 'هي جاوبت، وإجابتها مقفولة لحد ما تجاوب' : 'محدش جاوب لسه. إجابتك مقفولة لحد ما هما يجاوبوا';
+    }
+  }
+
+  function saveDq() {
+    var v = ($('#dqin').value || '').trim();
+    if (!v) { toast('اكتب حاجة الأول'); return; }
+    sb.from('dq').insert({ day: dqDay, who: me.who, answer: v }).then(function (r) {
+      if (r.error) { toast('مش عارف أحفظ'); return; }
+      dqRows = dqRows.filter(function (x) { return x.who !== me.who; }).concat([{ who: me.who, answer: v }]);
+      $('#dqin').value = '';
+      paintDq();
+      toast('اتقفلت ✓');
+    });
+  }
+
   /* ---------- squeeze (الشاااكيت) ---------- */
   var actx = null;
   function chime() {
@@ -585,7 +701,7 @@
         var past = days < 0;
         html += '<div class="cd' + (past ? ' past' : '') + '">' +
           '<div class="n">' + (past ? 'خلص' : ar(Math.abs(days))) + '</div>' +
-          '<div class="u">' + (past ? 'اليوم ده عدّى' : (days === 0 ? 'النهاردة' : (days === 1 ? 'يوم فاضل' : 'يوم فاضل'))) + '</div>' +
+          '<div class="u">' + (past ? 'اليوم ده عدّى' : (days === 0 ? 'النهاردة' : (days === 1 ? 'يوم فاضل' : 'يوم'))) + '</div>' +
           '<div class="t">' + esc(c.title) + '</div>' +
           '<div class="d">' + c.at + '</div></div>';
       });
@@ -796,6 +912,7 @@
     $('#playbtn').addEventListener('click', function () { petAct('play'); });
     $('#petrename').addEventListener('click', petRename);
     $('#sqbtn').addEventListener('click', squeeze);
+    $('#dqsend').addEventListener('click', saveDq);
     $('#cdadd').addEventListener('click', addCountdown);
     $('#cdsave').addEventListener('click', saveCountdown);
     $('#petnamesave').addEventListener('click', petSaveName);
