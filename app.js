@@ -711,6 +711,7 @@
       paintSlots();
       repairPush();
       nativeRegister();
+      paintSpotify();
     });
   }
 
@@ -1936,6 +1937,18 @@
     var out = new Uint8Array(b.length);
     for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i);
     return out;
+  }
+
+  /* ---------- spotify playlist ---------- */
+  var SP_ID = '69nyq58uJafre6u42D3jfK';
+  var SP_EMBED = false; /* يتحول true لما البلاي ليست تبقى عامة والـembed يرجع محتوى */
+  function paintSpotify() {
+    var box = $('#spembed'); if (!box) return;
+    if (!SP_EMBED) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    box.innerHTML = '<iframe src="https://open.spotify.com/embed/playlist/' + SP_ID +
+      '?utm_source=generator&theme=0" height="152" loading="lazy" title="بلاي ليستنا" ' +
+      'allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';
   }
 
   function nativeRegister() {
