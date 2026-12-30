@@ -1946,9 +1946,8 @@
     var box = $('#splist'); if (!box) return;
     var html = '';
     SP_TRACKS.forEach(function (t, i) {
-      var inner = '<span class="n">' + ar(i + 1) + '</span>' +
-        '<span class="tt">' + esc(t.t) + '</span>' +
-        '<span class="ar">' + esc(t.a) + '</span>';
+      var inner = '<span class="n">' + (i + 1) + '</span>' +
+        '<span class="tx"><b>' + esc(t.t) + '</b><i>' + esc(t.a) + '</i></span>';
       if (i === 0) {
         html += '<li class="local"><button class="sprow" id="spplay">' + inner +
           '<span class="pl"><svg viewBox="0 0 24 24" class="sp-ic-play"><path d="M8 5v14l11-7z"/></svg>' +
@@ -1962,17 +1961,15 @@
     var c = $('#spcount'); if (c) c.textContent = ar(SP_TRACKS.length) + ' أغنية';
     var btn = $('#spplay');
     if (btn) btn.addEventListener('click', function () {
-      if (!spAudio) { spAudio = $('#spaudio'); }
-      if (!spAudio) return;
+      var au = $('#spaudio'); if (!au) return;
       var li = btn.parentNode;
-      if (spAudio.paused) {
-        spAudio.play().then(function () { li.classList.add('on'); }).catch(function () { toast('الأغنية مش راضية تشتغل'); });
-      } else { spAudio.pause(); li.classList.remove('on'); }
+      if (au.paused) { au.play().then(function () { li.classList.add('on'); }).catch(function () { toast('الأغنية مش راضية تشتغل'); }); }
+      else { au.pause(); li.classList.remove('on'); }
     });
-    var au = $('#spaudio');
-    if (au) {
-      au.addEventListener('ended', function () { var li = box.querySelector('li.local'); if (li) li.classList.remove('on'); });
-      au.addEventListener('pause', function () { var li = box.querySelector('li.local'); if (li) li.classList.remove('on'); });
+    var aud = $('#spaudio');
+    if (aud) {
+      aud.addEventListener('ended', function () { var li = box.querySelector('li.local'); if (li) li.classList.remove('on'); });
+      aud.addEventListener('pause', function () { var li = box.querySelector('li.local'); if (li) li.classList.remove('on'); });
     }
   }
 

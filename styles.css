@@ -612,22 +612,26 @@ h2.sec{font-family:"Aref";font-size:22px;color:var(--gold);text-align:right;marg
 .splist{list-style:none;margin:0;padding:0}
 .splist li{border-bottom:1px solid rgba(255,255,255,.06)}
 .splist li:last-child{border-bottom:0}
-.splist a{display:flex;align-items:center;gap:10px;padding:9px 2px;text-decoration:none;min-height:44px}
+.splist a{display:flex;align-items:center;gap:10px;padding:8px 2px;text-decoration:none;min-height:48px}
 .splist a:active{background:rgba(255,255,255,.04)}
-.splist .n{flex:0 0 24px;text-align:center;font-size:11.5px;font-weight:600;color:var(--gold);opacity:.9}
-.splist .tt{flex:1;min-width:0;font-size:13px;color:#f4e9da;line-height:1.35;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext;text-align:right}
-.splist .ar{font-size:10.5px;color:var(--dim);max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext;text-align:left}
+.splist .n{flex:0 0 20px;text-align:center;font-size:11px;font-weight:600;color:var(--gold);opacity:.85;font-variant-numeric:tabular-nums}
+
+
+.splist .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.splist .tx b{font-size:13px;font-weight:600;color:#f4e9da;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+.splist .tx i{font-size:10.5px;font-style:normal;color:var(--dim);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+.splist li.local .tx b{color:#f7ecdc}
+.splist li.local.on .tx b{color:#9ee6b6}
 .splist .pl{flex:0 0 14px;opacity:.5}
 .splist .pl svg{width:14px;height:14px;stroke:var(--gold);fill:none;stroke-width:2}
 .spopen{display:block;text-align:center;text-decoration:none;font-size:12px;color:#9ee6b6;
   border:1px solid rgba(30,215,96,.28);border-radius:12px;padding:9px;margin-top:10px;background:rgba(30,215,96,.07)}
 
 .splist .sprow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;
-  padding:9px 2px;min-height:44px;text-align:right;font:inherit;color:inherit;cursor:pointer}
-.splist .sprow .tt{color:#f7ecdc}
+  padding:8px 2px;min-height:48px;text-align:right;font:inherit;color:inherit;cursor:pointer}
+
 .splist li.local .n{color:#9ee6b6}
 .splist .sp-ic-pause{display:none}
 .splist li.local.on .sp-ic-play{display:none}
 .splist li.local.on .sp-ic-pause{display:block}
-.splist li.local.on .tt{color:#9ee6b6}
+
