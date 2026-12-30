@@ -144,20 +144,24 @@
     </div>
 
     <div class="banner hidden" id="notifbanner">
-      <div class="bt">فعّلي الإشعارات عشان «وحشتيني» وكلامي يوصلك على طول.</div>
+      <div class="bt" id="notiftext">فعّلي الإشعارات عشان «وحشتيني» وكلامي يوصلك على طول.</div>
       <button class="ba" id="notifallow">فعّلي</button>
+      <button class="blink" id="notifhelp">إزاي؟</button>
       <button class="bx" data-close="notifbanner">×</button>
     </div>
+    <div class="bnote hidden" id="notifnote"></div>
 
     <div class="banner hidden" id="installbanner">
-      <div class="bt">ثبتي المكان على الشاشة، يبقى زي التطبيق بالظبط.</div>
+      <div class="bt" id="installtext">ثبتي المكان على الشاشة، يبقى زي التطبيق بالظبط.</div>
       <button class="ba" id="installbtn">ثبتيه</button>
+      <button class="blink" id="installhelp">إزاي؟</button>
       <button class="bx" data-close="installbanner">×</button>
     </div>
 
     <footer>
       من عبوده لشوشو
       <span class="catch">الشااااااااكيت</span>
+      <button id="helpbtn">إزاي تفعّليها؟</button>
       <button id="lockbtn">اقفل الجهاز ده</button>
     </footer>
   </section>
@@ -315,6 +319,29 @@
     <div class="sheet-s" id="sheets">اختار ووصلها على طول</div>
     <div class="statusgrid" id="statusgrid"></div>
     <button class="sheetx" id="sheetx">اقفل</button>
+  </div>
+</div>
+
+<div class="sheet" id="helpsheet">
+  <div class="sheetbox">
+    <div class="sheet-h">إزاي تفعّليها</div>
+    <div class="sheet-s">على حسب الجهاز، خطوتين وخلاص</div>
+    <div class="helpb">
+      <div class="hb-t">أندرويد — كروم (سامسونج وغيرها)</div>
+      <div class="hb-l"><b>التثبيت:</b> من كروم دوسي على التلات نقط ⋮ ← «إضافة إلى الشاشة الرئيسية».</div>
+      <div class="hb-l"><b>الإشعارات:</b> افتحي المكان من الأيقونة اللي على الشاشة، وبعدها دوسي «فعّلي». لو مفيش زرار: ⋮ ← الإعدادات ← إعدادات المواقع ← الإشعارات ← اسمحي.</div>
+    </div>
+    <div class="helpb">
+      <div class="hb-t">آيفون — سفاري</div>
+      <div class="hb-l"><b>التثبيت:</b> زرار المشاركة (المربع اللي فيه سهم طالع) ← «إضافة إلى الشاشة الرئيسية» ← إضافة.</div>
+      <div class="hb-l"><b>الإشعارات:</b> لازم تتفتح من الأيقونة اللي على الشاشة، وساعتها هيطلب منك الإذن لوحده.</div>
+    </div>
+    <div class="helpb">
+      <div class="hb-t">هواوي من غير خدمات جوجل</div>
+      <div class="hb-l"><b>الإشعارات:</b> متصفح هواوي مش بيدعمها. لو عندك كروم، افتحي المكان منه.</div>
+      <div class="hb-l"><b>التثبيت:</b> من قائمة المتصفح ← «إضافة إلى الشاشة الرئيسية».</div>
+    </div>
+    <button class="sheetx" id="helpclose">تمام</button>
   </div>
 </div>
 

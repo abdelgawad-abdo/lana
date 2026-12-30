@@ -1454,28 +1454,73 @@
   }
 
   function askNotifications() {
+    if (!pushOK) { paintBanners(); return; }
     if (!swReg) { toast('لسه بنجهز… جرب تاني'); return; }
     Notification.requestPermission().then(function (p) {
-      if (p !== 'granted') { toast('الإشعارات مقفولة من إعدادات المتصفح'); return; }
+      if (p !== 'granted') { paintBanners(); toast('الإشعارات مقفولة، شوفي الخطوات تحت'); return; }
       return swReg.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: b64ToBytes(CFG.vapid)
-      }).then(function (sub) { saveSub(sub); $('#notifbanner').classList.add('hidden'); toast('تمام، هتوصلك الإشعارات'); });
-    }).catch(function () { toast('مش عارف أفعلها من هنا'); });
+      }).then(function (sub) { saveSub(sub); paintBanners(); toast('تمام، هتوصلك الإشعارات'); });
+    }).catch(function () { paintBanners(); toast('الإشعارات مش متاحة من المتصفح ده'); });
   }
 
-  function showBanners() {
-    if ('Notification' in window && Notification.permission === 'default' && store('mb-nb') !== 'off') {
-      $('#notifbanner').classList.remove('hidden');
+  /* ---------- device-aware banners ---------- */
+  var UA = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isHuawei = /Huawei|HarmonyOS|HBPC/i.test(UA);
+  var isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var pushOK = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window) && !isHuawei;
+
+  var NOTE_UNSUPPORTED = 'الإشعارات مش متاحة من المتصفح ده. لو معاك كروم على أندرويد أو سفاري على الآيفون، افتحي المكان منه وأضيفيه للشاشة.';
+  var NOTE_HUAWEI = 'متصفح هواوي مش بيدعم الإشعارات. لو عندك كروم على نفس الجهاز، افتحي المكان منه.';
+  var DENY_ANDROID = 'الإشعارات مقفولة. من كروم: التلات نقط ⋮ ← الإعدادات ← إعدادات المواقع ← الإشعارات ← اسمحي. أو من إعدادات الموبايل ← التطبيقات ← كروم ← الإشعارات.';
+  var DENY_IOS = 'الإشعارات مقفولة. من إعدادات الآيفون ← الإشعارات ← ما بينّا ← اسمحي بالإشعارات.';
+  var INSTALL_ANDROID = 'من قائمة كروم: التلات نقط ⋮ ← إضافة إلى الشاشة الرئيسية.';
+  var INSTALL_IOS = 'من سفاري: زرار المشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة. بعدها افتحي المكان من الأيقونة عشان الإشعارات.';
+
+  function paintBanners() {
+    var perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+    var nb = $('#notifbanner'), note = $('#notifnote'), ib = $('#installbanner');
+    var nbtn = $('#notifallow'), ntx = $('#notiftext');
+
+    if (store('mb-nb') === 'off') {
+      nb.classList.add('hidden'); note.classList.add('hidden');
+    } else if (!pushOK) {
+      nb.classList.add('hidden');
+      note.textContent = isHuawei ? NOTE_HUAWEI : NOTE_UNSUPPORTED;
+      note.classList.remove('hidden');
+    } else if (perm === 'granted' || (isIOS && !isStandalone)) {
+      nb.classList.add('hidden'); note.classList.add('hidden');
+    } else if (perm === 'denied') {
+      note.classList.add('hidden'); nb.classList.remove('hidden');
+      ntx.textContent = isIOS ? DENY_IOS : DENY_ANDROID;
+      nbtn.classList.add('hidden');
+    } else {
+      note.classList.add('hidden'); nb.classList.remove('hidden');
+      ntx.textContent = 'فعّلي الإشعارات عشان «وحشتيني» وكلامي يوصلك على طول.';
+      nbtn.classList.remove('hidden');
     }
-    if (!window.matchMedia('(display-mode: standalone)').matches && store('mb-ib') !== 'off') {
-      $('#installbanner').classList.remove('hidden');
+
+    var itx = $('#installtext'), ibtn = $('#installbtn');
+    if (store('mb-ib') === 'off' || isStandalone) { ib.classList.add('hidden'); return; }
+    ib.classList.remove('hidden');
+    if (isIOS) {
+      itx.textContent = INSTALL_IOS; ibtn.classList.add('hidden');
+    } else if (deferredPrompt) {
+      itx.textContent = 'ثبتي المكان على الشاشة، يبقى زي التطبيق بالظبط.'; ibtn.classList.remove('hidden');
+    } else {
+      itx.textContent = INSTALL_ANDROID; ibtn.classList.add('hidden');
     }
   }
+
+  function showBanners() { paintBanners(); }
+
+  function openHelp() { $('#helpsheet').classList.add('on'); }
 
   var deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); deferredPrompt = e;
+    e.preventDefault(); deferredPrompt = e; paintBanners();
   });
 
   /* ---------- init ---------- */
@@ -1510,9 +1555,19 @@
     $('#sheet').addEventListener('click', function (e) { if (e.target.id === 'sheet') closeSheet(); });
     $('#notifallow').addEventListener('click', askNotifications);
     $('#installbtn').addEventListener('click', function () {
-      if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; return; }
-      toast('من قائمة المتصفح: إضافة إلى الشاشة الرئيسية');
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt = null;
+        setTimeout(paintBanners, 800);
+        return;
+      }
+      paintBanners();
     });
+    $('#notifhelp').addEventListener('click', openHelp);
+    $('#installhelp').addEventListener('click', openHelp);
+    $('#helpbtn').addEventListener('click', openHelp);
+    $('#helpclose').addEventListener('click', function () { $('#helpsheet').classList.remove('on'); });
+    $('#helpsheet').addEventListener('click', function (e) { if (e.target.id === 'helpsheet') $('#helpsheet').classList.remove('on'); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
       b.addEventListener('click', function () {
         var id = b.getAttribute('data-close');
@@ -1526,7 +1581,7 @@
       location.reload();
     });
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') { markRead(); paintBadge(); }
+      if (document.visibilityState === 'visible') { markRead(); paintBadge(); paintBanners(); }
     });
   }
 
