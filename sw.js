@@ -1,4 +1,4 @@
-const CACHE = 'mabayna-v65';
+const CACHE = 'mabayna-v66';
 const SUPA = 'https://phoygqqnwwgxiyjbstho.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBob3lncXFud3dneGl5amJzdGhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1ODQ4OTksImV4cCI6MjExNDE2MDg5OX0.B9oMV60yZ4AgBkcTHFy3ZynB9ZScrycVK_K0NnlMDaU';
 const SHELL = [
