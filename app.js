@@ -687,10 +687,16 @@
     sb.auth.getSession().then(function (r) {
       var tok = r.data && r.data.session && r.data.session.access_token;
       if (!tok) return;
+      var payload = JSON.stringify({ kind: kind, preview: preview, silent: otherOnline });
+      fetch(CFG.url + '/functions/v1/notify-native', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: CFG.anon, Authorization: 'Bearer ' + tok },
+        body: payload
+      }).catch(function () {});
       fetch(CFG.url + '/functions/v1/notify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: CFG.anon, Authorization: 'Bearer ' + tok },
-        body: JSON.stringify({ kind: kind, preview: preview, silent: otherOnline })
+        body: payload
       }).catch(function () {});
     });
   }
