@@ -205,9 +205,16 @@
   function live() {
     channel = sb.channel('mabayna', { config: { presence: { key: me.who } } });
     channel
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, function (p) {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, function (p) {
+        if (p.eventType === 'DELETE') {
+          var del = p.old && p.old.id;
+          msgs = msgs.filter(function (x) { return x.id !== del; });
+          renderThread(); renderLast(); countMiss(); return;
+        }
         var m = p.new;
-        if (msgs.some(function (x) { return x.id === m.id; })) return;
+        if (!m) return;
+        var i = msgs.findIndex(function (x) { return x.id === m.id; });
+        if (i >= 0) { msgs[i] = m; renderThread(); return; }
         msgs.push(m);
         renderThread(); renderLast(); countMiss();
         paintStreak();
@@ -217,11 +224,7 @@
           else { unread++; paintBadge(); }
         }
       })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages' }, function (p) {
-        var m = p.new, i = msgs.findIndex(function (x) { return x.id === m.id; });
-        if (i >= 0) { msgs[i] = m; renderThread(); }
-      })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, function (p) {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, function (p) {
         var row = p.new;
         if (!row) return;
         if (row.id === me.id) { myProfile = row; }
@@ -230,33 +233,25 @@
           otherProfile = row;
           if (changed && row.status_key) toast(NAMES[other] + ' بقت: ' + (row.status_text || ''));
         }
-        paintSlots();
+        paintSlots(); paintPresence();
       })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'pet' }, function (p) {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'pet' }, function (p) {
         if (!p.new) return;
         petRow = p.new;
         paintPet();
       })
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dq' }, function (p) {
-        var row = p.new;
-        if (!row || row.day !== dqDay) return;
-        if (dqRows.some(function (x) { return x.who === row.who; })) return;
-        dqRows.push({ who: row.who, answer: row.answer });
-        paintDq();
-        if (row.who !== me.who && dqRows.some(function (x) { return x.who === me.who; })) toast('اتفتح، شوف إجابتها');
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'dq' }, function () { loadDq(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, function (p) {
+        if (p.eventType === 'INSERT' && p.new && p.new.who !== me.who) toast(NAMES[p.new.who] + ' نزّلت صورة جديدة');
+        loadPhotos();
       })
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'photos' }, function (p) {
-        if (!p.new) return;
-        if (photoRows.some(function (x) { return x.id === p.new.id; })) return;
-        photoRows.unshift(p.new);
-        renderWall();
-        if (p.new.who !== me.who) toast(NAMES[p.new.who] + ' نزّلت صورة جديدة');
-      })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'letters' }, function () { loadLetters(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'letters' }, function () { loadLetters(); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'lists' }, function () { loadLists(); })
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'jar_answers' }, function (p) {
-        if (p.new) { loadJar(); loadSafa(); }
-      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'jar' }, function () { loadJar(); loadSafa(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'jar_answers' }, function () { loadJar(); loadSafa(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'countdowns' }, function () { loadCountdowns(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'story' }, function () { loadStory(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'dayline' }, function () { loadLines(); loadRecap(); })
       .on('presence', { event: 'sync' }, function () {
         var st = channel.presenceState();
         otherOnline = Object.keys(st).some(function (k) { return k === other && st[k] && st[k].length; });
@@ -1438,18 +1433,26 @@
       swReg = reg;
       return reg.pushManager.getSubscription();
     }).then(function (sub) {
-      if (sub) saveSub(sub);
+      if (sub) { saveSub(sub); return; }
+      // permission already granted but no live subscription: re-register silently
+      if (('Notification' in window) && Notification.permission === 'granted') {
+        return swReg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: b64ToBytes(CFG.vapid)
+        }).then(saveSub).catch(function () {});
+      }
     }).catch(function () {});
   }
 
   function saveSub(sub) {
     var j = sub.toJSON();
     var keys = j.keys || {};
+    var ua = navigator.userAgent.slice(0, 180);
     sb.from('push_subs').upsert({
-      user_id: me.id, endpoint: j.endpoint, p256dh: keys.p256dh, auth: keys.auth,
-      ua: navigator.userAgent.slice(0, 180)
+      user_id: me.id, endpoint: j.endpoint, p256dh: keys.p256dh, auth: keys.auth, ua: ua
     }, { onConflict: 'endpoint' }).then(function (r) {
-      if (r.error) toast('الإشعارات مش متسجلة');
+      if (r.error) { toast('الإشعارات مش متسجلة'); return; }
+      sb.from('push_subs').delete().eq('user_id', me.id).eq('ua', ua).neq('endpoint', j.endpoint).then(function () {});
     });
   }
 
