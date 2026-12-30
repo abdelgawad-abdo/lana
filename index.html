@@ -172,6 +172,16 @@
 
   <section class="view" id="v-story">
     <div class="chathead"><h2>حكايتنا</h2><div class="st"><span id="storycount"></span></div></div>
+    <div class="card linecard">
+      <div class="dqlock" style="margin:0 0 8px;text-align:right;color:var(--gold);opacity:.9;font-size:11px;letter-spacing:.18em">يوم في سطر</div>
+      <input id="linein" placeholder="اكتب سطر واحد يوصف النهاردة…" maxlength="90">
+      <button class="dqsend" id="linesave">احفظ سطر النهاردة</button>
+      <div id="lines" class="lines"></div>
+    </div>
+    <div class="card recapcard" id="recapcard">
+      <div class="dqlock" style="margin:0 0 10px;text-align:right;color:var(--gold);opacity:.9;font-size:11px;letter-spacing:.18em">آخر ٣٠ يوم</div>
+      <div class="rg" id="recapgrid"></div>
+    </div>
     <div class="timeline" id="timeline"></div>
     <h2 class="sec">أغنيتنا</h2>
     <div class="song">

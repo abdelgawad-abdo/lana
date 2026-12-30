@@ -147,6 +147,8 @@
         loadStory();
         loadDq();
         loadLetters();
+        loadLines();
+        loadRecap();
         live();
         touchSeen();
         initPush();
@@ -830,6 +832,56 @@
     });
   }
 
+  /* ---------- day line ---------- */
+  function loadLines() {
+    sb.from('dayline').select('day,who,line').order('day', { ascending: false }).limit(30).then(function (r) {
+      if (!r.data) return;
+      var today = todayKey();
+      var mine = r.data.find(function (x) { return x.day === today && x.who === me.who; });
+      if (mine) { $('#linein').value = mine.line; $('#linesave').textContent = 'عدّل سطر النهاردة'; }
+      var html = '';
+      r.data.forEach(function (x) {
+        if (x.day === today) return;
+        var d = new Date(x.day + 'T00:00:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+        html += '<div class="ln"><b>' + d + ' · ' + NAMES[x.who] + '</b>' + esc(x.line) + '</div>';
+      });
+      $('#lines').innerHTML = html;
+    });
+  }
+
+  function saveLine() {
+    var v = ($('#linein').value || '').trim();
+    if (!v) { toast('اكتب سطر الأول'); return; }
+    sb.from('dayline').upsert({ day: todayKey(), who: me.who, line: v }, { onConflict: 'day,who' }).then(function (r) {
+      if (r.error) { toast('مش عارف أحفظ'); return; }
+      toast('اتحفظ سطر النهاردة');
+      loadLines();
+    });
+  }
+
+  /* ---------- monthly recap ---------- */
+  function loadRecap() {
+    var since = new Date(Date.now() - 30 * 86400000).toISOString();
+    var jobs = [
+      sb.from('messages').select('id', { count: 'exact', head: true }).gte('created_at', since),
+      sb.from('messages').select('id', { count: 'exact', head: true }).gte('created_at', since).eq('kind', 'miss'),
+      sb.from('messages').select('id', { count: 'exact', head: true }).gte('created_at', since).eq('kind', 'squeeze'),
+      sb.from('photos').select('id', { count: 'exact', head: true }).gte('created_at', since)
+    ];
+    Promise.all(jobs).then(function (res) {
+      var vals = res.map(function (r) { return (r && r.count) || 0; });
+      var cells = [
+        [ar(vals[0]), 'كلمة بينا'],
+        [ar(vals[1]), 'وحشتيني'],
+        [ar(vals[2]), 'شاااكيت'],
+        [ar(vals[3]), 'صورة جديدة']
+      ];
+      $('#recapgrid').innerHTML = cells.map(function (c) {
+        return '<div class="r"><div class="n">' + c[0] + '</div><div class="l">' + c[1] + '</div></div>';
+      }).join('');
+    });
+  }
+
   /* ---------- letters ---------- */
   var letters = [], openSlug = null;
 
@@ -1189,6 +1241,7 @@
     $('#dqsend').addEventListener('click', saveDq);
     $('#photoadd').addEventListener('click', function () { $('#photofile').click(); });
     $('#photofile').addEventListener('change', function (e) { uploadPhotos(e.target.files); });
+    $('#linesave').addEventListener('click', saveLine);
     $('#lseal').addEventListener('click', sealLetter);
     $('#lclose').addEventListener('click', function () { $('#lsheet').classList.remove('on'); });
     $('#lsheet').addEventListener('click', function (e) { if (e.target.id === 'lsheet') $('#lsheet').classList.remove('on'); });
