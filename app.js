@@ -1477,6 +1477,7 @@
   var DENY_ANDROID = 'الإشعارات مقفولة. من كروم: التلات نقط ⋮ ← الإعدادات ← إعدادات المواقع ← الإشعارات ← اسمحي. أو من إعدادات الموبايل ← التطبيقات ← كروم ← الإشعارات.';
   var DENY_IOS = 'الإشعارات مقفولة. من إعدادات الآيفون ← الإشعارات ← ما بينّا ← اسمحي بالإشعارات.';
   var INSTALL_ANDROID = 'من قائمة كروم: التلات نقط ⋮ ← إضافة إلى الشاشة الرئيسية.';
+  var INSTALL_HUAWEI = 'من قائمة المتصفح: التلات نقط ⋮ ← إضافة إلى الشاشة الرئيسية.';
   var INSTALL_IOS = 'من سفاري: زرار المشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة. بعدها افتحي المكان من الأيقونة عشان الإشعارات.';
 
   function paintBanners() {
@@ -1510,7 +1511,7 @@
     } else if (deferredPrompt) {
       itx.textContent = 'ثبتي المكان على الشاشة، يبقى زي التطبيق بالظبط.'; ibtn.classList.remove('hidden');
     } else {
-      itx.textContent = INSTALL_ANDROID; ibtn.classList.add('hidden');
+      itx.textContent = isHuawei ? INSTALL_HUAWEI : INSTALL_ANDROID; ibtn.classList.add('hidden');
     }
   }
 
