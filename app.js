@@ -1943,16 +1943,17 @@
   }
 
   /* ---------- spotify playlist ---------- */
-  var SP_TRACKS = [{"t": "كلام الناس", "a": "جورج وسوف", "id": "5AXhE2O0TQqQmQzarCPqYJ"}, {"t": "En Kont Ghaly", "a": "Aida El Ayoubi", "id": "2sWpMT1ssHFpLG8JMlSGSX"}, {"t": "El Hob Elly Kan", "a": "Mayada El Hennawy", "id": "0qiH7V7xzBu2zTYuAmHeu7"}, {"t": "Laialeena", "a": "Warda", "id": "6QSKHNZWFs7MrEf2nOFcCH"}, {"t": "Ala Baly", "a": "Aida El Ayoubi", "id": "4ITlOYD10CGbp5bf79OA0E"}, {"t": "جابوا سيرته", "a": "Assala", "id": "43vnipl0Vc5FYmW3GtntgX"}, {"t": "Boaadak Ani", "a": "Assala", "id": "4w3fdjr5QZ8U2QhYp2Dfla"}, {"t": "ماتيجي اعدي عليكي", "a": "TUL8TE", "id": "5ks7fVLJY4QRlAALIqJfMR"}, {"t": "حبيبي ليه", "a": "TUL8TE", "id": "2OSxxCfS81wcds5RbQ0Ztq"}, {"t": "Sebeeny", "a": "TUL8TE", "id": "6sACI6FLN0fX29yTCfdtdZ"}, {"t": "El Helwa Di", "a": "Oumeima El Khalil", "id": "44scjmgDEsQ4B2iotvYT4o"}, {"t": "James Dean", "a": "Cairokee", "id": "3bN0IZvx7rI9yK0JAYdP2M"}, {"t": "Albi Mat", "a": "Georges Al Rassi", "id": "6y4iqpBlCUfTuVe8gK8hFE"}, {"t": "Albi Ou Meftahou", "a": "Farid al-Atrash", "id": "6cDAkzkJAGd7uwnUPoQDpx"}, {"t": "Isma'ini BiKilmat", "a": "George Wassouf", "id": "0lXhIDBFD0G7CcS7bJ01oP"}, {"t": "لو تعرف", "a": "Ramy Sabry", "id": "77ZOB2eqNN47xcnNQ08Fws"}, {"t": "بحكيلك عن الأيام", "a": "Ramy Sabry", "id": "0LBdR8Oub0hKQSuW9KEfvt"}, {"t": "Etghayart", "a": "Tommyy, Rally", "id": "7mfn9jHr5sUyRCMHdHy3x4"}, {"t": "Garahouna", "a": "George Wassouf", "id": "7HDHDnI7FnZ9Prbl2Jplcd"}, {"t": "Kesert Koul El Nass", "a": "George Wassouf", "id": "53kllclxmxhGgxkzUZryB8"}, {"t": "اللي تعبنا سنين في هواه", "a": "George Wassouf", "id": "1uklfBg9XLDxufo9bCgw1g"}, {"t": "الحب عيبنا", "a": "Ramy Sabry", "id": "7wXCvrSJxHVH0uEAzyY1Ct"}, {"t": "Ragea", "a": "Amr Diab", "id": "73ppBd1Mc3J6JeczDvLF8E"}, {"t": "3alam Kadaba - From The TV Series Ma Trah Lays Kama Ybdo", "a": "Lege-Cy", "id": "2aLNH70Up5k1lnQXwkqzaW"}, {"t": "Amel Eih Fe Hayatak", "a": "Amer Mounib", "id": "0Qr8nqxIrOHhZ3aUAY8z0z"}, {"t": "Tayeh Fel Amaken", "a": "Nabil", "id": "3DWEmKglQcWrxnABIUd36d"}, {"t": "Hayaty Msh Tamam", "a": "Ramy Sabry", "id": "5QcKfelvu87aGBWq6z7cpS"}, {"t": "Ya Mn Hawah", "a": "Breaking the Boundaries, Abdulrahman Mohammed", "id": "6nIABFnyWmAB2gdEja8mqX"}, {"t": "لما بيوحشني", "a": "Ramy Sabry", "id": "2Fr20ZrkJikzPU32YFLO43"}, {"t": "Heseeny", "a": "TUL8TE", "id": "6AOmVuYPC8WJN0hzZ1ODIj"}, {"t": "Gait Ala Bali", "a": "Amer Mounib", "id": "7BkOW8gtvmAIQc0av9UH6U"}, {"t": "Maool", "a": "Fadel Chaker", "id": "7GFPmRIpmI1qRym5wRtSjZ"}, {"t": "Mat Albi", "a": "Georges Al Rassi", "id": "2KgQEpRdk4ma1Kyo6xrjD9"}];
+  var SP_TRACKS = [{"t": "كلام الناس", "a": "جورج وسوف", "id": "5AXhE2O0TQqQmQzarCPqYJ", "src": "./media/song.mp3"}, {"t": "En Kont Ghaly", "a": "Aida El Ayoubi", "id": "2sWpMT1ssHFpLG8JMlSGSX"}, {"t": "El Hob Elly Kan", "a": "Mayada El Hennawy", "id": "0qiH7V7xzBu2zTYuAmHeu7"}, {"t": "Laialeena", "a": "Warda", "id": "6QSKHNZWFs7MrEf2nOFcCH"}, {"t": "Ala Baly", "a": "Aida El Ayoubi", "id": "4ITlOYD10CGbp5bf79OA0E"}, {"t": "جابوا سيرته", "a": "Assala", "id": "43vnipl0Vc5FYmW3GtntgX"}, {"t": "Boaadak Ani", "a": "Assala", "id": "4w3fdjr5QZ8U2QhYp2Dfla", "src": "./media/tracks/gabo-seerto.mp3"}, {"t": "ماتيجي اعدي عليكي", "a": "TUL8TE", "id": "5ks7fVLJY4QRlAALIqJfMR", "src": "./media/tracks/matigi-a3di-3aleiki.mp3"}, {"t": "حبيبي ليه", "a": "TUL8TE", "id": "2OSxxCfS81wcds5RbQ0Ztq"}, {"t": "Sebeeny", "a": "TUL8TE", "id": "6sACI6FLN0fX29yTCfdtdZ", "src": "./media/tracks/sebeeny.mp3"}, {"t": "El Helwa Di", "a": "Oumeima El Khalil", "id": "44scjmgDEsQ4B2iotvYT4o", "src": "./media/tracks/el-helwa-di.mp3"}, {"t": "James Dean", "a": "Cairokee", "id": "3bN0IZvx7rI9yK0JAYdP2M", "src": "./media/tracks/james-dean.mp3"}, {"t": "Albi Mat", "a": "Georges Al Rassi", "id": "6y4iqpBlCUfTuVe8gK8hFE", "src": "./media/tracks/albi-mat.mp3"}, {"t": "Albi Ou Meftahou", "a": "Farid al-Atrash", "id": "6cDAkzkJAGd7uwnUPoQDpx", "src": "./media/tracks/albi-ou-meftahou.mp3"}, {"t": "Isma'ini BiKilmat", "a": "George Wassouf", "id": "0lXhIDBFD0G7CcS7bJ01oP", "src": "./media/tracks/isma3ini-bikilmat.mp3"}, {"t": "لو تعرف", "a": "Ramy Sabry", "id": "77ZOB2eqNN47xcnNQ08Fws", "src": "./media/tracks/law-te3raf.mp3"}, {"t": "بحكيلك عن الأيام", "a": "Ramy Sabry", "id": "0LBdR8Oub0hKQSuW9KEfvt", "src": "./media/tracks/bahkilek-3an-el-ayam.mp3"}, {"t": "Etghayart", "a": "Tommyy, Rally", "id": "7mfn9jHr5sUyRCMHdHy3x4", "src": "./media/tracks/etghayart.mp3"}, {"t": "Garahouna", "a": "George Wassouf", "id": "7HDHDnI7FnZ9Prbl2Jplcd", "src": "./media/tracks/garahouna.mp3"}, {"t": "Kesert Koul El Nass", "a": "George Wassouf", "id": "53kllclxmxhGgxkzUZryB8", "src": "./media/tracks/kesert-koul-el-nass.mp3"}, {"t": "اللي تعبنا سنين في هواه", "a": "George Wassouf", "id": "1uklfBg9XLDxufo9bCgw1g", "src": "./media/tracks/elly-ta3abna.mp3"}, {"t": "الحب عيبنا", "a": "Ramy Sabry", "id": "7wXCvrSJxHVH0uEAzyY1Ct", "src": "./media/tracks/el-hob-eibna.mp3"}, {"t": "Ragea", "a": "Amr Diab", "id": "73ppBd1Mc3J6JeczDvLF8E", "src": "./media/tracks/ragea.mp3"}, {"t": "3alam Kadaba - From The TV Series Ma Trah Lays Kama Ybdo", "a": "Lege-Cy", "id": "2aLNH70Up5k1lnQXwkqzaW", "src": "./media/tracks/3alam-kadaba.mp3"}, {"t": "Amel Eih Fe Hayatak", "a": "Amer Mounib", "id": "0Qr8nqxIrOHhZ3aUAY8z0z", "src": "./media/tracks/amel-eih.mp3"}, {"t": "Tayeh Fel Amaken", "a": "Nabil", "id": "3DWEmKglQcWrxnABIUd36d", "src": "./media/tracks/tayeh-fel-amaken.mp3"}, {"t": "Hayaty Msh Tamam", "a": "Ramy Sabry", "id": "5QcKfelvu87aGBWq6z7cpS", "src": "./media/tracks/hayaty-msh-tamam.mp3"}, {"t": "Ya Mn Hawah", "a": "Breaking the Boundaries, Abdulrahman Mohammed", "id": "6nIABFnyWmAB2gdEja8mqX", "src": "./media/tracks/ya-mn-hawah.mp3"}, {"t": "لما بيوحشني", "a": "Ramy Sabry", "id": "2Fr20ZrkJikzPU32YFLO43", "src": "./media/tracks/lama-bewahashni.mp3"}, {"t": "Heseeny", "a": "TUL8TE", "id": "6AOmVuYPC8WJN0hzZ1ODIj", "src": "./media/tracks/heseeny.mp3"}, {"t": "Gait Ala Bali", "a": "Amer Mounib", "id": "7BkOW8gtvmAIQc0av9UH6U", "src": "./media/tracks/gait-ala-bali.mp3"}, {"t": "Maool", "a": "Fadel Chaker", "id": "7GFPmRIpmI1qRym5wRtSjZ", "src": "./media/tracks/maool.mp3"}, {"t": "Mat Albi", "a": "Georges Al Rassi", "id": "2KgQEpRdk4ma1Kyo6xrjD9", "src": "./media/tracks/mat-albi.mp3"}];
   var spAudio = null;
+  var spCur = -1;
   function paintSpotify() {
     var box = $('#splist'); if (!box) return;
     var html = '';
     SP_TRACKS.forEach(function (t, i) {
       var inner = '<span class="n">' + (i + 1) + '</span>' +
         '<span class="tx"><b>' + esc(t.t) + '</b><i>' + esc(t.a) + '</i></span>';
-      if (i === 0) {
-        html += '<li class="local"><button class="sprow" id="spplay">' + inner +
+      if (t.src) {
+        html += '<li class="local" data-i="' + i + '"><button class="sprow" data-i="' + i + '">' + inner +
           '<span class="pl"><svg viewBox="0 0 24 24" class="sp-ic-play"><path d="M8 5v14l11-7z"/></svg>' +
           '<svg viewBox="0 0 24 24" class="sp-ic-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></span></button></li>';
       } else {
@@ -1962,20 +1963,27 @@
     });
     box.innerHTML = html;
     var c = $('#spcount'); if (c) c.textContent = ar(SP_TRACKS.length) + ' أغنية';
-    var btn = $('#spplay');
-    if (btn) btn.addEventListener('click', function () {
-      var au = $('#spaudio'); if (!au) return;
-      var li = btn.parentNode;
-      if (au.paused) {
+    var au = $('#spaudio');
+    function mark() {
+      Array.prototype.forEach.call(box.querySelectorAll('li.local'), function (li) {
+        li.classList.toggle('on', String(spCur) === li.getAttribute('data-i'));
+      });
+    }
+    Array.prototype.forEach.call(box.querySelectorAll('.sprow'), function (btn) {
+      btn.addEventListener('click', function () {
+        var i = Number(btn.getAttribute('data-i'));
+        if (!au) return;
+        if (spCur === i && !au.paused) { au.pause(); return; }
         var rd = $('#audio'); if (rd && !rd.paused) { try { rd.pause(); } catch (e) {} }
-        au.play().then(function () { li.classList.add('on'); }).catch(function () { toast('الأغنية مش راضية تشتغل'); });
-      }
-      else { au.pause(); li.classList.remove('on'); }
+        spCur = i;
+        au.src = SP_TRACKS[i].src;
+        au.play().then(mark).catch(function () { toast('الأغنية مش راضية تشتغل'); });
+        mark();
+      });
     });
-    var aud = $('#spaudio');
-    if (aud) {
-      aud.addEventListener('ended', function () { var li = box.querySelector('li.local'); if (li) li.classList.remove('on'); });
-      aud.addEventListener('pause', function () { var li = box.querySelector('li.local'); if (li) li.classList.remove('on'); });
+    if (au) {
+      au.addEventListener('pause', mark);
+      au.addEventListener('ended', function () { spCur = -1; mark(); });
     }
   }
 
