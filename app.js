@@ -905,7 +905,7 @@
     'إيه أول حاجة هتقولها لو شفتها دلوقتي حالًا؟',
     'إيه الحلم اللي نفسك تحكيه ليها بس لسه مخبي؟',
     'إيه أكتر حاجة بتعملها وبتفتكرها على طول؟',
-    'إيه الذكرى اللي متعلقة بأغنية «أنا حالف»؟',
+    'إيه الذكرى اللي متعلقة بأغنية «كلام الناس»؟',
     'إيه أكتر حاجة بتخليك تفتكر يوم ٨ يناير؟',
     'لو كتبت رسالة لشوشو بعد عشر سنين، هتبدأها بإيه؟',
     'إيه الحاجة اللي نفسك تعرفها عنك ومقولتهاش لحد؟',
@@ -1843,7 +1843,7 @@
     if (!card || !a) return;
     var playing = !!(radioRow && radioRow.playing);
     card.classList.toggle('on', playing);
-    $('#radiotrack').textContent = (radioRow && radioRow.track) || 'أنا حالف';
+    $('#radiotrack').textContent = (radioRow && radioRow.track) || 'كلام الناس';
     var by = radioRow && radioRow.by;
     var sub;
     if (playing && by && by !== me.who) {
@@ -1888,9 +1888,12 @@
     var a = $('#audio');
     if (!a) return;
     var willPlay = a.paused;
-    var row = { playing: willPlay, pos: Math.round(a.currentTime || 0), track: 'أنا حالف', by: me.who, updated_at: new Date().toISOString() };
+    var row = { playing: willPlay, pos: Math.round(a.currentTime || 0), track: 'كلام الناس', by: me.who, updated_at: new Date().toISOString() };
     radioRow = row;
-    if (willPlay) { a.play().catch(function () {}); } else { a.pause(); }
+    if (willPlay) {
+      var sp = $('#spaudio'); if (sp && !sp.paused) { try { sp.pause(); } catch (e) {} }
+      a.play().catch(function () {});
+    } else { a.pause(); }
     paintRadio();
     sb.from('radio').update(row).eq('id', 1).then(function (r) {
       if (r.error) toast('الراديو مش راضي يشتغل');
@@ -1963,7 +1966,10 @@
     if (btn) btn.addEventListener('click', function () {
       var au = $('#spaudio'); if (!au) return;
       var li = btn.parentNode;
-      if (au.paused) { au.play().then(function () { li.classList.add('on'); }).catch(function () { toast('الأغنية مش راضية تشتغل'); }); }
+      if (au.paused) {
+        var rd = $('#audio'); if (rd && !rd.paused) { try { rd.pause(); } catch (e) {} }
+        au.play().then(function () { li.classList.add('on'); }).catch(function () { toast('الأغنية مش راضية تشتغل'); });
+      }
       else { au.pause(); li.classList.remove('on'); }
     });
     var aud = $('#spaudio');
