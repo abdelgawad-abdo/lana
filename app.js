@@ -153,7 +153,6 @@
         loadLists();
         loadJar();
         loadSafa();
-        studyPaint();
         live();
         touchSeen();
         initPush();
@@ -302,8 +301,6 @@
           '<span class="vbar"><i></i></span>' +
           '<span class="dur">' + ar(m.dur || 0) + '″</span>' +
           '<audio preload="none" data-path="' + esc(m.media_path || '') + '"></audio></div>';
-      } else if (m.kind === 'study') {
-        html += '<div class="bub state">' + icon('book') + '<span>' + esc(m.body) + '</span><span class="t">' + timeOf(m.created_at) + '</span></div>';
       } else if (m.kind === 'dq') {
         html += '<div class="bub ask">' + esc(m.body) + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
       } else if (m.kind === 'squeeze') {
@@ -876,51 +873,6 @@
     if (deckIdx < 0) { toast('اسحب موقف الأول'); return; }
     send(DECK[deckIdx][0] + ' — ' + DECK[deckIdx][1], 'dq');
     toast('بعتهولها');
-  }
-
-  /* ---------- study mode ---------- */
-  var study = { left: 25 * 60, total: 25 * 60, timer: null, running: false };
-
-  function studyPaint() {
-    var m = Math.floor(study.left / 60), sec = study.left % 60;
-    $('#studyclock').textContent = ard(pad(m)) + ':' + ard(pad(sec));
-    var frac = 1 - study.left / study.total;
-    $('#ringfg').style.strokeDashoffset = String(327 * (1 - frac));
-    $('#studystate').textContent = study.running ? 'بتركز…' : (study.left === study.total ? 'جاهز' : 'واقف');
-  }
-
-  function studyStart() {
-    if (study.running) return;
-    study.running = true;
-    if (study.left === study.total) {
-      setStatus('bzakr');
-      send('بدأت مذاكرة ٢٥ دقيقة', 'study');
-      $('#studynote').textContent = 'حالتك بقت «بذاكر» وهي عارفة. ركز وإحنا مستنيينك.';
-    }
-    studyPaint();
-    study.timer = setInterval(function () {
-      study.left--;
-      if (study.left <= 0) {
-        clearInterval(study.timer); study.running = false;
-        study.left = 0; studyPaint();
-        toast('خلصت ٢٥ دقيقة، خد بريك');
-        $('#studynote').textContent = 'خلصت. قوم اتمشى ٥ دقايق وارجع.';
-        setStatus('fadi');
-        send('خلصت مذاكرة ٢٥ دقيقة', 'study');
-        study.left = study.total; setTimeout(studyPaint, 1500);
-        return;
-      }
-      studyPaint();
-    }, 1000);
-  }
-
-  function studyStop() {
-    if (!study.running) { study.left = study.total; studyPaint(); return; }
-    clearInterval(study.timer); study.running = false;
-    var done = Math.max(1, Math.round((study.total - study.left) / 60));
-    study.left = study.total; studyPaint();
-    $('#studynote').textContent = 'وقفت بعد ' + ar(done) + ' دقيقة. مفيش مشكلة، كمّل لما ترجع.';
-    setStatus('fadi');
   }
 
   /* ---------- question jar + safa ---------- */
@@ -1514,8 +1466,6 @@
     $('#wishadd').addEventListener('click', function () { addItem('wish', '#wishin'); });
     $('#deckdraw').addEventListener('click', deckDraw);
     $('#decksend').addEventListener('click', deckSend);
-    $('#studystart').addEventListener('click', studyStart);
-    $('#studystop').addEventListener('click', studyStop);
     $('#jardraw').addEventListener('click', drawJar);
     $('#jarsend').addEventListener('click', saveJar);
     $('#safastart').addEventListener('click', startSafa);

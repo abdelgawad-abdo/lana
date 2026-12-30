@@ -446,21 +446,6 @@ h2.sec{font-family:"Aref";font-size:22px;color:var(--gold);text-align:right;marg
   font-size:13px;padding:8px 10px;margin-top:6px}
 .sf input:focus{outline:none;border-color:rgba(226,196,139,.55)}
 
-/* ---------- study mode ---------- */
-.studycard{text-align:center;padding:18px 16px}
-.ringwrap{position:relative;width:168px;height:168px;margin:2px auto 6px}
-.ring{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .bg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:6}
-.ring .fg{fill:none;stroke:url(#g) ;stroke:#e2c48b;stroke-width:6;stroke-linecap:round;
-  stroke-dasharray:327;stroke-dashoffset:0;transition:stroke-dashoffset .9s linear}
-.ringtxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ringtxt b{font-family:"Amiri";font-weight:700;font-size:30px;color:#f6e9d6;letter-spacing:.02em}
-.ringtxt span{font-size:11.5px;color:var(--gold);opacity:.9;margin-top:2px}
-.studyacts{display:flex;gap:8px;margin-top:12px}
-.studyacts button{flex:1;border-radius:13px;padding:12px;font-size:13.5px;font-weight:600;
-  border:1px solid var(--line);color:var(--dim);background:transparent}
-.studyacts button.primary{border-color:transparent;color:#2a1118;background:linear-gradient(180deg,#f0d9ad,#cfa76b)}
-
 /* ---------- situation deck ---------- */
 .deckwrap{margin-bottom:6px}
 .deckcard{border:1px solid rgba(226,196,139,.35);border-radius:20px;padding:20px 18px;min-height:132px;
