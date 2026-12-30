@@ -71,6 +71,23 @@
       <p class="misscount" id="misscount"></p>
     </div>
 
+    <div class="card sqcard">
+      <button class="sqbtn" id="sqbtn">الشااااااااكيت</button>
+      <p class="sqnote" id="sqnote">دوس عليها، وشوف هيقول إيه</p>
+      <p class="sqstreak" id="sqstreak"></p>
+    </div>
+
+    <div class="cdhead">
+      <span>بنعدّ ليها</span>
+      <button id="cdadd">+ زوّد</button>
+    </div>
+    <div class="cds" id="cds"></div>
+    <div class="cdf hidden" id="cdf">
+      <input id="cdtitle" placeholder="بنعدّ لإيه؟" maxlength="30">
+      <input id="cddate" type="date">
+      <button id="cdsave">احفظ</button>
+    </div>
+
     <div class="card petcard">
       <div class="petimgwrap">
         <span class="petbadge" id="petlevel">مستوى ١</span>
@@ -140,8 +157,10 @@
     <div style="height:20px"></div>
   </section>
 
-  <section class="view" id="v-song">
-    <div class="chathead"><h2>أغنيتنا</h2><div class="st"><span>دوسي على الأسطوانة</span></div></div>
+  <section class="view" id="v-story">
+    <div class="chathead"><h2>حكايتنا</h2><div class="st"><span id="storycount"></span></div></div>
+    <div class="timeline" id="timeline"></div>
+    <h2 class="sec">أغنيتنا</h2>
     <div class="song">
       <div class="disc" id="disc"></div>
       <div class="songtxt">
@@ -155,6 +174,13 @@
     <div class="card" style="margin-top:16px;text-align:center;font-size:13px;color:var(--dim);line-height:2">
       «أنا حالف نتفارق، أنا حالف لا كون عاشق»<br>اللي بينا مش بيتقال، بيتعمل.
     </div>
+    <div style="height:20px"></div>
+  </section>
+
+  <section class="view" id="v-us">
+    <div class="chathead"><h2>بينا</h2><div class="st"><span>حاجات مكتوبة ومسكّرة</span></div></div>
+    <div id="uslist"></div>
+    <div style="height:20px"></div>
   </section>
 
   <div class="composer" id="composer">
@@ -179,9 +205,13 @@
       <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg>
       <span>صورنا</span>
     </button>
-    <button data-view="song">
-      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/></svg>
-      <span>أغنيتنا</span>
+    <button data-view="story">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/></svg>
+      <span>حكايتنا</span>
+    </button>
+    <button data-view="us">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.3-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.7 12 20 12 20z"/></svg>
+      <span>بينا</span>
     </button>
   </nav>
 </div>
