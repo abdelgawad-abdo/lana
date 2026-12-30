@@ -102,7 +102,7 @@
     ['نزّلي التطبيق', 'نزّل التطبيق'],
     ['اقفلي الجهاز ده', 'اقفل الجهاز ده'],
     ['دوسي، وهيوصلك على طول.', 'دوس، وهيوصلك على طول.'],
-    ['دوسي عليها، وشوفي هيقول إيه', 'دوس عليها، وشوف هيقول إيه'],
+    ['دوسي عليها، وشوفي هيقولك إيه', 'دوس عليها، وشوف هتقولك إيه'],
     ['لسه مسحبتوش سؤال. دوسي سحب.', 'لسه مسحبتوش سؤال. دوس سحب.'],
     ['احفظي إجابتك', 'احفظ إجابتك'],
     ['احفظي سطر النهاردة', 'احفظ سطر النهاردة'],
@@ -921,6 +921,25 @@
   ];
 
   /* ---------- daily question ---------- */
+  var DQ_F = [
+    ['شوشو', 'عبوده'], ['إيدها', 'إيده'], ['ضحكتها', 'ضحكته'], ['صوتها', 'صوته'],
+    ['بتلاحظها', 'بتلاحظيه'], ['تفرّحها', 'تفرّحه'], ['محتاجها', 'محتاجه'], ['بتفهمها', 'بتفهمه'],
+    ['تطمنك عليها', 'تطمنك عليه'], ['بتفتكرها', 'بتفتكره'], ['شفتها', 'شُفته'], ['فيها', 'فيه'],
+    ['ليها', 'ليه'], ['منها', 'منه'], ['عليها', 'عليه'], ['وانت بتحبه', 'وانتي بتحبيه'],
+    ['بتحبه', 'بتحبيه'], ['بتضحّكك', 'بتضحّكك'], ['تختار', 'تختاري'], ['تاكلها', 'تاكليها'],
+    ['هتعملها', 'هتعمليها'], ['هتقولها', 'هتقوليها'], ['كتبت رسالة', 'كتبتي رسالة'],
+    ['هتبدأها', 'هتبدأيها'], ['تعمله عشان', 'تعمليه عشان'], ['عايز تقوله', 'عايزة تقوليه'],
+    ['حسيت', 'حسيتي'], ['محظوظ', 'محظوظة'], ['سمعته', 'سمعتيه'], ['هتعمله أول', 'هتعمليه أول'],
+    ['بتحس إنها', 'بتحس إنه'], ['بتحس', 'بتحسي'], ['لاحظتها', 'لاحظتيها'],
+    ['حسيتي فيه', 'حسيتي فيها'], ['وانت متوتر وعملتها عشانها', 'وانتي متوترة وعملتيها عشانه'],
+    ['من غير ما تقولها', 'من غير ما تقوليه']
+  ];
+  function dqText(q) {
+    var t = String(q || '');
+    if (!me || me.who === 'abouda') return t.replace(/شوشو/g, NAMES[other] || 'شوشو');
+    for (var i = 0; i < DQ_F.length; i++) t = t.split(DQ_F[i][0]).join(DQ_F[i][1]);
+    return t;
+  }
   var dqDay = '', dqRows = [], dqQuestion = '';
 
   function todayKey() { return dayKey(new Date()); }
@@ -934,7 +953,7 @@
 
   function loadDq() {
     dqDay = todayKey();
-    dqQuestion = dqPick();
+    dqQuestion = dqText(dqPick());
     $('#dqq').textContent = dqQuestion;
     $('#dqday').textContent = new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
     sb.from('dq').select('who,answer').eq('day', dqDay).then(function (r) {
@@ -1036,7 +1055,7 @@
     var lines = ['الشااااااااكيت', 'شااااكيت يا شوشو', 'الشااااااكيت ♥', 'شاااااكيت'];
     send(lines[Math.floor(Math.random() * lines.length)], 'squeeze');
     $('#sqnote').textContent = g('وصلتلها ♥', 'وصلتله ♥');
-    setTimeout(function () { $('#sqnote').textContent = g('دوس عليها، وشوف هتقول إيه', 'دوسي عليها، وشوفي هيقول إيه'); }, 2600);
+    setTimeout(function () { $('#sqnote').textContent = g('دوس عليها، وشوف هتقولك إيه', 'دوسي عليها، وشوفي هيقولك إيه'); }, 2600);
   }
 
   /* ---------- countdowns ---------- */
@@ -1233,7 +1252,7 @@
     sb.from('jar').select('id,question,by,created_at,kind').eq('kind', 'jar').order('id', { ascending: false }).limit(1).then(function (r) {
       jarRow = (r.data && r.data[0]) || null;
       if (!jarRow) { $('#jarq').textContent = g('لسه مسحبتوش سؤال. دوس سحب.', 'لسه مسحبتوش سؤال. دوسي سحب.'); $('#jaranswers').innerHTML = ''; return; }
-      $('#jarq').textContent = jarRow.question;
+      $('#jarq').textContent = jarText(jarRow.question);
       sb.from('jar_answers').select('who,answer').eq('jar_id', jarRow.id).then(function (r2) {
         jarAns = r2.data || [];
         paintJar();
@@ -1241,6 +1260,13 @@
     });
   }
 
+  var JAR_F = [['وانت لوحدك', 'وانتي لوحدك'], ['تعمله معايا ومش قلته', 'تعمليه معايا ومش قولتيه']];
+  function jarText(q) {
+    var t = String(q || '');
+    if (!me || me.who === 'abouda') return t;
+    for (var i = 0; i < JAR_F.length; i++) t = t.split(JAR_F[i][0]).join(JAR_F[i][1]);
+    return t;
+  }
   function paintJar() {
     var mine = jarAns.find(function (x) { return x.who === me.who; });
     var theirs = jarAns.find(function (x) { return x.who !== me.who; });
