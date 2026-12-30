@@ -1698,9 +1698,9 @@
     var by = radioRow && radioRow.by;
     var sub;
     if (playing && by && by !== me.who) {
-      sub = whoIs(by) + ' ' + byActor(by, 'شغّلها', 'شغّلتها') + ' — ' + g('دوسي تسمع معاه', 'دوس تسمع معاها');
+      sub = whoIs(by) + ' ' + byActor(by, 'شغّلها', 'شغّلتها') + ' — ' + g('دوس تسمع معاها', 'دوسي تسمع معاه');
     } else if (playing) {
-      sub = 'شغالة دلوقتي · ' + whoIs(other) + ' ' + byActor(other, 'يقدر', 'تقدر') + ' تسمع معاك';
+      sub = 'شغالة دلوقتي · ' + whoIs(other) + ' ' + byActor(other, 'يقدر', 'تقدر') + g(' يسمع معاك', ' تسمع معاك');
     } else {
       sub = 'دوس وشغّلها، وهتشتغل معاكوا الاتنين';
     }
@@ -1727,7 +1727,7 @@
       try { a.currentTime = Math.max(0, pos + (isFinite(elapsed) && elapsed > 0 && elapsed < 7200 ? elapsed : 0)); } catch (e) {}
       if (remote.by !== me.who) {
         a.play().catch(function () {
-          $('#radiosub').textContent = whoIs(remote.by) + ' ' + byActor(remote.by, 'شغّلها', 'شغّلتها') + ' — ' + g('دوسي تسمع معاه', 'دوس تسمع معاها');
+          $('#radiosub').textContent = whoIs(remote.by) + ' ' + byActor(remote.by, 'شغّلها', 'شغّلتها') + ' — ' + g('دوس تسمع معاها', 'دوسي تسمع معاه');
         });
       } else { a.play().catch(function () {}); }
     } else if (!remote.playing && prev && prev.playing) {
