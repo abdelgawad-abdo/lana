@@ -786,3 +786,11 @@ html[data-paper] .cp-x{color:#6d1f30!important;border-color:rgba(109,31,48,.3)!i
 html[data-paper] .cp-own input{color:#2a1d12!important;border-color:rgba(70,42,22,.25)!important;background:#fdf7ea!important}
 html[data-paper] .cp-send{color:#6d1f30!important;border-color:rgba(109,31,48,.35)!important;background:#fdf7ea!important}
 html[data-paper] .cp-empty{color:#7a6349!important}
+html[data-paper] .whcard{background:#fdf7ea!important;border-color:rgba(70,42,22,.2)!important}
+html[data-paper] .wh-h b{color:#2a1d12!important}
+html[data-paper] .wh-h span{color:#7a6349!important}
+html[data-paper] .whtab{color:#7a6349!important;border-color:rgba(70,42,22,.2)!important;background:#fffdf7!important}
+html[data-paper] .whtab.on{color:#fdf7ea!important;background:#6d1f30!important;border-color:#6d1f30!important}
+html[data-paper] .wh-res{color:#6d1f30!important}
+html[data-paper] .wh-go{color:#fdf7ea!important;border-color:#6d1f30!important;background:#6d1f30!important}
+html[data-paper] .wh-pin{border-top-color:#6d1f30!important}
