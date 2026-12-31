@@ -587,3 +587,34 @@ html[data-paper] .needb.on{background:#6d1f30!important;border-color:#4a1220!imp
 html[data-paper] .needb.on svg{stroke:#e8cf9e!important}
 html[data-paper="night"] .needb{background:#2c211a!important;border-color:rgba(217,181,115,.32)!important;color:#e8dcc8!important}
 html[data-paper="night"] .needb svg{stroke:#d9b573!important}
+/* تذكير المناسبات على الورق */
+html[data-paper] .remind{background:#faf1e0!important;background-image:none!important;
+  border:1px solid rgba(70,42,22,.28)!important;border-right:3px solid #6d1f30!important;
+  box-shadow:0 3px 9px -7px rgba(60,34,16,.9)!important}
+html[data-paper] .rm-ic{color:#c39a5c!important}
+html[data-paper] .rm-tx b{color:#2a1d12!important}
+html[data-paper] .rm-tx i{color:#6a5540!important}
+html[data-paper] .rm-go{color:#6d1f30!important;border-color:rgba(109,31,48,.42)!important}
+html[data-paper="night"] .remind{background:#2c211a!important;border-color:rgba(217,181,115,.34)!important;border-right-color:#8d2c40!important}
+html[data-paper="night"] .rm-tx b{color:#f3e5d0!important}
+html[data-paper="night"] .rm-tx i{color:#b9a48c!important}
+html[data-paper="night"] .rm-go{color:#e2c48b!important;border-color:rgba(217,181,115,.4)!important}
+/* النسخة الاحتياطية على الورق */
+html[data-paper] .bk-h b{color:#2a1d12!important}
+html[data-paper] .bk-h i{color:#6a5540!important}
+html[data-paper] .bkbtn{background:#faf1e0!important;background-image:none!important;
+  border:1px solid rgba(109,31,48,.45)!important;color:#6d1f30!important}
+html[data-paper] .bk-st{color:#6a5540!important}
+html[data-paper="night"] .bk-h b{color:#f3e5d0!important}
+html[data-paper="night"] .bkbtn{background:#2c211a!important;border-color:rgba(217,181,115,.4)!important;color:#e2c48b!important}
+/* الفوتر على الجلد */
+html[data-paper] footer{color:#d3bda0!important;opacity:1!important}
+html[data-paper] footer .catch{color:#d9b573!important;opacity:1!important;-webkit-text-fill-color:#d9b573!important}
+html[data-paper] footer button,html[data-paper] footer a{color:#e0cdb4!important;opacity:1!important;
+  border-color:rgba(217,181,115,.34)!important;background:transparent!important}
+html[data-paper="night"] footer{color:#bda98f!important}
+html[data-paper="night"] footer .catch{color:#e2c48b!important;-webkit-text-fill-color:#e2c48b!important}
+/* الفوتر: دهبي/نبيتي على الجلد */
+html[data-paper] footer .catch{color:#d9b573!important;-webkit-text-fill-color:#d9b573!important;font-family:"Amiri",serif!important}
+html[data-paper] footer button,html[data-paper] footer a{color:#e0cdb4!important;border-color:rgba(217,181,115,.34)!important;background:transparent!important}
+html[data-paper="night"] footer .catch{color:#e2c48b!important;-webkit-text-fill-color:#e2c48b!important}
