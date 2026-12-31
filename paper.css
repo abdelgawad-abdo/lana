@@ -641,3 +641,33 @@ html[data-paper] .splist .pl svg{stroke:#6d1f30!important}
 html[data-paper] .splist li{border-color:rgba(70,42,22,.14)!important}
 html[data-paper] .splist .tx b{color:#2a1d12!important}
 html[data-paper] .splist .tx i{color:#6a5540!important}
+/* ميزانية الفرح والحصالة */
+html[data-paper] .budcard{background:#fdf7ea!important;border-color:rgba(70,42,22,.2)!important}
+html[data-paper] .bud-h b,html[data-paper] .pig-h b{color:#2a1d12!important}
+html[data-paper] .bud-goal{background:#f3e6cf!important;border-color:rgba(70,42,22,.28)!important;color:#6d1f30!important}
+html[data-paper] .bud-bar{background:rgba(70,42,22,.12)!important;border-color:rgba(70,42,22,.16)!important}
+html[data-paper] .bud-bar i{background:#6d1f30!important}
+html[data-paper] .bud-nums i{color:#7a6349!important}
+html[data-paper] .bud-nums b{color:#2a1d12!important}
+html[data-paper] .pig{border-top-color:rgba(70,42,22,.16)!important}
+html[data-paper] .pig-t{border-color:rgba(70,42,22,.24)!important;color:#7a6349!important}
+html[data-paper] .pig-foot span:first-child{color:#6d1f30!important}
+html[data-paper] .pig-foot span:last-child{color:#7a6349!important}
+html[data-paper] .pig-add input{background:#fffdf7!important;border-color:rgba(70,42,22,.22)!important;color:#2a1d12!important}
+html[data-paper] .pig-add button{background:#6d1f30!important;border-color:#6d1f30!important;color:#fdf1dd!important}
+
+/* المعازيم */
+html[data-paper] .guestcard{background:#fdf7ea!important;border-color:rgba(70,42,22,.2)!important}
+html[data-paper] .gst-h b{color:#2a1d12!important}
+html[data-paper] .gst-h span,html[data-paper] .gst-nums i{color:#7a6349!important}
+html[data-paper] .gst-nums b{color:#2a1d12!important}
+html[data-paper] .gst-row{background:#faf1e0!important;border-color:rgba(70,42,22,.22)!important}
+html[data-paper] .gst-row .nm{color:#2a1d12!important}
+html[data-paper] .gst-row .cn,html[data-paper] .gst-row .sd{color:#6a5540!important;border-color:rgba(70,42,22,.24)!important}
+html[data-paper] .gst-row .st{color:#6a5540!important;border-color:rgba(70,42,22,.24)!important}
+html[data-paper] .gst-row.yes .st{color:#2f6b47!important;border-color:rgba(47,107,71,.4)!important;background:rgba(47,107,71,.1)!important}
+html[data-paper] .gst-row.no .st{color:#8d2b3c!important;border-color:rgba(141,43,60,.35)!important;background:rgba(141,43,60,.08)!important}
+html[data-paper] .gst-add input{background:#fffdf7!important;border-color:rgba(70,42,22,.22)!important;color:#2a1d12!important}
+html[data-paper] .gst-add .gside{border-color:rgba(70,42,22,.24)!important;color:#7a6349!important}
+html[data-paper] .gst-add .gside.on{background:#6d1f30!important;border-color:#6d1f30!important;color:#fdf1dd!important}
+html[data-paper] .gst-add .gstadd{background:#6d1f30!important;border-color:#6d1f30!important;color:#fdf1dd!important}
