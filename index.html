@@ -205,6 +205,20 @@
       <h2>كلامنا</h2>
       <div class="st" id="chatst"><i></i><span>مش هنا دلوقتي</span></div><button class="toolsbtn" type="button" aria-label="أدوات">⋯</button>
     </div>
+    <div class="chbar" id="chbar">
+      <div class="chsearch">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <input id="chq" type="search" placeholder="دوّر في كلامنا…" autocomplete="off">
+        <button id="chqx" type="button" class="hidden" aria-label="امسح">×</button>
+      </div>
+      <div class="chfilters" id="chfilters">
+        <button class="chf on" data-f="all" type="button">الكل</button>
+        <button class="chf" data-f="me" type="button">إنت</button>
+        <button class="chf" data-f="them" type="button" id="chfThem">شوشو</button>
+        <button class="chf" data-f="voice" type="button">صوتيات</button>
+      </div>
+      <div class="chcount" id="chcount"></div>
+    </div>
     <div id="thread"></div>
     <button class="jumpdown hidden" id="jumpdown" type="button" aria-label="آخر الكلام">↓</button>
     <div style="height:78px"></div>
