@@ -239,6 +239,17 @@
       <div class="dqlock" style="margin:0 0 10px;text-align:right;color:var(--gold);opacity:.9;font-size:11px;letter-spacing:.18em">آخر ٣٠ يوم</div>
       <div class="rg" id="recapgrid"></div>
     </div>
+    <div class="card tladd" id="tladd">
+      <div class="tl-h"><b>محطة جديدة</b><span>صورة معاها لو حبيت</span></div>
+      <div class="tl-grid">
+        <div class="tl-dwrap"><input id="tldate" type="date" class="tl-d"><span class="tl-dhint" id="tldhint"></span></div>
+        <input id="tltitle" placeholder="إيه اللي حصل؟" maxlength="60">
+        <input id="tlnote" placeholder="سطر صغير يفضل معاك…" maxlength="120">
+        <button class="tl-pick" id="tlpick" type="button">+ صورة</button>
+        <button class="tl-save" id="tlsave" type="button">ضيف المحطة</button>
+      </div>
+      <input type="file" id="tlfile" accept="image/*" hidden>
+    </div>
     <div class="timeline" id="timeline"></div>
     <h2 class="sec">أغنيتنا</h2>
     <div class="song">
