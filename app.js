@@ -369,6 +369,7 @@
         loadLists();
         loadJar();
         loadSafa();
+        loadGear();
         live();
         touchSeen();
         initPush();
@@ -1093,6 +1094,61 @@
     }).catch(function () {
       if (st) st.textContent = 'مش عارف أعمل النسخة دلوقتي';
       if (btn) btn.disabled = false;
+    });
+  }
+
+  /* ---------- قايمة الجهاز ---------- */
+  var gearWho = 'abouda';
+  function money(n) { return Math.round(Number(n) || 0).toLocaleString('en-US') + ' ج.م'; }
+  function loadGear() {
+    sb.from('gear').select('id,name,price,who,paid,created_at').order('created_at', { ascending: true }).then(function (r) {
+      var list = $('#gearlist'); if (!list) return;
+      var rows = (r && r.data) || [];
+      if (!rows.length) {
+        list.innerHTML = '<div class="gear-empty">لسه مفيش حاجة. ابدأ بأول حاجة.</div>';
+        $('#geartot').textContent = money(0);
+        return;
+      }
+      var total = 0, paid = 0;
+      var html = rows.map(function (g) {
+        var p = Number(g.price) || 0;
+        total += p; if (g.paid) paid += p;
+        return '<div class="gear-row' + (g.paid ? ' done' : '') + '" data-id="' + g.id + '">' +
+          '<button class="ck" data-ck="' + g.id + '">✓</button>' +
+          '<div class="gbody">' +
+            '<span class="nm">' + esc(g.name) + '</span>' +
+            '<span class="gsub">' +
+              '<span class="wh">' + (g.who === 'shosho' ? 'شوشو' : g.who === 'abouda' ? 'عبوده' : 'الاثنين') + '</span>' +
+              '<span class="pr">' + (p ? Math.round(p).toLocaleString('en-US') + ' ج.م' : '—') + '</span>' +
+            '</span>' +
+          '</div>' +
+          '<button class="rm" data-rm="' + g.id + '">×</button>' +
+          '</div>';
+      }).join('');
+      list.innerHTML = html;
+      $('#geartot').textContent = money(total) + (paid ? ' · اتدفع ' + money(paid) : '');
+      Array.prototype.forEach.call(list.querySelectorAll('[data-ck]'), function (b) {
+        b.addEventListener('click', function () {
+          var id = Number(b.getAttribute('data-ck'));
+          var row = rows.filter(function (x) { return x.id === id; })[0];
+          sb.from('gear').update({ paid: !(row && row.paid) }).eq('id', id).then(function () { loadGear(); });
+        });
+      });
+      Array.prototype.forEach.call(list.querySelectorAll('[data-rm]'), function (b) {
+        b.addEventListener('click', function () {
+          sb.from('gear').delete().eq('id', Number(b.getAttribute('data-rm'))).then(function () { loadGear(); });
+        });
+      });
+    });
+  }
+  function addGear() {
+    var nm = ($('#gearname').value || '').trim();
+    if (!nm) { toast('اكتب اسم الحاجة'); return; }
+    var pr = Number($('#gearprice').value) || 0;
+    sb.from('gear').insert({ name: nm, price: pr, who: gearWho, paid: false }).then(function (r) {
+      if (r.error) { toast('مش عارف أضيف'); return; }
+      $('#gearname').value = ''; $('#gearprice').value = '';
+      loadGear();
     });
   }
 
@@ -2004,7 +2060,7 @@
           '<svg viewBox="0 0 24 24" class="sp-ic-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></span></button></li>';
       } else {
         html += '<li><a href="https://open.spotify.com/track/' + t.id + '" target="_blank" rel="noopener noreferrer">' + inner +
-          '<span class="pl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></a></li>';
+          '<span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></a></li>';
       }
     });
     box.innerHTML = html;
@@ -2255,6 +2311,15 @@
     });
     $('#cdadd').addEventListener('click', addCountdown);
     $('#exportbtn').addEventListener('click', exportAll);
+    $('#gearadd').addEventListener('click', addGear);
+    $('#gearwho').addEventListener('click', function () {
+      gearWho = gearWho === 'abouda' ? 'shosho' : 'abouda';
+      var b = $('#gearwho');
+      b.textContent = gearWho === 'abouda' ? 'عبوده' : 'شوشو';
+      b.setAttribute('data-who', gearWho);
+    });
+    $('#gearname').addEventListener('keydown', function (e) { if (e.key === 'Enter') addGear(); });
+    $('#gearprice').addEventListener('keydown', function (e) { if (e.key === 'Enter') addGear(); });
     $('#cdsave').addEventListener('click', saveCountdown);
     $('#cdyear').addEventListener('click', function () {
       cdYearly = !cdYearly;
