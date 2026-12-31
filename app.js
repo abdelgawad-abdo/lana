@@ -848,6 +848,7 @@ function timeOf(iso) {
       if (r.error || !r.data) return;
       r.data.forEach(function (p) { if (p.id === me.id) myProfile = p; else otherProfile = p; });
       paintSlots();
+      loadDiary();
       repairPush();
       nativeRegister();
       paintSpotify();
@@ -929,6 +930,84 @@ function timeOf(iso) {
   function askOther() {
     send(g('بتعملي إيه دلوقتي؟', 'بتعمل إيه دلوقتي؟'), 'ask');
     toast(g('سألتها، هيوصلها إشعار', 'سألته، هيوصل إشعار'));
+  }
+
+  /* ---------- يومياتنا ---------- */
+  var dyRows = [], dyMood = 0;
+  var DY_MOODS = ['تعبان', 'مش أحسن', 'عادي', 'حلو', 'مبسوط'];
+  function dyDay() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dyFind(mine) {
+    for (var i = 0; i < dyRows.length; i++) {
+      var r = dyRows[i];
+      if (mine ? r.uid === me.id : r.uid !== me.id) return r;
+    }
+    return null;
+  }
+  function loadDiary() {
+    if (!me) return;
+    sb.from('diary').select('uid,day,woke_at,did,best,hardest,mood').eq('day', dyDay()).then(function (r) {
+      if (r.error) return;
+      dyRows = r.data || [];
+      paintDiary();
+    });
+  }
+  function dyCell(row, label, isMe) {
+    var m = row && row.mood ? DY_MOODS[row.mood - 1] : '';
+    var t = row ? (row.best || row.did || '') : '';
+    return '<div class="dy-p' + (isMe ? ' me' : '') + '">' +
+      '<div class="n">' + label + '</div>' +
+      (row ? ((m ? '<div class="m">' + m + '</div>' : '') + (t ? '<div class="t">' + esc(t) + '</div>' : ''))
+           : '<div class="e">' + (isMe ? 'لسه مكتبتش يومك' : 'لسه مكتبش') + '</div>') +
+      '</div>';
+  }
+  function paintDiary() {
+    var el = $('#dytwo'); if (!el) return;
+    var dl = $('#dyday');
+    if (dl) dl.textContent = new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+    var mine = dyFind(true), theirs = dyFind(false);
+    el.innerHTML = dyCell(mine, 'إنت', true) + dyCell(theirs, NAMES[other] || 'شوشو', false);
+    var btn = $('#dyopen'); if (btn) btn.textContent = mine ? 'عدّل يومك' : 'اكتب يومك';
+  }
+  function paintMoods() {
+    var g = $('#dymood'); if (!g) return;
+    var h = '';
+    DY_MOODS.forEach(function (m, i) {
+      h += '<button type="button" data-m="' + (i + 1) + '" class="' + (dyMood === i + 1 ? 'on' : '') + '" aria-label="' + m + '"><i></i></button>';
+    });
+    g.innerHTML = h;
+    var cap = $('#dymoodcap');
+    if (cap) cap.textContent = dyMood ? DY_MOODS[dyMood - 1] : 'اختار مزاجك';
+    Array.prototype.forEach.call(g.querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () { dyMood = Number(b.getAttribute('data-m')); paintMoods(); });
+    });
+  }
+  function openDiary() {
+    var row = dyFind(true);
+    dyMood = row && row.mood ? row.mood : 0;
+    $('#dywoke').value = (row && row.woke_at) || '';
+    $('#dydid').value = (row && row.did) || '';
+    $('#dybest').value = (row && row.best) || '';
+    $('#dyhardest').value = (row && row.hardest) || '';
+    var sub = $('#dysub');
+    if (sub) sub.textContent = row ? 'عدّل يومك، والتعديل هيبان عند ' + (NAMES[other] || 'شوشو')
+                                   : 'اكتبه، وهيبان عند ' + (NAMES[other] || 'شوشو') + ' على طول';
+    paintMoods();
+    $('#dysheet').classList.add('on');
+  }
+  function closeDiary() { $('#dysheet').classList.remove('on'); }
+  function saveDiary() {
+    var woke = ($('#dywoke').value || '').trim() || null;
+    var did = ($('#dydid').value || '').trim() || null;
+    var best = ($('#dybest').value || '').trim() || null;
+    var hardest = ($('#dyhardest').value || '').trim() || null;
+    if (!woke && !did && !best && !hardest && !dyMood) { toast('اكتب حاجة الأول'); return; }
+    var row = { uid: me.id, day: dyDay(), woke_at: woke, did: did, best: best, hardest: hardest, mood: dyMood || null };
+    closeDiary();
+    sb.from('diary').upsert(row, { onConflict: 'uid,day' }).then(function (r) {
+      if (r.error) { toast('اليومية مبعتتش، جرّب تاني'); return; }
+      toast('يومك اتسجل ✦');
+      loadDiary();
+    });
   }
 
   /* ---------- pet ---------- */
@@ -3912,6 +3991,9 @@ function timeOf(iso) {
     $('#petrename').addEventListener('click', petRename);
     $('#sqbtn').addEventListener('click', squeeze);
     $('#dqsend').addEventListener('click', saveDq);
+    $('#dyopen').addEventListener('click', openDiary);
+    $('#dysave').addEventListener('click', saveDiary);
+    $('#dyclose').addEventListener('click', closeDiary);
     $('#photoadd').addEventListener('click', function () { $('#photofile').click(); });
     $('#photofile').addEventListener('change', function (e) { uploadPhotos(e.target.files); });
     $('#linesave').addEventListener('click', saveLine);
