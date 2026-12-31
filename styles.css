@@ -308,6 +308,21 @@ footer button,footer a{font-size:11px;color:var(--dim);text-decoration:underline
 .tl .when{font-size:11px;color:var(--gold);opacity:.9}
 .tl .what{font-size:14.5px;color:#f1e3cf;line-height:1.9;margin-top:2px}
 .tl .sub2{font-size:12px;color:var(--dim);margin-top:2px}
+
+/* ---------- في اليوم ده من سنة ---------- */
+.onthisday{padding:15px 15px 14px;margin-bottom:14px}
+.otd-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.otd-h b{font-size:14px;color:var(--cream);font-weight:700}
+.otd-h span{font-size:11.5px;color:var(--dim)}
+.otd-body{display:grid;gap:11px}
+.otd-year{display:flex;gap:10px;align-items:flex-start}
+.otd-y{flex:0 0 auto;font-size:11.5px;color:var(--gold);border:1px solid rgba(226,196,139,.45);
+  border-radius:8px;padding:2px 8px;line-height:1.7;font-variant-numeric:tabular-nums}
+.otd-items{flex:1 1 auto;min-width:0;display:grid;gap:7px}
+.otd-it{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.otd-it b{display:block;font-size:12.5px;color:var(--cream);font-weight:600;line-height:1.7}
+.otd-it i{display:block;font-style:normal;font-size:10.5px;color:var(--dim);margin-top:2px}
+.otd-ph{display:block;width:100%;height:104px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
 /* ---------- برطمان المواقف الحلوة ---------- */
 .jarcard{padding:15px 15px 14px;margin-top:14px}
 .jar-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
