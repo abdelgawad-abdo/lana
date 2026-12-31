@@ -933,6 +933,7 @@ function timeOf(iso) {
 
   /* ---------- pet ---------- */
   var petRow = null, petFaceShown = '';
+  var PETFRAME = { base: 'sit', happy: 'happy', sad: 'sad', eat: 'eat', play: 'play' };
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   function petCalc(p) {
@@ -960,7 +961,7 @@ function timeOf(iso) {
     if (st.face !== petFaceShown) {
       var img = $('#petimg');
       img.style.opacity = '0.25';
-      setTimeout(function () { img.src = './media/pet/' + st.face + '.jpg'; img.style.opacity = '1'; }, 120);
+      setTimeout(function () { img.src = './media/w-koko-' + (PETFRAME[st.face] || 'sit') + '.webp'; img.style.opacity = '1'; }, 120);
       petFaceShown = st.face;
     }
     $('#petlevel').textContent = 'مستوى ' + ar(petRow.level || 1);
