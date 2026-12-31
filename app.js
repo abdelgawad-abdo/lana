@@ -396,6 +396,7 @@
         wireDraw();
         wireNeeds();
         trLoad();
+        hmLoad();
         live();
         touchSeen();
         initPush();
@@ -551,6 +552,12 @@
         }
       }],
       ['story', function () { loadStory(); loadMoments(); loadOnThisDay(); }],
+      ['home', function (p) {
+        hmLoad();
+        if (p && p.eventType === 'INSERT' && p.new && p.new.kind === 'bill' && p.new.due) {
+          inotify({ ic: 'clock', t: 'فاتورة جديدة في «بيتنا»', b: (p.new.title || '') + (p.new.amount ? ' · ' + p.new.amount : ''), view: 'us' });
+        }
+      }],
       ['truce', function (p) {
         trLoad();
         if (p && p.eventType === 'INSERT' && p.new && p.new.by_who && p.new.by_who !== me.who) {
@@ -2635,6 +2642,107 @@
     if (trBusy || !trRow) return; trBusy = true;
     sb.from('truce').update({ closed: true, closed_at: new Date().toISOString() }).eq('id', trRow.id)
       .then(function () { trBusy = false; trRow = null; trPaint(); }).catch(function () { trBusy = false; });
+  }
+
+  /* ---------- بيتنا ---------- */
+  var hmKind = 'supply', hmRows = [], hmBusy = false, hmDel = '', hmPress = null;
+  var HMKIND = { supply: 'طلبات البيت', chore: 'المهام', bill: 'الفواتير' };
+
+  function hmLoad() {
+    sb.from('home').select('id,kind,title,who,done,due,amount,created_at').order('created_at', { ascending: false }).limit(120)
+      .then(function (res) { hmRows = res.data || []; hmPaint(); })
+      .catch(function () { var b = $('#hmlist'); if (b) b.innerHTML = '<div class="hm-empty">مش قادرين نجيب القايمة دلوقتي</div>'; });
+  }
+
+  function hmDue(d) {
+    if (!d) return '';
+    var t = new Date(d + 'T00:00:00').getTime() - new Date(new Date().toDateString()).getTime();
+    var days = Math.round(t / 86400000);
+    if (days < 0) return 'فات ميعادها';
+    if (days === 0) return 'النهاردة';
+    if (days === 1) return 'بكرة';
+    return 'بعد ' + ar(days) + ' يوم';
+  }
+
+  function hmPaint() {
+    var list = $('#hmlist'), cnt = $('#hmcount');
+    if (!list) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#hmtabs .hmtab'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-hm') === hmKind);
+    });
+    var rows = hmRows.filter(function (r) { return r.kind === hmKind; });
+    var doneN = rows.filter(function (r) { return r.done; }).length;
+    if (cnt) cnt.textContent = ar(doneN) + ' من ' + ar(rows.length);
+    if (!rows.length) { list.innerHTML = '<div class="hm-empty">مفيش حاجة في ' + HMKIND[hmKind] + ' لسه</div>'; hmWire(); return; }
+    var h = '';
+    rows.forEach(function (r) {
+      var del = hmDel === r.id;
+      h += '<div class="hm-r' + (r.done ? ' done' : '') + (del ? ' del' : '') + '" data-hmrow="' + esc(r.id) + '">'
+        + '<span class="hm-ck" data-hmtog="' + esc(r.id) + '">✓</span>'
+        + '<span class="hm-t" data-hmtog="' + esc(r.id) + '">' + esc(r.title) + '</span>'
+        + (r.kind === 'chore' && r.who ? '<span class="hm-who">' + esc(whoIs(r.who)) + '</span>' : '')
+        + (r.kind === 'bill' && r.amount ? '<span class="hm-amt">' + esc(r.amount) + '</span>' : '')
+        + (r.kind === 'bill' && r.due ? '<span class="hm-due' + ((function () { var s = hmDue(r.due); return s === 'النهاردة' || s === 'بكرة' || s === 'فات ميعادها'; })() ? ' soon' : '') + '">' + esc(hmDue(r.due)) + '</span>' : '')
+        + (del
+          ? '<span class="hm-delbar"><b>أشيله؟</b><button class="hm-yes" data-hmdel="' + esc(r.id) + '" type="button">امسح</button><button class="hm-no" data-hmcancel="1" type="button">بلاش</button></span>'
+          : '')
+        + '</div>';
+    });
+    list.innerHTML = h;
+    hmWire();
+  }
+
+  function hmWire() {
+    Array.prototype.forEach.call(document.querySelectorAll('#hmtabs .hmtab'), function (b) {
+      b.onclick = function () { hmKind = b.getAttribute('data-hm'); hmDel = ''; hmPaint(); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hmtog]'), function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        if (hmDel) return;
+        hmToggle(b.getAttribute('data-hmtog'));
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hmdel]'), function (b) {
+      b.onclick = function (e) { e.stopPropagation(); hmRemove(b.getAttribute('data-hmdel')); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hmcancel]'), function (b) {
+      b.onclick = function (e) { e.stopPropagation(); hmDel = ''; hmPaint(); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hmrow]'), function (row) {
+      row.onpointerdown = function () {
+        var id = row.getAttribute('data-hmrow');
+        clearTimeout(hmPress);
+        hmPress = setTimeout(function () { hmDel = id; hmPaint(); }, 600);
+      };
+      row.onpointerup = row.onpointercancel = row.onpointerleave = function () { clearTimeout(hmPress); };
+    });
+    var send = $('#hmsend');
+    if (send) send.onclick = function () {
+      var inp = $('#hmin');
+      var t = (inp && inp.value || '').trim();
+      if (!t || hmBusy) return;
+      hmBusy = true; send.disabled = true; send.textContent = 'بيضيف…';
+      var row = { kind: hmKind, title: t, done: false };
+      if (hmKind === 'chore') row.who = me.who;
+      sb.from('home').insert(row).then(function () {
+        hmBusy = false; send.disabled = false; send.textContent = 'ضيف';
+        if (inp) inp.value = '';
+        hmLoad();
+      }).catch(function () { hmBusy = false; send.disabled = false; send.textContent = 'ضيف'; });
+    };
+  }
+
+  function hmToggle(id) {
+    if (hmBusy) return; hmBusy = true;
+    var r = hmRows.filter(function (x) { return x.id === id; })[0] || {};
+    sb.from('home').update({ done: !r.done }).eq('id', id).then(function () { hmBusy = false; hmLoad(); })
+      .catch(function () { hmBusy = false; });
+  }
+  function hmRemove(id) {
+    if (hmBusy) return; hmBusy = true;
+    sb.from('home').delete().eq('id', id).then(function () { hmBusy = false; hmDel = ''; hmLoad(); })
+      .catch(function () { hmBusy = false; });
   }
 
   /* ---------- الموجة الصوتية ---------- */
