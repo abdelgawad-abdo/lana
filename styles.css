@@ -634,4 +634,16 @@ h2.sec{font-family:"Aref";font-size:22px;color:var(--gold);text-align:right;marg
 .splist .sp-ic-pause{display:none}
 .splist li.local.on .sp-ic-play{display:none}
 .splist li.local.on .sp-ic-pause{display:block}
-
+/* ---------- مدخل عالم كوكو ---------- */
+.petenter{position:absolute;inset:0;z-index:1;display:block}
+.petenter:after{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 85%,rgba(226,196,139,.16),transparent 70%);
+  opacity:0;transition:opacity .3s}
+.petenter:active:after{opacity:1}
+.petworld{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;
+  border:1px solid rgba(226,196,139,.42);border-radius:14px;padding:11px 10px;
+  background:linear-gradient(180deg,rgba(226,196,139,.13),rgba(226,196,139,.04));
+  color:#f6ecdd;font-size:13.5px;font-weight:600;letter-spacing:.01em;position:relative}
+.petworld .pwo{color:var(--gold);font-size:12px;opacity:.9}
+.petworld .pwt{flex:1;text-align:center}
+.petworld .pwg{color:var(--gold);font-size:16px;line-height:1}
+.petworld:active{transform:scale(.985);background:rgba(226,196,139,.2)}

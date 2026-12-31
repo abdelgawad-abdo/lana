@@ -1,4 +1,4 @@
-const CACHE = 'mabayna-v67';
+const CACHE = 'mabayna-v68';
 const SUPA = 'https://phoygqqnwwgxiyjbstho.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBob3lncXFud3dneGl5amJzdGhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1ODQ4OTksImV4cCI6MjExNDE2MDg5OX0.B9oMV60yZ4AgBkcTHFy3ZynB9ZScrycVK_K0NnlMDaU';
 const SHELL = [
@@ -7,7 +7,8 @@ const SHELL = [
   './media/fonts/aref-ruqaa-ar.woff2', './media/fonts/amiri-700-ar.woff2',
   './media/fonts/cairo-400-ar.woff2', './media/fonts/cairo-600-ar.woff2',
   './media/pet/base.jpg', './media/pet/happy.jpg', './media/pet/sad.jpg',
-  './media/pet/eat.jpg', './media/pet/play.jpg'
+  './media/pet/eat.jpg', './media/pet/play.jpg',
+  './world.html', './world.css', './world.js'
 ];
 
 self.addEventListener('install', (e) => {
@@ -24,11 +25,14 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   if (req.mode === 'navigate') {
+    const isShell = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
     e.respondWith(fetch(req).then((r) => {
-      const copy = r.clone();
-      caches.open(CACHE).then((c) => c.put('./index.html', copy));
+      if (isShell) {
+        const copy = r.clone();
+        caches.open(CACHE).then((c) => c.put('./index.html', copy));
+      }
       return r;
-    }).catch(() => caches.match('./index.html')));
+    }).catch(() => caches.match(isShell ? './index.html' : req).then((h) => h || caches.match('./index.html'))));
     return;
   }
   e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => {

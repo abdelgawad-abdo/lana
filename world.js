@@ -1,0 +1,940 @@
+(function () {
+  'use strict';
+
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  function ard(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) {} }
+  function tankDecor() {
+    var h = '<div class="tankwave"></div><div class="tankglow"></div>';
+    for (var i = 0; i < 7; i++) {
+      h += '<div class="bub" style="left:' + (8 + i * 13) + '%;animation-delay:' + (i * 0.7) + 's;animation-duration:' + (4 + i * 0.6) + 's"></div>';
+    }
+    h += '<svg class="sea" viewBox="0 0 100 30" preserveAspectRatio="none">' +
+      '<path d="M0 30c4-8 2-14 6-20 2 6 0 12 4 20zM14 30c3-6 1-12 5-17 2 5 0 11 3 17zM86 30c4-9 2-15 6-21 2 7 0 13 4 21zM96 30c2-5 0-10 4-14 1 4 0 9 2 14z" fill="#2f5a52" opacity=".55"/>' +
+      '<path d="M0 30h100v0z" fill="#1d3b38"/></svg>';
+    return h;
+  }
+
+  /* ================= الصوت ================= */
+  var AC = null, master = null, muted = false;
+  function audio() {
+    if (AC) return AC;
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      master = AC.createGain(); master.gain.value = 0.22; master.connect(AC.destination);
+    } catch (e) { AC = null; }
+    return AC;
+  }
+  function tone(f1, f2, dur, type, vol) {
+    if (muted || !audio()) return;
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f1, AC.currentTime);
+    if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), AC.currentTime + dur);
+    g.gain.setValueAtTime(0, AC.currentTime);
+    g.gain.linearRampToValueAtTime(vol == null ? 0.5 : vol, AC.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + dur);
+    o.connect(g); g.connect(master);
+    o.start(); o.stop(AC.currentTime + dur + 0.03);
+  }
+  function noise(dur, vol, freq) {
+    if (muted || !audio()) return;
+    var n = AC.createBufferSource(), len = Math.floor(AC.sampleRate * dur);
+    var buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    n.buffer = buf;
+    var f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq || 1400;
+    var g = AC.createGain(); g.gain.value = vol || 0.3;
+    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + dur);
+    n.connect(f); f.connect(g); g.connect(master);
+    n.start();
+  }
+  var sfx = {
+    meow: function () { tone(720, 480, 0.18, 'sawtooth', 0.28); setTimeout(function () { tone(520, 760, 0.16, 'sawtooth', 0.2); }, 150); },
+    purr: function () { noise(1.1, 0.16, 380); setTimeout(function () { noise(0.9, 0.12, 340); }, 240); },
+    chime: function () { tone(1046, 1046, 0.16, 'sine', 0.22); setTimeout(function () { tone(1568, 1568, 0.26, 'sine', 0.16); }, 90); },
+    pop: function () { tone(880, 1320, 0.1, 'sine', 0.2); },
+    yum: function () { tone(300, 520, 0.12, 'triangle', 0.24); setTimeout(function () { tone(420, 620, 0.12, 'triangle', 0.2); }, 120); },
+    brush: function () { noise(0.14, 0.14, 2400); },
+    snore: function () { noise(0.5, 0.08, 300); },
+    coin: function () { tone(1200, 1200, 0.08, 'square', 0.12); setTimeout(function () { tone(1800, 1800, 0.12, 'square', 0.1); }, 70); }
+  };
+
+  /* ================= الحالة ================= */
+  var KEY = 'koko-v1';
+  var S = {
+    name: 'كوكو', coins: 40, xp: 0, level: 1,
+    hunger: 78, mood: 74, energy: 68, clean: 72,
+    t: Date.now(), sleeping: false,
+    owned: ['collar'], worn: { head: null, face: null, neck: 'collar' },
+    album: [], ach: [],
+    feeds: 0, plays: 0, brushes: 0, teeth: 0, talks: 0, pets: 0, games: 0, sleeps: 0,
+    hot: {}, gift: '', intro: false
+  };
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      for (var k in S) if (o[k] !== undefined) S[k] = o[k];
+      if (!S.worn || typeof S.worn !== 'object') S.worn = { head: null, face: null, neck: null };
+    } catch (e) {}
+  }
+
+  /* ================= مزامنة مع التطبيق ================= */
+  var CFG = {
+    url: 'https://phoygqqnwwgxiyjbstho.supabase.co',
+    anon: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBob3lncXFud3dneGl5amJzdGhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1ODQ4OTksImV4cCI6MjExNDE2MDg5OX0.B9oMV60yZ4AgBkcTHFy3ZynB9ZScrycVK_K0NnlMDaU'
+  };
+  var sess = null;
+  function session() {
+    if (sess !== null) return sess;
+    sess = null;
+    try {
+      var raw = localStorage.getItem('mb-open');
+      if (raw) { var o = JSON.parse(raw); if (o && o.session && o.session.access_token) sess = o; }
+    } catch (e) {}
+    return sess;
+  }
+  function who() { var s = session(); return (s && s.who) || 'abouda'; }
+  function petGet() {
+    var s = session(); if (!s) return Promise.resolve(null);
+    return fetch(CFG.url + '/rest/v1/pet?id=eq.1&select=*', {
+      headers: { apikey: CFG.anon, Authorization: 'Bearer ' + s.session.access_token }
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (a) { return a && a[0] ? a[0] : null; }).catch(function () { return null; });
+  }
+  function petPatch(row) {
+    var s = session(); if (!s) return;
+    fetch(CFG.url + '/rest/v1/pet?id=eq.1', {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json', apikey: CFG.anon,
+        Authorization: 'Bearer ' + s.session.access_token, Prefer: 'return=minimal'
+      },
+      body: JSON.stringify(row)
+    }).catch(function () {});
+  }
+  function dbCalc(p) {
+    var now = Date.now();
+    var hf = p.last_fed ? (now - new Date(p.last_fed).getTime()) / 3600000 : 18;
+    var hp = p.last_played ? (now - new Date(p.last_played).getTime()) / 3600000 : 18;
+    var fullness = clamp((p.hunger == null ? 70 : p.hunger) - hf * 3.1, 0, 100);
+    var mood = clamp((p.mood == null ? 70 : p.mood) - hp * 2.4 - (100 - fullness) * 0.1, 0, 100);
+    return { fullness: Math.round(fullness), mood: Math.round(mood) };
+  }
+  function syncPush(action) {
+    var face = action === 'eat' ? 'eat' : action === 'play' ? 'play' : action === 'sleep' ? 'sad' : 'happy';
+    var row = {
+      hunger: Math.round(S.hunger), mood: Math.round(S.mood), xp: S.xp, level: S.level,
+      last_face: face, last_face_at: new Date().toISOString(),
+      last_by: who(), last_action: action === 'eat' ? 'eat' : action === 'play' ? 'play' : 'care',
+      updated_at: new Date().toISOString()
+    };
+    if (action === 'eat') row.last_fed = new Date().toISOString();
+    if (action === 'play') row.last_played = new Date().toISOString();
+    petPatch(row);
+  }
+
+  /* ================= الزمن ================= */
+  var RATE = { hunger: 2.1, mood: 1.7, energy: 2.3, clean: 1.1 };
+  function decay() {
+    var now = Date.now(), h = (now - (S.t || now)) / 3600000;
+    if (h <= 0) { S.t = now; return; }
+    S.hunger = clamp(S.hunger - RATE.hunger * h, 0, 100);
+    S.mood = clamp(S.mood - RATE.mood * h - (S.hunger < 30 ? 0.9 * h : 0), 0, 100);
+    if (!S.sleeping) S.energy = clamp(S.energy - RATE.energy * h, 0, 100);
+    S.clean = clamp(S.clean - RATE.clean * h, 0, 100);
+    S.t = now;
+  }
+
+  /* ================= الرسم ================= */
+  function bar(id, v) {
+    var el = $(id);
+    el.querySelector('.gtr i').style.width = v + '%';
+    el.classList.toggle('low', v < 28);
+  }
+  function face() {
+    var c = $('#cat');
+    var st = { happy: false, sad: false, sleep: false, eat: false, talk: false };
+    if (S.sleeping) st.sleep = true;
+    else if (eating) st.eat = true;
+    else if (talking) st.talk = true;
+    else if (S.hunger < 26 || S.mood < 30 || S.clean < 22) st.sad = true;
+    else if (S.mood > 70 && S.hunger > 55) st.happy = true;
+
+    ['is-happy', 'is-sad', 'is-sleep', 'is-eat', 'is-talk'].forEach(function (k) { c.classList.remove(k); });
+    if (st.happy) c.classList.add('is-happy');
+    if (st.sad) c.classList.add('is-sad');
+    if (st.sleep) c.classList.add('is-sleep');
+    if (st.eat) c.classList.add('is-eat');
+    if (st.talk) c.classList.add('is-talk');
+
+    var sp = $('#sleepPose'), cr = $('#catRoot');
+    if (st.sleep) { sp.style.display = ''; cr.style.display = 'none'; }
+    else { sp.style.display = 'none'; cr.style.display = ''; }
+    var eyesNormal = $('#eyesNormal'), eyesHappy = $('#eyesHappy'), eyesClosed = $('#eyesClosed');
+    var mouthOpen = $('#mouthOpen'), mouthClosed = $('#mouthClosed'), brows = $('#browsSad');
+    eyesNormal.style.display = 'none'; eyesHappy.style.display = 'none'; eyesClosed.style.display = 'none';
+    brows.style.display = 'none';
+    if (st.sleep) eyesClosed.style.display = '';
+    else if (st.happy) eyesHappy.style.display = '';
+    else { eyesNormal.style.display = ''; if (st.sad) brows.style.display = ''; }
+    mouthOpen.style.display = (st.eat || st.talk) ? '' : 'none';
+    mouthClosed.style.display = (st.eat || st.talk) ? 'none' : '';
+  }
+  function accessories() {
+    $$('.acc').forEach(function (g) { g.style.display = 'none'; });
+    ['head', 'face', 'neck'].forEach(function (slot) {
+      var k = S.worn[slot];
+      if (!k) return;
+      var g = $('#acc-' + k);
+      if (g) g.style.display = '';
+    });
+  }
+  function render() {
+    bar('#gHunger', Math.round(S.hunger));
+    bar('#gMood', Math.round(S.mood));
+    bar('#gEnergy', Math.round(S.energy));
+    bar('#gClean', Math.round(S.clean));
+    $('#coinNum').textContent = ard(S.coins);
+    $('#lvlChip').textContent = 'مستوى ' + ard(S.level);
+    $('#catName').textContent = S.name;
+    face();
+    accessories();
+    need();
+  }
+  function need() {
+    var el = $('#needBub');
+    if (S.sleeping) { el.classList.remove('on'); return; }
+    var n = null;
+    if (S.hunger < 34) n = '🍗';
+    else if (S.energy < 30) n = '💤';
+    else if (S.clean < 32) n = '💧';
+    else if (S.mood < 38) n = '🎾';
+    if (n) { el.textContent = n; el.classList.add('on'); } else el.classList.remove('on');
+  }
+
+  /* ================= الكلام ================= */
+  var bubbleT = null;
+  function say(tx, ms) {
+    var b = $('#bubble');
+    $('#bubbleTx').textContent = tx;
+    b.classList.add('on');
+    clearTimeout(bubbleT);
+    bubbleT = setTimeout(function () { b.classList.remove('on'); }, ms || 4600);
+  }
+  var talking = false, eating = false;
+
+  /* ================= جزيئات ================= */
+  function fx(kind, x, y, n) {
+    var layer = $('#fx');
+    n = n || 5;
+    for (var i = 0; i < n; i++) {
+      var d = document.createElement('div');
+      if (kind === 'spark') {
+        d.className = 'spark';
+        d.style.left = (x + rnd(-18, 18)) + '%';
+        d.style.top = (y + rnd(-10, 10)) + '%';
+      } else {
+        d.className = 'p';
+        d.textContent = kind;
+        d.style.left = (x + rnd(-14, 14)) + '%';
+        d.style.top = (y + rnd(-8, 8)) + '%';
+        d.style.animationDelay = (i * 70) + 'ms';
+      }
+      layer.appendChild(d);
+      (function (el) { setTimeout(function () { el.remove(); }, 1800); })(d);
+    }
+  }
+  function zzz() {
+    var layer = $('#fx');
+    for (var i = 0; i < 3; i++) {
+      var d = document.createElement('div');
+      d.className = 'zzz';
+      d.textContent = i === 1 ? 'z' : 'Z';
+      d.style.left = (56 + i * 4) + '%';
+      d.style.top = (34 - i * 3) + '%';
+      d.style.animationDelay = (i * 900) + 'ms';
+      d.style.fontSize = (13 + i * 4) + 'px';
+      layer.appendChild(d);
+      (function (el) { setTimeout(function () { el.remove(); }, 9000); })(d);
+    }
+  }
+  function toast(t) {
+    var el = $('#toast');
+    el.textContent = t; el.classList.add('on');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('on'); }, 2200);
+  }
+
+  /* ================= التطور ================= */
+  function addXP(n) {
+    S.xp += n;
+    var lv = 1 + Math.floor(S.xp / 60);
+    if (lv > S.level) {
+      S.level = lv;
+      sfx.chime();
+      toast('كوكو بقى مستوى ' + ard(lv) + ' ✦');
+      fx('✨', 50, 45, 8);
+      setTimeout(function () { say(pick(['كبرت! مستوى ' + ard(lv), 'شوفت؟ بقيت مستوى ' + ard(lv) + ' ✦'])); }, 900);
+    }
+  }
+  function addCoins(n) { S.coins = Math.max(0, S.coins + n); }
+  function unlock(k) {
+    if (S.album.indexOf(k) >= 0) return;
+    var st = STICKERS.filter(function (x) { return x.k === k; })[0];
+    if (!st) return;
+    S.album.push(k);
+    sfx.chime();
+    toast('حاجة جديدة في حاجاته: ' + st.n);
+  }
+  var STICKERS = [
+    { k: 'fish', n: 'سمكة', ic: '🐟' }, { k: 'yarn', n: 'كرة صوف', ic: '🧶' },
+    { k: 'fly', n: 'فراشة', ic: '🦋' }, { k: 'star', n: 'نجمة', ic: '⭐' },
+    { k: 'heart', n: 'قلب', ic: '💛' }, { k: 'crown', n: 'تاج', ic: '👑' },
+    { k: 'flower', n: 'وردة', ic: '🌸' }, { k: 'tooth', n: 'سنان لامع', ic: '🦷' },
+    { k: 'bowl', n: 'صحن فاضي', ic: '🍽' }, { k: 'moon', n: 'قمر', ic: '🌙' },
+    { k: 'bell', n: 'جرس', ic: '🔔' }, { k: 'key', n: 'مفتاح', ic: '🗝' }
+  ];
+  var ACH = [
+    { k: 'firstfeed', n: 'أول لقمة', done: function () { return S.feeds >= 1; } },
+    { k: 'feeds10', n: '١٠ أكلات', done: function () { return S.feeds >= 10; } },
+    { k: 'groom', n: 'شعر حرير', done: function () { return S.brushes >= 5; } },
+    { k: 'teeth5', n: 'سنان نضيفة', done: function () { return S.teeth >= 5; } },
+    { k: 'games5', n: 'لاعب جامد', done: function () { return S.games >= 5; } },
+    { k: 'lvl5', n: 'مستوى ٥', done: function () { return S.level >= 5; } },
+    { k: 'dress', n: 'كوكو شيك', done: function () { return !!(S.worn.head || S.worn.face || (S.worn.neck && S.worn.neck !== 'collar')); } },
+    { k: 'album8', n: 'جامع حاجات', done: function () { return S.album.length >= 8; } }
+  ];
+  function checkAch() {
+    ACH.forEach(function (a) {
+      if (S.ach.indexOf(a.k) < 0 && a.done()) {
+        S.ach.push(a.k);
+        setTimeout(function () { toast('إنجاز: ' + a.n + ' ✦'); sfx.chime(); }, 400);
+      }
+    });
+  }
+
+  /* ================= الأكل ================= */
+  var FOODS = [
+    { k: 'sardine', n: 'سردين', ic: '🐟', p: 0, h: 15, m: 4 },
+    { k: 'tuna', n: 'تونة', ic: '🥫', p: 8, h: 27, m: 9 },
+    { k: 'milk', n: 'لبن', ic: '🥛', p: 5, h: 12, m: 13 },
+    { k: 'chicken', n: 'فراخ', ic: '🍗', p: 12, h: 35, m: 11 },
+    { k: 'treat', n: 'بسكوت', ic: '🍪', p: 6, h: 9, m: 17 },
+    { k: 'sushi', n: 'سوشي', ic: '🍣', p: 18, h: 30, m: 21 },
+    { k: 'cake', n: 'تورتة', ic: '🍰', p: 22, h: 20, m: 27 },
+    { k: 'bigfish', n: 'سمكة كبيرة', ic: '🐠', p: 15, h: 40, m: 15 }
+  ];
+  function feedSheet() {
+    var h = '<p class="sheet-sub">اختار حاجة كوكو ياكلها. السردين ببلاش، والباقي بدراهم.</p><div class="grid">';
+    FOODS.forEach(function (f) {
+      h += '<button class="item' + (f.p > S.coins ? ' poor' : '') + '" data-food="' + f.k + '">' +
+        '<span class="ic">' + f.ic + '</span><span class="nm">' + f.n + '</span>' +
+        '<span class="pr">' + (f.p === 0 ? '<b class="free">ببلاش</b>' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6v8.8"/></svg>' + ard(f.p)) + '</span></button>';
+    });
+    h += '</div>';
+    openSheet('أكل كوكو', h);
+  }
+  function doFeed(k) {
+    var f = FOODS.filter(function (x) { return x.k === k; })[0];
+    if (!f) return;
+    if (f.p > S.coins) { toast('مفيش دراهم كفاية'); return; }
+    S.coins -= f.p;
+    closeSheet();
+    eating = true; S.sleeping = false;
+    $('#night').classList.remove('on');
+    $('#bowlFood').style.opacity = '1';
+    face(); render();
+    sfx.yum();
+    say(pick(['ممم… ' + f.n + '!', 'جوعت والله', 'حاجة حلوة يا ' + f.n]));
+    setTimeout(function () { fx('💛', 50, 66, 4); }, 700);
+    setTimeout(function () {
+      eating = false;
+      S.hunger = clamp(S.hunger + f.h, 0, 100);
+      S.mood = clamp(S.mood + f.m, 0, 100);
+      S.feeds++;
+      addXP(7);
+      $('#bowlFood').style.opacity = '.25';
+      syncPush('eat');
+      if (S.feeds >= 10) unlock('bowl');
+      render(); checkAch(); save();
+      say(pick(['شبعت ✦', 'دلوقتي أنا مبسوط', 'تسلم إيدك']));
+    }, 2600);
+    save();
+  }
+
+  /* ================= الكلام ================= */
+  var REPLIES = {
+    greet: ['أهلاً بيك ✦ وحشتني', 'أنا هنا، قاعد على السجادة', 'نورت عالمي'],
+    love: ['وأنا كمان بحبك ♥', 'قلبي بيدق بسرعة لما تيجي', 'بتخليني أسعد قطة'],
+    food: ['جعان شوية… في طبق جنبي 👀', 'سردين؟ أي حاجة، بس بسرعة', 'بطني بتكلم'],
+    sleep: ['عيني بتقفل، خدني للسرير', 'نعسان… بس مش عايز أسيبك', 'لو نمت دقيقتين هبقى حديد'],
+    name: ['أنا كوكو، ساكن هنا', 'كوكو… اللي على الكارت برة'],
+    joke: ['قطة دخلت مطعم قالت للويتر: حليب بس، من غير كلام', 'أنا مش كسول، أنا في وضع الطاقة الموفرة', 'أنا بفهم في الأكل أكتر من الطبخ'],
+    miss: ['وأنا وحشتني أكتر', 'كنت بستنى صوتك', 'تعالى كل يوم'],
+    who: ['أنا قطة الاتنين، عبوه وشوشو', 'بحبكم كلكم، كل واحد على طريقته'],
+    thanks: ['العفو يا سيدي ✦', 'أي خدمة', 'ده واجبي'],
+    love2: ['بصلي كده تاني، أنا بحب لما تبصلي', 'إيدك دافية', 'فضل كده شوية'],
+    def: ['همم… ممكن أكل بدل الكلام؟', 'أنا معاك، بس مش فاهم حاجة', 'كلمني عن السمك', 'حلو الكلام ده، كمل', 'أنا قطة بسيطة، محتاج أكل وحب']
+  };
+  function replyTo(tx) {
+    var t = (tx || '').trim();
+    if (!t) return '';
+    if (/ازيك|إزيك|اخبارك|أخبارك|عامل ايه|ازاى|إزاي/.test(t)) return pick(REPLIES.greet);
+    if (/بحبك|حبيب|حبك|قلبي/.test(t)) return pick(REPLIES.love);
+    if (/اكل|أكل|جوع|جعان|سردين|سمك/.test(t)) return pick(REPLIES.food);
+    if (/نوم|نعسان|نام|تعبان/.test(t)) return pick(REPLIES.sleep);
+    if (/اسمك|مين انت|مين إنت|انت مين/.test(t)) return pick(REPLIES.name);
+    if (/نكتة|هزر|ضحك|ضحكني|فكاهة/.test(t)) return pick(REPLIES.joke);
+    if (/وحشتني|مشتاق|وحشني/.test(t)) return pick(REPLIES.miss);
+    if (/بتحب مين|مين بتحب|شوشو|عبوده|عبود/.test(t)) return pick(REPLIES.who);
+    if (/شكرا|شكرًا|تسلم/.test(t)) return pick(REPLIES.thanks);
+    if (/شكلك|حلو|جميل|قمر/.test(t)) return pick(REPLIES.love2);
+    if (S.hunger < 40) return pick(REPLIES.food);
+    return pick(REPLIES.def);
+  }
+  var log = [];
+  function talkSheet() {
+    var h = '<p class="sheet-sub">اكتب لكوكو أي حاجة، أو دوس على واحدة من دول.</p>' +
+      '<div class="chips">' +
+      ['إزيك يا كوكو', 'بحبك', 'إيه أخبارك', 'هزّرني', 'قولي حاجة حلوة', 'عايز أكل؟', 'وحشتني', 'إنت مين؟'].map(function (c) {
+        return '<button class="chip" data-say="' + c + '">' + c + '</button>';
+      }).join('') + '</div>' +
+      '<div class="log" id="sayLog"></div>' +
+      '<div class="sayrow"><input id="sayIn" placeholder="اكتب لكوكو…" maxlength="80"><button id="sayGo">ابعت</button></div>';
+    openSheet('كلم كوكو', h);
+    paintLog();
+    var inp = $('#sayIn');
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') sendSay(); });
+    $('#sayGo').addEventListener('click', sendSay);
+    $$('.chip').forEach(function (b) { b.addEventListener('click', function () { sendSay(b.getAttribute('data-say')); }); });
+  }
+  function paintLog() {
+    var el = $('#sayLog'); if (!el) return;
+    el.innerHTML = log.slice(-8).map(function (m) {
+      return '<div class="ln ' + (m.me ? 'me' : 'cat') + '">' + m.t + '</div>';
+    }).join('');
+    el.scrollTop = el.scrollHeight;
+  }
+  function sendSay(force) {
+    var inp = $('#sayIn');
+    var tx = force || (inp ? inp.value : '');
+    if (!tx) return;
+    if (inp) inp.value = '';
+    log.push({ me: true, t: tx });
+    paintLog();
+    talking = true; face();
+    sfx.meow();
+    S.talks++;
+    setTimeout(function () {
+      var r = replyTo(tx);
+      log.push({ me: false, t: r });
+      paintLog();
+      say(r, 5200);
+      talking = false;
+      S.mood = clamp(S.mood + 3, 0, 100);
+      addXP(3);
+      render(); save();
+    }, 700);
+  }
+
+  /* ================= التمشيط والسنان ================= */
+  var mode = null, prog = 0, lastMove = 0;
+  function startMode(m) {
+    if (S.sleeping) { toast('كوكو نايم… صحّيه الأول'); return; }
+    mode = m; prog = 0;
+    $$('.dk').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-act') === m); });
+    if (m === 'brush') { say('امشطلي شعري بإيدك ✨', 6000); sfx.purr(); }
+    else { say('افرشلي سناني… بلطف 🪥', 6000); }
+    $('#cat').classList.add('is-brush');
+  }
+  function stopMode() {
+    mode = null; prog = 0;
+    $$('.dk').forEach(function (b) { b.classList.remove('on'); });
+    $('#cat').classList.remove('is-brush');
+  }
+  function stroke() {
+    if (!mode) return;
+    var now = Date.now();
+    if (now - lastMove < 90) return;
+    lastMove = now;
+    prog += mode === 'brush' ? 14 : 13;
+    if (mode === 'brush') { fx('✨', 50, 55, 2); sfx.brush(); }
+    else { fx('💧', 50, 60, 2); sfx.brush(); }
+    S.clean = clamp(S.clean + (mode === 'brush' ? 2.4 : 1.8), 0, 100);
+    render();
+    if (prog >= 100) {
+      var m = mode;
+      stopMode();
+      S.clean = 100;
+      S.mood = clamp(S.mood + (m === 'brush' ? 9 : 6), 0, 100);
+      if (m === 'brush') { S.brushes++; unlock('flower'); fx('💛', 50, 45, 5); say('شعري بقى حرير ✦'); }
+      else { S.teeth++; unlock('tooth'); fx('✨', 50, 45, 5); say('سناني لامعة! ✨'); }
+      addXP(8); sfx.chime(); render(); checkAch(); syncPush('care'); save();
+    }
+  }
+
+  /* ================= النوم ================= */
+  var sleepT = null;
+  function toggleSleep() {
+    if (S.sleeping) { wake(); return; }
+    if (S.energy > 92) { toast('كوكو مش نعسان، عنده طاقة'); say('مش نعسان… تعالى نلعب'); return; }
+    S.sleeping = true;
+    $('#night').classList.add('on');
+    $$('.dk').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-act') === 'sleep'); });
+    var sl = $('.dk[data-act="sleep"] span'); if (sl) sl.textContent = 'صحّي';
+    say(pick(['تصبح على خير 🌙', 'دقيقتين وهصحى', 'نومة صغيرة']), 4000);
+    face();
+    zzz();
+    S.sleepT = setInterval(function () {
+      S.energy = clamp(S.energy + 2.4, 0, 100);
+      S.mood = clamp(S.mood + 0.5, 0, 100);
+      if (Math.random() < 0.35) sfx.snore();
+      render();
+      if (S.energy >= 100) wake();
+    }, 900);
+    render(); save();
+  }
+  function wake() {
+    if (!S.sleeping) return;
+    S.sleeping = false;
+    clearInterval(S.sleepT);
+    $('#night').classList.remove('on');
+    $$('.dk').forEach(function (b) { b.classList.remove('on'); });
+    var sl = $('.dk[data-act="sleep"] span'); if (sl) sl.textContent = 'نوم';
+    S.sleeps++;
+    unlock('moon');
+    addXP(6);
+    face(); render(); checkAch(); syncPush('sleep'); save();
+    sfx.meow();
+    say(pick(['صباح الخير ✦', 'نمت كويس والله', 'فوقت… في أكل؟']));
+  }
+
+  /* ================= اللبس والسوق ================= */
+  var ACC = [
+    { k: 'collar', n: 'طوق', ic: '🔴', p: 0, slot: 'neck' },
+    { k: 'bow', n: 'فيونكة', ic: '🎀', p: 30, slot: 'head' },
+    { k: 'flower', n: 'وردة', ic: '🌸', p: 45, slot: 'head' },
+    { k: 'glasses', n: 'نضارة', ic: '🕶', p: 60, slot: 'face' },
+    { k: 'scarf', n: 'كوفية', ic: '🧣', p: 70, slot: 'neck' },
+    { k: 'stars', n: 'عقد نجوم', ic: '✨', p: 90, slot: 'neck' },
+    { k: 'crown', n: 'تاج', ic: '👑', p: 150, slot: 'head' },
+    { k: 'hat', n: 'قبعة ساحر', ic: '🎩', p: 200, slot: 'head' }
+  ];
+  function dressSheet() {
+    var h = '<p class="sheet-sub">دوس على أي حاجة يلبسها كوكو. اللي مقفول بيتشرى من السوق.</p><div class="grid">';
+    ACC.forEach(function (a) {
+      var own = S.owned.indexOf(a.k) >= 0;
+      var on = S.worn[a.slot] === a.k;
+      h += '<button class="item' + (own ? '' : ' locked') + (on ? ' on' : '') + '" data-acc="' + a.k + '">' +
+        (on ? '<span class="tick">✦</span>' : '') +
+        '<span class="ic">' + a.ic + '</span><span class="nm">' + a.n + '</span>' +
+        '<span class="pr">' + (own ? 'عنده' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6v8.8"/></svg>' + ard(a.p)) + '</span></button>';
+    });
+    h += '</div>';
+    openSheet('لبس كوكو', h);
+  }
+  function doDress(k) {
+    var a = ACC.filter(function (x) { return x.k === k; })[0];
+    if (!a) return;
+    if (S.owned.indexOf(k) < 0) { toast('لسه مقفول، اشتريه من السوق'); return; }
+    if (S.worn[a.slot] === k) { S.worn[a.slot] = null; sfx.pop(); }
+    else { S.worn[a.slot] = k; sfx.chime(); if (a.slot === 'head') unlock('crown'); }
+    accessories(); checkAch(); save();
+    dressSheet();
+    say(pick(['شكلي حلو؟', 'بص عليّ', 'لبست حاجة جديدة ✦']));
+  }
+  function shopSheet() {
+    var h = '<p class="sheet-sub">اللي معاك: ' + ard(S.coins) + ' درهم. اشتري أكل أو حاجات تلبسها.</p>' +
+      '<div class="grid">';
+    ACC.forEach(function (a) {
+      var own = S.owned.indexOf(a.k) >= 0;
+      h += '<button class="item' + (own ? ' on' : '') + (own ? '' : (a.p > S.coins ? ' poor' : '')) + '" data-buy="' + a.k + '">' +
+        '<span class="ic">' + a.ic + '</span><span class="nm">' + a.n + '</span>' +
+        '<span class="pr">' + (own ? '<b class="free">عنده</b>' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6v8.8"/></svg>' + ard(a.p)) + '</span></button>';
+    });
+    h += '</div><p class="sheet-sub" style="margin-top:14px">الدراهم بتجيبها من الألعاب والاهتمام بكوكو.</p>';
+    openSheet('سوق الحارة', h);
+  }
+  function buy(k) {
+    var a = ACC.filter(function (x) { return x.k === k; })[0];
+    if (!a) return;
+    if (S.owned.indexOf(k) >= 0) { toast('عندك أصلاً'); return; }
+    if (a.p > S.coins) { toast('مفيش دراهم كفاية، العب شوية'); return; }
+    S.coins -= a.p; S.owned.push(k); S.worn[a.slot] = k;
+    sfx.coin(); addXP(10); accessories(); render(); save(); shopSheet();
+    toast('كوكو بقى عنده ' + a.n);
+    say(pick(['حلوة دي ✦', 'شكراً يا سيدي', 'بص شكلي!']));
+  }
+
+  /* ================= الألبوم ================= */
+  function albumSheet() {
+    var h = '<p class="sheet-sub">حاجات كوكو اللي جمعتها. الباقي بيتفتح من الألعاب والاهتمام.</p><div class="alb">';
+    STICKERS.forEach(function (s) {
+      var on = S.album.indexOf(s.k) >= 0;
+      h += '<div class="st' + (on ? '' : ' lock') + '"><span class="ic">' + (on ? s.ic : '❔') + '</span><span class="nm">' + (on ? s.n : 'مقفول') + '</span></div>';
+    });
+    h += '</div><div class="ach">';
+    ACH.forEach(function (a) {
+      var on = S.ach.indexOf(a.k) >= 0;
+      h += '<div class="row' + (on ? ' done' : '') + '"><span class="dot"></span><span>' + a.n + '</span></div>';
+    });
+    h += '</div>';
+    openSheet('حاجات كوكو', h);
+  }
+
+  /* ================= الألعاب ================= */
+  var game = null;
+  function playSheet() {
+    var h = '<p class="sheet-sub">اختار لعبة. كل ما تلعب أحسن، الدراهم تزيد ومزاج كوكو يعلى.</p><div class="grid two">' +
+      '<button class="item" data-game="fish"><span class="ic">🐟</span><span class="nm">صيد السمك</span><span class="pr">دراهم</span></button>' +
+      '<button class="item" data-game="ball"><span class="ic">🧶</span><span class="nm">كرة الصوف</span><span class="pr">دراهم</span></button>' +
+      '<button class="item" data-game="fly"><span class="ic">🦋</span><span class="nm">الفراشة</span><span class="pr">دراهم</span></button>' +
+      '<button class="item" data-game="pet"><span class="ic">💛</span><span class="nm">دلع كوكو</span><span class="pr">ببلاش</span></button>' +
+      '</div>';
+    openSheet('وقت اللعب', h);
+  }
+  function openGame(title, score, cls) {
+    $('#gameTitle').textContent = title;
+    $('#gameScore').textContent = score || '';
+    $('#gameWrap').classList.add('on');
+    $('#gameStage').className = 'game-stage' + (cls ? ' ' + cls : '');
+    $('#gameStage').innerHTML = '';
+    $('#gameFoot').innerHTML = '';
+  }
+  function closeGame() {
+    if (game && game.stop) game.stop();
+    game = null;
+    $('#gameWrap').classList.remove('on');
+    $('#gameStage').innerHTML = '';
+    $('#gameFoot').innerHTML = '';
+  }
+  function gameEnd(title, score, coins, win) {
+    if (game && game.stop) game.stop();
+    game = null;
+    S.games++; S.plays++;
+    addCoins(coins); addXP(6 + coins);
+    S.mood = clamp(S.mood + 10, 0, 100);
+    if (win) { S.wins = (S.wins || 0) + 1; }
+    sfx.coin();
+    render(); checkAch(); syncPush('play'); save();
+    $('#gameStage').innerHTML = '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px">' +
+      '<div style="font-family:Aref;font-size:26px;color:#fdf3e2">' + title + '</div>' +
+      '<div style="font-size:13px;color:#c3ae97">' + score + '</div>' +
+      '<div style="font-size:15px;color:#e2c48b;margin-top:6px">+' + ard(coins) + ' درهم ✦</div></div>';
+    $('#gameFoot').innerHTML = '<div class="gmsg">عايز تلعب تاني؟</div>' +
+      '<button class="gbtn" id="againBtn">تاني</button><button class="gbtn ghost" id="doneBtn">خلصنا</button>';
+    var again = $('#againBtn'), done = $('#doneBtn');
+    if (again) again.addEventListener('click', function () { $('#gameStage').innerHTML = ''; $('#gameFoot').innerHTML = ''; startGame(gameKind); });
+    if (done) done.addEventListener('click', closeGame);
+  }
+  var gameKind = null;
+  function startGame(kind) {
+    gameKind = kind;
+    if (kind === 'fish') gameFish();
+    else if (kind === 'ball') gameBall();
+    else if (kind === 'fly') gameFly();
+    else if (kind === 'pet') { closeGame(); petCat(null, true); }
+  }
+  /* صيد السمك */
+  function gameFish() {
+    openGame('صيد السمك', '٠', 'water');
+    var stage = $('#gameStage');
+    stage.innerHTML = tankDecor() + '<div class="fish" id="fish"><svg viewBox="0 0 52 36">' +
+      '<path d="M4 18c6-8 13-11 21-11 4 0 7 1 9 3-2 2-3 5-3 8s1 6 3 8c-2 2-5 3-9 3-8 0-15-3-21-11z" fill="#e0a63f" stroke="#8a5f2e" stroke-width="1.2"/>' +
+      '<path d="M34 18l12-6v12z" fill="#c98a52" stroke="#8a5f2e" stroke-width="1"/>' +
+      '<circle cx="12" cy="15" r="1.8" fill="#2a1418"/><path d="M8 18h-4" stroke="#2a1418" stroke-width="1.2"/></svg></div>';
+    var fish = $('#fish'), t0 = performance.now(), caught = 0, running = true;
+    $('#gameFoot').innerHTML = '<div class="gmsg">دوس على السمكة بسرعة قبل ما تسبقك</div>';
+    var x = 50, y = 50, vx = 0.9, vy = 0.4, dir = 1;
+    stage.addEventListener('pointerdown', hit);
+    function hit(e) {
+      if (!running) return;
+      var r = stage.getBoundingClientRect();
+      var mx = ((e.clientX - r.left) / r.width) * 100, my = ((e.clientY - r.top) / r.height) * 100;
+      var d = Math.hypot(mx - x, (my - y) * 1.6);
+      var paw = document.createElement('div');
+      paw.className = 'paw'; paw.style.left = mx + '%'; paw.style.top = my + '%';
+      stage.appendChild(paw);
+      setTimeout(function () { paw.remove(); }, 500);
+      if (d < 12) {
+        caught++; sfx.pop(); buzz(14);
+        $('#gameScore').textContent = ard(caught);
+        x = rnd(14, 86); y = rnd(20, 80);
+        vx = (Math.random() < 0.5 ? -1 : 1) * (0.9 + caught * 0.28);
+        vy = rnd(-0.7, 0.7);
+        fish.style.opacity = '0';
+        setTimeout(function () { fish.style.opacity = '1'; }, 120);
+      }
+    }
+    function loop(now) {
+      if (!running) return;
+      var el = (now - t0) / 1000;
+      x += vx * 0.6; y += vy * 0.5;
+      if (x < 10 || x > 90) { vx *= -1; dir = vx > 0 ? 1 : -1; }
+      if (y < 16 || y > 84) vy *= -1;
+      fish.style.left = x + '%';
+      fish.style.top = y + '%';
+      fish.style.transform = 'translate(-50%,-50%) scaleX(' + (dir > 0 ? -1 : 1) + ')';
+      var left = Math.max(0, 22 - el);
+      $('#gameScore').textContent = ard(caught) + ' · ' + ard(Math.ceil(left)) + 'ث';
+      if (left <= 0) { running = false; stage.removeEventListener('pointerdown', hit); gameEnd('خلص الوقت', 'صطت ' + ard(caught) + ' سمكة', caught * 4, caught > 0); return; }
+      requestAnimationFrame(loop);
+    }
+    game = { stop: function () { running = false; stage.removeEventListener('pointerdown', hit); } };
+    requestAnimationFrame(loop);
+  }
+  /* كرة الصوف */
+  function gameBall() {
+    openGame('كرة الصوف', '٠');
+    var stage = $('#gameStage');
+    stage.innerHTML = '<div class="gfloor"></div><div class="ball" id="ball"></div>';
+    var ball = $('#ball');
+    var x = 50, y = 40, vy = 0, vx = 0, score = 0, misses = 0, started = false, running = true;
+    var floor = 86;
+    $('#gameFoot').innerHTML = '<div class="gmsg">دوس على الشاشة تضرب الكورة قبل ما تقع</div>';
+    stage.addEventListener('pointerdown', tap);
+    function tap(e) {
+      if (!running) return;
+      var r = stage.getBoundingClientRect();
+      var mx = ((e.clientX - r.left) / r.width) * 100;
+      started = true;
+      vy = -2.15; vx = (mx - x) * 0.05;
+      score++; sfx.pop(); buzz(12);
+      $('#gameScore').textContent = ard(score) + ' · ♥ ' + ard(3 - misses);
+      var paw = document.createElement('div');
+      paw.className = 'paw'; paw.style.left = x + '%'; paw.style.top = y + '%';
+      stage.appendChild(paw); setTimeout(function () { paw.remove(); }, 500);
+    }
+    function loop() {
+      if (!running) return;
+      if (!started) {
+        y = 40 + Math.sin(Date.now() / 420) * 2.5;
+        ball.style.left = x + '%'; ball.style.top = y + '%';
+        requestAnimationFrame(loop); return;
+      }
+      vy += 0.052; x += vx; y += vy;
+      if (x < 8) { x = 8; vx = Math.abs(vx); }
+      if (x > 92) { x = 92; vx = -Math.abs(vx); }
+      if (y < 6) { y = 6; vy = Math.abs(vy); }
+      if (y > floor) {
+        y = floor; misses++; vy = 0; vx = 0;
+        sfx.pop();
+        if (misses >= 3) { running = false; stage.removeEventListener('pointerdown', tap); gameEnd('الكرة وقعت', 'ضربتها ' + ard(score) + ' مرة', Math.max(2, Math.round(score / 2)), score > 10); return; }
+        $('#gameScore').textContent = ard(score) + ' · ♥ ' + ard(3 - misses);
+        started = false;
+      }
+      ball.style.left = x + '%'; ball.style.top = y + '%';
+      requestAnimationFrame(loop);
+    }
+    game = { stop: function () { running = false; stage.removeEventListener('pointerdown', tap); } };
+    requestAnimationFrame(loop);
+  }
+  /* الفراشة */
+  function gameFly() {
+    openGame('الفراشة', '٠', 'garden');
+    var stage = $('#gameStage');
+    stage.innerHTML = '<div class="tankglow"></div><svg class="sea" viewBox="0 0 100 30" preserveAspectRatio="none">' +
+      '<path d="M0 30c4-10 2-16 6-24 2 8 0 16 4 24zM14 30c3-7 1-13 5-19 2 6 0 12 3 19zM30 30c2-6 0-11 4-16 1 5 0 10 2 16zM62 30c3-8 1-14 5-20 2 6 0 13 3 20zM78 30c2-5 0-10 4-15 1 4 0 9 2 15zM94 30c2-6 0-11 4-17 1 5 0 11 2 17z" fill="#3d5c3f" opacity=".6"/></svg>' +
+      '<div class="bfly" id="fly"><svg viewBox="0 0 44 34">' +
+      '<path d="M22 17C16 6 6 4 4 10s4 12 12 12z" fill="#c98a52" opacity=".95"/>' +
+      '<path d="M22 17c6-11 16-13 18-7s-4 12-12 12z" fill="#e0a63f" opacity=".95"/>' +
+      '<path d="M22 17C17 26 9 28 7 23s5-10 11-9z" fill="#b0713e" opacity=".9"/>' +
+      '<path d="M22 17c5 9 13 11 15 6s-5-10-11-9z" fill="#d59a5c" opacity=".9"/>' +
+      '<path d="M22 12v10" stroke="#4a2a1c" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M22 12l-3-5M22 12l3-5" stroke="#4a2a1c" stroke-width="1.2" stroke-linecap="round"/></svg></div>';
+    var fly = $('#fly'), x = 50, y = 45, tx = 50, ty = 45, taps = 0, running = true;
+    $('#gameFoot').innerHTML = '<div class="gmsg">دوس عليها ٦ مرات قبل ما تطير</div>';
+    var t0 = performance.now();
+    function next() { tx = rnd(12, 88); ty = rnd(16, 84); }
+    next();
+    stage.addEventListener('pointerdown', hit);
+    function hit(e) {
+      if (!running) return;
+      var r = stage.getBoundingClientRect();
+      var mx = ((e.clientX - r.left) / r.width) * 100, my = ((e.clientY - r.top) / r.height) * 100;
+      if (Math.hypot(mx - x, (my - y) * 1.5) < 16) {
+        taps++; sfx.pop(); buzz(12); $('#gameScore').textContent = ard(taps);
+        var paw = document.createElement('div');
+        paw.className = 'paw'; paw.style.left = mx + '%'; paw.style.top = my + '%';
+        stage.appendChild(paw); setTimeout(function () { paw.remove(); }, 500);
+        if (taps >= 6) { running = false; stage.removeEventListener('pointerdown', hit); gameEnd('مسكتها!', 'ست لمسات وطارت', 26, true); return; }
+        next();
+      }
+    }
+    function loop(now) {
+      if (!running) return;
+      var el = (now - t0) / 1000;
+      x += (tx - x) * 0.05; y += (ty - y) * 0.05 + Math.sin(el * 3) * 0.6;
+      x = Math.max(12, Math.min(88, x)); y = Math.max(16, Math.min(84, y));
+      if (Math.hypot(tx - x, ty - y) < 4) next();
+      fly.style.left = x + '%'; fly.style.top = y + '%';
+      var left = Math.max(0, 20 - el);
+      $('#gameScore').textContent = ard(taps) + ' · ' + ard(Math.ceil(left)) + 'ث';
+      if (left <= 0) { running = false; stage.removeEventListener('pointerdown', hit); gameEnd('طارت', 'لمستها ' + ard(taps) + ' مرة', taps * 2, false); return; }
+      requestAnimationFrame(loop);
+    }
+    game = { stop: function () { running = false; stage.removeEventListener('pointerdown', hit); } };
+    requestAnimationFrame(loop);
+  }
+
+  /* ================= دلع القطة ================= */
+  var petCool = 0;
+  function petCat(e, bonus) {
+    var now = Date.now();
+    if (S.sleeping) { toast('كوكو نايم… سيبه يرتاح'); return; }
+    if (now - petCool < 900) return;
+    petCool = now;
+    S.pets++;
+    S.mood = clamp(S.mood + (bonus ? 6 : 2), 0, 100);
+    addXP(1);
+    sfx.purr(); buzz(18);
+    fx('💛', 50, 50, 3);
+    $('#cat').classList.add('is-pet');
+    setTimeout(function () { $('#cat').classList.remove('is-pet'); }, 700);
+    if (S.pets >= 20) unlock('heart');
+    if (Math.random() < 0.35) say(pick(['خرخرخر…', 'إيدك حلوة', 'كمان ♥', 'أنا بتاعك']));
+    render(); save();
+  }
+
+  /* ================= الشيت ================= */
+  function openSheet(title, html) {
+    $('#sheetTitle').textContent = title;
+    $('#sheetBody').innerHTML = html;
+    $('#sheetWrap').classList.add('on');
+    $('#sheetBody').scrollTop = 0;
+  }
+  function closeSheet() { $('#sheetWrap').classList.remove('on'); }
+
+  /* ================= الأفعال ================= */
+  function act(a) {
+    audio();
+    if (mode && a !== 'brush' && a !== 'teeth') stopMode();
+    if (S.sleeping && a !== 'sleep' && a !== 'album') { toast('كوكو نايم… صحّيه الأول'); return; }
+    S.hot[a] = 1;
+    var hb = $('.hotspot[data-act="' + a + '"]'); if (hb) hb.classList.add('used');
+    if (a === 'feed') feedSheet();
+    else if (a === 'talk') talkSheet();
+    else if (a === 'play') playSheet();
+    else if (a === 'sleep') toggleSleep();
+    else if (a === 'brush') startMode('brush');
+    else if (a === 'teeth') startMode('teeth');
+    else if (a === 'dress') dressSheet();
+    else if (a === 'album') albumSheet();
+    else if (a === 'shop') shopSheet();
+    save();
+  }
+
+  /* ================= التشغيل ================= */
+  function bind() {
+    $$('.dk').forEach(function (b) {
+      b.addEventListener('click', function () { act(b.getAttribute('data-act')); });
+    });
+    $$('.hotspot').forEach(function (b) {
+      b.addEventListener('click', function () { act(b.getAttribute('data-act')); });
+    });
+    $('#sheetX').addEventListener('click', closeSheet);
+    $('#sheetBack').addEventListener('click', closeSheet);
+    $('#gameX').addEventListener('click', closeGame);
+    $('#sndBtn').addEventListener('click', function () {
+      muted = !muted;
+      $('#sndBtn').classList.toggle('muted', muted);
+      if (!muted) { audio(); sfx.pop(); }
+      try { localStorage.setItem('koko-mute', muted ? '1' : '0'); } catch (e) {}
+    });
+    // تفويض داخل الشيت
+    $('#sheetBody').addEventListener('click', function (e) {
+      var t = e.target.closest('[data-food],[data-acc],[data-buy],[data-game]');
+      if (!t) return;
+      if (t.hasAttribute('data-food')) doFeed(t.getAttribute('data-food'));
+      else if (t.hasAttribute('data-acc')) doDress(t.getAttribute('data-acc'));
+      else if (t.hasAttribute('data-buy')) buy(t.getAttribute('data-buy'));
+      else if (t.hasAttribute('data-game')) { closeSheet(); startGame(t.getAttribute('data-game')); }
+    });
+    // لمس القطة
+    var cat = $('#cat'), dragging = false;
+    cat.addEventListener('pointerdown', function (e) {
+      audio();
+      if (mode) { dragging = true; stroke(); }
+      else petCat(e);
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (dragging) stroke();
+    });
+    window.addEventListener('pointerup', function () { dragging = false; });
+    // تحديث دوري
+    setInterval(function () {
+      if (S.sleeping) return;
+      decay(); render(); save();
+    }, 30000);
+    // كلام من نفسه
+    setInterval(function () {
+      if (S.sleeping || talking || eating || mode) return;
+      if (document.hidden) return;
+      if (Math.random() > 0.45) return;
+      var t;
+      if (S.hunger < 34) t = pick(['بطني بتكلم 🍗', 'في سردين؟', 'جعان…']);
+      else if (S.energy < 30) t = pick(['عيني بتقفل 💤', 'محتاج نومة']);
+      else if (S.clean < 30) t = pick(['شعري بقى مش ولابد', 'مشطلي 🫧']);
+      else if (S.mood < 40) t = pick(['مليت شوية', 'تعالى نلعب 🎾']);
+      else t = pick(['أنا هنا ✦', 'الجو حلو النهاردة', 'بتعمل إيه؟', 'افتكرت لما جبتلي سردين', 'بحب صوتك', 'تعالى اقعد جنبي']);
+      say(t, 4200);
+    }, 26000);
+  }
+
+  function gift() {
+    var today = new Date().toDateString();
+    if (S.gift === today) return;
+    S.gift = today;
+    S.coins += 25;
+    setTimeout(function () { toast('هدية النهاردة: ٢٥ درهم ✦'); sfx.coin(); render(); save(); }, 1800);
+  }
+
+  function boot() {
+    load();
+    try { muted = localStorage.getItem('koko-mute') === '1'; } catch (e) {}
+    $('#sndBtn').classList.toggle('muted', muted);
+    decay();
+    render();
+    bind();
+    // ساعة الغرفة
+    var hr = new Date().getHours();
+    var night = hr >= 18 || hr < 6;
+    $('#moonG').style.display = night ? '' : 'none';
+    $('#skySun').style.display = night ? 'none' : '';
+    $('#skyStars').style.opacity = night ? '1' : '0.25';
+    // مزامنة
+    petGet().then(function (row) {
+      if (!row) return;
+      var st = dbCalc(row);
+      S.hunger = st.fullness; S.mood = st.mood;
+      if (row.name) S.name = row.name;
+      if (typeof row.level === 'number') S.level = row.level;
+      if (typeof row.xp === 'number') S.xp = row.xp;
+      render();
+    });
+    // بوابة
+    setTimeout(function () {
+      $('#portal').classList.add('gone');
+      $('#world').classList.add('on');
+      setTimeout(function () {
+        say(pick(['وصلت! أنا كوكو ✦', 'أهلاً بيك في عالمي', 'أخيراً جيت، كنت بستنى']), 5000);
+        sfx.meow();
+      }, 700);
+    }, 1250);
+    gift();
+  }
+
+  // للاختبار
+  window.__koko = { S: S, act: act, say: say, render: render, feed: doFeed, startGame: startGame, save: save };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
