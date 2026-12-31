@@ -391,6 +391,7 @@
         loadQuiz();
         loadCoupons();
         wireWheel();
+        wlLoad();
         live();
         touchSeen();
         initPush();
@@ -2139,6 +2140,115 @@
     });
     var go = $('#whgo'); if (go) go.onclick = whSpin;
     whShow('food');
+  }
+
+  /* ---------- هنشوف إيه؟ ---------- */
+  var wlKind = 'film', wlBusy = false, wlRows = [], wlDel = '', wlPress = null;
+
+  function wlLoad() {
+    sb.from('watch').select('id,title,kind,r_abouda,r_shosho,watched,by_who,created_at').order('created_at', { ascending: false }).limit(60)
+      .then(function (res) { wlRows = res.data || []; wlPaint(); })
+      .catch(function () { var b = $('#wllist'); if (b) b.innerHTML = '<div class="wl-empty">مش قادرين نجيب القايمة دلوقتي</div>'; });
+  }
+
+  function wlStars(r, mine) {
+    var v = mine ? (r['r_' + me.who] || 0) : (r['r_' + qzOther(me.who)] || 0);
+    if (!mine && !v) return '<span class="wl-norate">لم يقيّم</span>';
+    var s = '';
+    for (var i = 1; i <= 5; i++) {
+      s += mine
+        ? '<button class="wl-star' + (i <= v ? ' on' : '') + '" data-wlrate="' + esc(r.id) + '" data-wlv="' + i + '" type="button">★</button>'
+        : '<span class="wl-star' + (i <= v ? ' on' : '') + '">★</span>';
+    }
+    return (mine && !v ? '<span class="wl-norate" style="margin-left:4px">قيّم</span>' : '') + '<span class="wl-stars">' + s + '</span>';
+  }
+
+  function wlPaint() {
+    var list = $('#wllist'), cnt = $('#wlcount');
+    if (!list) return;
+    if (cnt) cnt.textContent = wlRows.length ? arCount(wlRows.length, 'واحد في القايمة', 'اتنين في القايمة', 'في القايمة', 'في القايمة') : '';
+    if (!wlRows.length) { list.innerHTML = '<div class="wl-empty">القايمة فاضية — ضيف أول حاجة</div>'; wlWire(); return; }
+    var h = '';
+    wlRows.forEach(function (r) {
+      var del = wlDel === r.id;
+      h += '<div class="wl-t' + (r.watched ? ' seen' : '') + (del ? ' del' : '') + '" data-wlrow="' + esc(r.id) + '">'
+        + '<div class="wl-ic">' + (r.kind === 'series' ? 'مسلسل' : 'فيلم') + '</div>'
+        + '<div class="wl-main"><b>' + esc(r.title) + '</b>'
+        + '<div class="wl-rates"><span class="wl-rate wl-mine"><b>' + esc(whoIs(me.who)) + '</b>' + wlStars(r, true) + '</span>'
+        + '<span class="wl-rate"><b>' + esc(whoIs(qzOther(me.who))) + '</b>' + wlStars(r, false) + '</span></div></div>'
+        + (del
+          ? '<span class="wl-delbar"><b>أشيله؟</b><button class="wl-yes" data-wldel="' + esc(r.id) + '" type="button">امسح</button><button class="wl-no" data-wlcancel="1" type="button">بلاش</button></span>'
+          : (r.watched
+            ? '<span class="wl-seen" data-wlseen="' + esc(r.id) + '">شوفناه</span>'
+            : '<button class="wl-mark" data-wlseen="' + esc(r.id) + '" type="button">شوفناه</button>'))
+        + '</div>';
+    });
+    list.innerHTML = h;
+    wlWire();
+  }
+
+  function wlWire() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-wlrate]'), function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        wlRate(b.getAttribute('data-wlrate'), +b.getAttribute('data-wlv'));
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-wlseen]'), function (b) {
+      b.onclick = function (e) { e.stopPropagation(); wlSeen(b.getAttribute('data-wlseen')); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-wldel]'), function (b) {
+      b.onclick = function (e) { e.stopPropagation(); wlRemove(b.getAttribute('data-wldel')); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-wlcancel]'), function (b) {
+      b.onclick = function (e) { e.stopPropagation(); wlDel = ''; wlPaint(); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-wlrow]'), function (row) {
+      row.onpointerdown = function () {
+        var id = row.getAttribute('data-wlrow');
+        clearTimeout(wlPress);
+        wlPress = setTimeout(function () { wlDel = id; wlPaint(); }, 600);
+      };
+      row.onpointerup = row.onpointercancel = row.onpointerleave = function () { clearTimeout(wlPress); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#wlkind .wlk'), function (b) {
+      b.onclick = function () {
+        wlKind = b.getAttribute('data-wk');
+        Array.prototype.forEach.call(document.querySelectorAll('#wlkind .wlk'), function (o) { o.classList.toggle('on', o === b); });
+      };
+    });
+    var send = $('#wlsend');
+    if (send) send.onclick = function () {
+      var inp = $('#wlin');
+      var t = (inp && inp.value || '').trim();
+      if (!t || wlBusy) return;
+      wlBusy = true; send.disabled = true; send.textContent = 'بيضيف…';
+      sb.from('watch').insert({ title: t, kind: wlKind, by_who: me.who }).then(function () {
+        wlBusy = false; send.disabled = false; send.textContent = 'ضيف للقايمة';
+        if (inp) inp.value = '';
+        wlLoad();
+      }).catch(function () { wlBusy = false; send.disabled = false; send.textContent = 'ضيف للقايمة'; });
+    };
+  }
+
+  function wlRate(id, v) {
+    if (wlBusy) return; wlBusy = true;
+    var upd = {}; upd['r_' + me.who] = v;
+    sb.from('watch').update(upd).eq('id', id).then(function () { wlBusy = false; wlLoad(); })
+      .catch(function () { wlBusy = false; });
+  }
+
+  function wlSeen(id) {
+    if (wlBusy) return; wlBusy = true;
+    var row = wlRows.filter(function (r) { return r.id === id; })[0] || {};
+    sb.from('watch').update({ watched: !row.watched, by_who: me.who }).eq('id', id)
+      .then(function () { wlBusy = false; wlLoad(); }).catch(function () { wlBusy = false; });
+  }
+
+  function wlRemove(id) {
+    if (wlBusy) return; wlBusy = true;
+    sb.from('watch').delete().eq('id', id).then(function () { wlBusy = false; wlDel = ''; wlLoad(); })
+      .catch(function () { wlBusy = false; });
   }
 
   /* ---------- الموجة الصوتية ---------- */
