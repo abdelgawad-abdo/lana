@@ -682,3 +682,6 @@ html[data-paper] .q-item{background:#faf1e0!important;border-color:rgba(70,42,22
 html[data-paper] .q-t{color:#2a1d12!important}
 html[data-paper] .q-a{background:#fffdf7!important;border-color:rgba(70,42,22,.22)!important;color:#2a1d12!important}
 html[data-paper] .q-other i{color:#6d1f30!important}
+
+/* خانة إجابة السؤال: بدون مقبض تحجيم، ارتفاع ثابت */
+html[data-paper] .q-a{resize:none!important;min-height:52px!important;overflow:hidden!important}
