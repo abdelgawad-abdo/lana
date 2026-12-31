@@ -274,6 +274,47 @@
       </div>
     </div>
 
+    <div class="card budcard" id="budget">
+      <div class="bud-h">
+        <b>ميزانية الفرح</b>
+        <button class="bud-goal" id="budgoal" type="button">السقف: —</button>
+      </div>
+      <div class="bud-bar"><i id="budfill"></i></div>
+      <div class="bud-nums">
+        <span><i>اتدفع</i><b id="budpaid">0</b></span>
+        <span><i>اتحجز</i><b id="budheld">0</b></span>
+        <span><i>الفاضل</i><b id="budrest">0</b></span>
+      </div>
+      <div class="pig">
+        <div class="pig-h"><b>الحصالة</b><button class="pig-t" id="pigtarget" type="button">الهدف: —</button></div>
+        <div class="bud-bar thin"><i id="pigfill"></i></div>
+        <div class="pig-foot">
+          <span id="pigsaved">0 ج.م</span>
+          <span id="pigleft"></span>
+        </div>
+        <div class="pig-add">
+          <input id="pigamt" type="number" inputmode="decimal" placeholder="مبلغ تحوشه">
+          <button id="pigadd" type="button">حوش</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card guestcard" id="guests">
+      <div class="gst-h"><b>المعازيم</b></div>
+      <div class="gst-nums">
+        <span><i>المدعوين</i><b id="gstall">0</b></span>
+        <span><i>مؤكد</i><b id="gstyes">0</b></span>
+        <span><i>لسه</i><b id="gstpend">0</b></span>
+      </div>
+      <div class="gst-list" id="gstlist"></div>
+      <div class="gst-add">
+        <input id="gstname" class="gs-n" placeholder="اسم المعزوم…" maxlength="40">
+        <input id="gstcnt" class="gs-c" type="number" inputmode="numeric" placeholder="عدد">
+        <button class="gside on" id="gstside" data-side="abouda">عبوده</button>
+        <button class="gstadd" id="gstadd" type="button">+</button>
+      </div>
+    </div>
+
     <div class="radio" id="radiocard">
       <div class="rtop">
         <span class="rk">راديو ما بينّا</span>
