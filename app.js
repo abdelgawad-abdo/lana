@@ -824,6 +824,7 @@
       petFaceShown = st.face;
     }
     $('#petlevel').textContent = 'مستوى ' + ar(petRow.level || 1);
+    if (window.__k2d) window.__k2d.setState(st.face === 'sad' ? 'sad' : 'sit');
     $('#fullbar').style.width = st.fullness + '%';
     $('#moodbar').style.width = st.mood + '%';
     $('#barfull').classList.toggle('low', st.fullness < 25);
@@ -1067,6 +1068,34 @@
     setTimeout(function () { $('#sqnote').textContent = g('دوس عليها، وشوف هتقولك إيه', 'دوسي عليها، وشوفي هيقولك إيه'); }, 2600);
   }
 
+  /* ---------- نسخة احتياطية ---------- */
+  function exportAll() {
+    var btn = $('#exportbtn'), st = $('#exportst');
+    if (btn) { btn.disabled = true; }
+    if (st) st.textContent = 'بجمع الحاجات…';
+    var tables = ['messages', 'photos', 'letters', 'dayline', 'dq', 'jar', 'jar_answers', 'lists', 'countdowns', 'story', 'profiles'];
+    var out = { app: 'ما بينّا', exported_at: new Date().toISOString(), who: me && me.who, data: {} };
+    var jobs = tables.map(function (t) {
+      return sb.from(t).select('*').then(function (r) { out.data[t] = (r && r.data) || []; })
+        .catch(function () { out.data[t] = null; });
+    });
+    Promise.all(jobs).then(function () {
+      var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var d = new Date();
+      a.href = url;
+      a.download = 'mabayna-' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      if (st) st.textContent = 'نزلت. الصور نفسها في التخزين الخاص، ومساراتها جوه الملف.';
+      if (btn) btn.disabled = false;
+    }).catch(function () {
+      if (st) st.textContent = 'مش عارف أعمل النسخة دلوقتي';
+      if (btn) btn.disabled = false;
+    });
+  }
+
   /* ---------- countdowns ---------- */
   function nextOccasion(c) {
     var d = new Date(c.at + 'T00:00:00');
@@ -1099,6 +1128,23 @@
           '</div>';
       });
       $('#cds').innerHTML = html || '<div class="cd"><div class="t">لسه مفيش مناسبة</div></div>';
+      /* تذكير بالمناسبات القريبة */
+      var soon = rows.filter(function (x) { return x.days >= 0 && x.days <= 7; })[0];
+      var rEl = $('#remind');
+      if (rEl) {
+        if (soon) {
+          var du = soon.days === 0 ? 'النهاردة' : soon.days === 1 ? 'بكرة' : 'فاضل ' + ar(soon.days) + ' أيام';
+          var dstr = soon.d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+          rEl.innerHTML = '<span class="rm-ic">✦</span>' +
+            '<span class="rm-tx"><b>' + esc(soon.c.title) + '</b>' +
+            '<i>' + du + ' · ' + esc(dstr) + '</i></span>' +
+            '<span class="rm-go">جهّز</span>';
+          rEl.classList.remove('hidden');
+        } else {
+          rEl.innerHTML = '';
+          rEl.classList.add('hidden');
+        }
+      }
       Array.prototype.forEach.call(document.querySelectorAll('#cds .del'), function (b) {
         b.addEventListener('click', function (e) {
           e.stopPropagation();
@@ -1841,10 +1887,6 @@
   function paintRadio() {
     var card = $('#radiocard'), a = $('#audio');
     if (!card || !a) return;
-    if (!a.getAttribute('data-ready')) {
-      a.setAttribute('data-ready', '1');
-      signedUrl('song.mp3').then(function (u) { if (u && !a.getAttribute('src')) a.src = u; });
-    }
     var playing = !!(radioRow && radioRow.playing);
     card.classList.toggle('on', playing);
     $('#radiotrack').textContent = (radioRow && radioRow.track) || 'كلام الناس';
@@ -1980,12 +2022,7 @@
         if (spCur === i && !au.paused) { au.pause(); return; }
         var rd = $('#audio'); if (rd && !rd.paused) { try { rd.pause(); } catch (e) {} }
         spCur = i;
-        var _raw = SP_TRACKS[i].src, _key = String(_raw).split('/').pop();
-        signedUrl(_key).then(function (u) {
-          if (!u) { toast('الأغنية مش راضية تشتغل'); return; }
-          au.src = u;
-          au.play().then(mark).catch(function () { toast('الأغنية مش راضية تشتغل'); });
-        });
+        au.src = SP_TRACKS[i].src;
         au.play().then(mark).catch(function () { toast('الأغنية مش راضية تشتغل'); });
         mark();
       });
@@ -2217,6 +2254,7 @@
       if (rec && rec.state === 'recording') stopRec(); else startRec();
     });
     $('#cdadd').addEventListener('click', addCountdown);
+    $('#exportbtn').addEventListener('click', exportAll);
     $('#cdsave').addEventListener('click', saveCountdown);
     $('#cdyear').addEventListener('click', function () {
       cdYearly = !cdYearly;
