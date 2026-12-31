@@ -461,3 +461,129 @@ html[data-paper] #gate .pw button{border-radius:6px!important;background:#6d1f30
 [data-paper="night"] #gate .gate-sub{color:#bda98f!important}
 [data-paper="night"] #gate .who button{background:#2c211a!important;border-color:#3d2e23!important;color:#f0e2ce!important}
 [data-paper="night"] #gate .pw input{background:#1a1410!important;border-color:#3d2e23!important;color:#f5e9d6!important}
+/* ===== الهجين: جلد غامق + ورق ===== */
+html[data-paper="day"]{--bg:#3d1a22;--bg2:#4a2029;--bg3:#2e1219;
+  --cream:#f3e7d3;--dim:#cbb49b;--gold:#d9b573;--gold2:#c39a5c;
+  --rose:#d0707f;--line:rgba(217,181,115,.22);--glass:rgba(255,255,255,.06)}
+html[data-paper="night"]{--bg:#170d10;--bg2:#211216;--bg3:#0f080a}
+html[data-paper] body{color:#f3e7d3!important;
+  background-image:var(--pp-grain),
+    radial-gradient(90% 50% at 50% -10%,rgba(217,181,115,.12),rgba(217,181,115,0) 62%),
+    radial-gradient(120% 100% at 50% 108%,rgba(0,0,0,.45),rgba(0,0,0,0) 60%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 45%,var(--bg3))!important}
+/* نص على الجلد */
+html[data-paper] .hero .hi,html[data-paper] .hero .kick,html[data-paper] .sub2,
+html[data-paper] .dqlock,html[data-paper] .chathead .st{color:#e0cdb4!important}
+html[data-paper] h2.sec,html[data-paper] .sec,html[data-paper] .chathead h2,
+html[data-paper] .hero h1{color:#e2c48b!important;-webkit-text-fill-color:#e2c48b!important;background-image:none!important}
+html[data-paper] .chathead h2{font-size:26px!important}
+/* الكروت تفضل ورق كريمي في الوضعين */
+html[data-paper="night"] .card,html[data-paper="night"] .dqcard,html[data-paper="night"] .sqcard,
+html[data-paper="night"] .lt,html[data-paper="night"] .deckcard,html[data-paper="night"] .bookcard,
+html[data-paper="night"] .jarcard,html[data-paper="night"] .hero.empty{
+  background:#fdf7ea!important;background-image:none!important;border-color:rgba(70,42,22,.22)!important;
+  box-shadow:0 10px 22px -16px rgba(0,0,0,.9)!important;color:#241a12!important}
+/* نص الكروت الورقية: حبر */
+html[data-paper] .card .lbl,html[data-paper] .card .unit,html[data-paper] .card .tick,
+html[data-paper] .card .presence,html[data-paper] .card .presence span,
+html[data-paper] .dqk,html[data-paper] .dqd,html[data-paper] .jark,html[data-paper] .who2,
+html[data-paper] .card .dqlock,html[data-paper] .card em,html[data-paper] .card small{color:#5a4632!important}
+html[data-paper] .jardraw{color:#6d1f30!important;border-color:rgba(109,31,48,.35)!important;background:#fffdf7!important}
+html[data-paper] .card .num,html[data-paper] .counter .num{color:#6d1f30!important;-webkit-text-fill-color:#6d1f30!important}
+/* تحية أعلى الشاشة على الجلد */
+html[data-paper] .hi,html[data-paper] .hero .hi,html[data-paper] .hero .kick,
+html[data-paper] .greet,html[data-paper] .top .hi{color:#e8d6bd!important}
+html[data-paper] .kick{color:#d9b573!important}
+html[data-paper] .ho-nm{color:#5a4632!important}
+html[data-paper] .ho-av{background:#6d1f30!important;background-image:none!important;color:#fdf1dd!important}
+html[data-paper="day"] #gate,html[data-paper="night"] #gate{background:transparent!important}
+html[data-paper] #gate .box{background:#fdf6e6!important;border-top:3px solid #6d1f30!important;
+  box-shadow:0 22px 40px -26px rgba(0,0,0,.95)!important}
+html[data-paper] #gate .who button{background:#f6ead4!important}
+/* ===== تظبيطات الأب: شريط الحالة، إطار البوابة، فصل كروت الناس ===== */
+html[data-paper] .hero{position:relative!important;overflow:hidden!important}
+html[data-paper] .hero:before{content:""!important;position:absolute!important;
+  inset:0 0 auto 0!important;height:4px!important;width:100%!important;
+  background:#6d1f30!important;background-image:none!important;border-radius:0!important}
+html[data-paper="night"] .hero:before{background:#8d2c40!important}
+/* البوابة: إطار دهبي رفيع + شريط نبيتي */
+html[data-paper] #gate .box{
+  border:1px solid #c9a35f!important;border-top:4px solid #6d1f30!important;
+  box-shadow:inset 0 0 0 3px #fdf6e6,inset 0 0 0 4px rgba(201,163,95,.55),
+    0 24px 44px -28px rgba(0,0,0,.95)!important;
+  padding:30px 20px 24px!important}
+html[data-paper="night"] #gate .box{
+  border-color:#8a6a35!important;border-top-color:#8d2c40!important;
+  box-shadow:inset 0 0 0 3px #241b16,inset 0 0 0 4px rgba(201,163,95,.42),
+    0 24px 44px -28px rgba(0,0,0,1)!important}
+/* كروت الناس: ورق أبيض بحد نبيتي، والمختار نبيتي مليان */
+html[data-paper] #gate .who button{background:#fffdf7!important;
+  border:1px solid rgba(109,31,48,.5)!important;color:#6d1f30!important;
+  box-shadow:0 3px 8px -6px rgba(60,34,16,.75)!important}
+html[data-paper] #gate .who button.on{background:#6d1f30!important;
+  border-color:#4a1220!important;color:#fdf1dd!important}
+html[data-paper] #gate .who button .dot{background:#6d1f30!important;color:#fdf1dd!important}
+html[data-paper] #gate .who button.on .dot{background:#d9b573!important;color:#3a1119!important}
+html[data-paper="night"] #gate .who button{background:#2c211a!important;
+  border-color:rgba(217,181,115,.45)!important;color:#e8cf9e!important}
+html[data-paper="night"] #gate .who button.on{background:#8d2c40!important;
+  border-color:#5c1727!important;color:#fdf1dd!important}
+/* ===== تباين النصوص الثانوية فوق الجلد ===== */
+html[data-paper] .chathead .st,html[data-paper] .chathead .st span,
+html[data-paper] .slimhead .st,html[data-paper] .slimhead .st span,
+html[data-paper] .slimhead .sub2,html[data-paper] .view .sub2{color:#d3bda0!important;opacity:1!important}
+html[data-paper] .chathead .st i{background:#c9a35f!important;box-shadow:none!important}
+/* ===== كلامنا: فقاعات ===== */
+html[data-paper] .bub.me{background:#6d1f30!important;background-image:none!important;
+  border:1px solid #4a1220!important;color:#fdf1dd!important;
+  box-shadow:0 4px 10px -8px rgba(0,0,0,.9)!important}
+html[data-paper] .bub.me *{color:#fdf1dd!important}
+html[data-paper] .bub.me .tm,html[data-paper] .bub.me .bt{color:#e6c3cb!important;opacity:1!important}
+html[data-paper] .bub.them{background:#fdf7ea!important;background-image:none!important;
+  border:1px solid rgba(70,42,22,.28)!important;color:#241a12!important;
+  box-shadow:0 4px 10px -8px rgba(0,0,0,.85)!important}
+html[data-paper] .bub.them *{color:#241a12!important}
+html[data-paper] .bub.them .tm{color:#7d6650!important}
+html[data-paper] .daysep{background:transparent!important;border:0!important;color:#d9b573!important;
+  font-weight:700!important;padding:0 12px!important;display:flex!important;align-items:center!important;gap:8px}
+html[data-paper] .daysep:before,html[data-paper] .daysep:after{content:""!important;flex:1 1 auto!important;
+  height:1px!important;background:rgba(217,181,115,.42)!important;background-image:none!important}
+/* ===== الكومبوزر: ورق كريمي مش أبيض ساطع ===== */
+html[data-paper] .composer{background:rgba(243,231,211,.97)!important;
+  border-top:1px solid rgba(109,31,48,.28)!important;box-shadow:0 -8px 20px -16px rgba(0,0,0,.8)!important}
+html[data-paper] .composer textarea{background:#fffdf7!important}
+/* ===== حكايتنا: كارت الكتاب ===== */
+html[data-paper] .bookcard .bk-k,html[data-paper] .bookcard .bk-lbl,html[data-paper] .bookcard .bk-sub,
+html[data-paper] .bookcard .bk-u{color:#7a5a2e!important}
+html[data-paper] .bookcard .bk-title,html[data-paper] .bookcard h3{color:#6d1f30!important}
+html[data-paper] .bookcard .bk-dots,html[data-paper] .bookcard .dots{color:#a9853f!important}
+html[data-paper] .rtrack,html[data-paper] .rsub{color:#7a5a2e!important}
+html[data-paper] .locked,html[data-paper] .rlock{color:#6d1f30!important}
+/* نص الراديو داخل كارت ورق */
+html[data-paper] .radio .rsub,html[data-paper] .radio .rtrack{color:#7a5a2e!important}
+html[data-paper] .radio .rk{color:#6d1f30!important}
+/* ليستة الأغاني */
+html[data-paper] .songrow .s1,html[data-paper] .songrow .nm{color:#241a12!important}
+html[data-paper] .songrow .s2,html[data-paper] .songrow .ar{color:#6a5540!important}
+/* ركن الورقة في الفقاعات: يفضل ورق في them، ويبقى نبيتي غامق في me */
+html[data-paper] .bub.me:after{background:linear-gradient(135deg,transparent 49%,#6d1f30 49%,#4a1220 100%)!important;
+  background-image:linear-gradient(135deg,transparent 49%,#6d1f30 49%,#4a1220 100%)!important}
+html[data-paper] .bub.them:after{background:linear-gradient(135deg,transparent 49%,#e6c9a0 49%,#d4b184 100%)!important}
+/* الكومبوزر ورق كريمي */
+html[data-paper] #app .composer,html[data-paper] .view .composer{background:#efe1c8!important;background-image:none!important}
+html[data-paper] #songstate,html[data-paper] .songtxt em{color:#6d1f30!important;opacity:1!important}
+html[data-paper] .card .dqlock{color:#7a5a2e!important;opacity:1!important}
+html[data-paper] .rg .r{background:#faf1e0!important;border-color:rgba(70,42,22,.26)!important}
+html[data-paper] .rg .r .n{color:#6d1f30!important;-webkit-text-fill-color:#6d1f30!important}
+html[data-paper] .rg .r .l{color:#6a5540!important}
+/* زرار المحتاج على الورق */
+html[data-paper] .need-k{color:#7a5a2e!important}
+html[data-paper] .need-s{color:#6d1f30!important}
+html[data-paper] .needb{background:#faf1e0!important;background-image:none!important;
+  border:1px solid rgba(70,42,22,.28)!important;color:#3d2a1d!important;
+  box-shadow:0 2px 6px -5px rgba(60,34,16,.8)!important}
+html[data-paper] .needb svg{stroke:#6d1f30!important}
+html[data-paper] .needb.on{background:#6d1f30!important;border-color:#4a1220!important;color:#fdf1dd!important}
+html[data-paper] .needb.on svg{stroke:#e8cf9e!important}
+html[data-paper="night"] .needb{background:#2c211a!important;border-color:rgba(217,181,115,.32)!important;color:#e8dcc8!important}
+html[data-paper="night"] .needb svg{stroke:#d9b573!important}
