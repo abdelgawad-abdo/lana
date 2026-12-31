@@ -370,6 +370,10 @@
         loadJar();
         loadSafa();
         loadGear();
+        loadBudget();
+        wireBudget();
+        loadGuests();
+        wireGuests();
         live();
         touchSeen();
         initPush();
@@ -1100,12 +1104,143 @@
   /* ---------- قايمة الجهاز ---------- */
   var gearWho = 'abouda';
   function money(n) { return Math.round(Number(n) || 0).toLocaleString('en-US') + ' ج.م'; }
+  /* ---------- ميزانية الفرح والحصالة ---------- */
+  var budGoal = 0, budTarget = 0;
+  function budSet(id, txt) { var e = $(id); if (e) e.textContent = txt; }
+  function budBar(id, part, whole) {
+    var e = $(id); if (!e) return;
+    var pct = whole > 0 ? Math.max(0, Math.min(100, (part / whole) * 100)) : 0;
+    e.style.width = pct.toFixed(1) + '%';
+  }
+  function loadBudget() {
+    if (!$('#budget')) return;
+    sb.from('budget').select('id,kind,amount,created_at').order('created_at', { ascending: false }).then(function (r) {
+      var rows = (r && r.data) || [];
+      var g = rows.filter(function (x) { return x.kind === 'goal'; })[0];
+      var t = rows.filter(function (x) { return x.kind === 'target'; })[0];
+      budGoal = g ? Number(g.amount) || 0 : 0;
+      budTarget = t ? Number(t.amount) || 0 : 0;
+      var saved = rows.filter(function (x) { return x.kind === 'saved'; })
+        .reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
+      var bg = $('#budgoal'); if (bg) bg.textContent = budGoal ? 'السقف: ' + money(budGoal) : 'حدد سقف الميزانية';
+      var bt = $('#pigtarget'); if (bt) bt.textContent = budTarget ? 'الهدف: ' + money(budTarget) : 'حدد هدف الحصالة';
+      var bf = $('#budfill'); if (bf && bf.parentNode) bf.parentNode.classList.toggle('off', !budGoal);
+      var pf = $('#pigfill'); if (pf && pf.parentNode) pf.parentNode.classList.toggle('off', !budTarget);
+      budSet('#pigsaved', money(saved));
+      budSet('#pigleft', budTarget ? 'فاضل ' + money(Math.max(0, budTarget - saved)) : '');
+      budBar('#pigfill', saved, budTarget);
+      sb.from('gear').select('price,paid').then(function (g2) {
+        var rs = (g2 && g2.data) || [], paid = 0, all = 0;
+        rs.forEach(function (x) { var p = Number(x.price) || 0; all += p; if (x.paid) paid += p; });
+        budSet('#budpaid', money(paid));
+        budSet('#budheld', money(all - paid));
+        budSet('#budrest', budGoal ? money(Math.max(0, budGoal - all)) : '—');
+        budBar('#budfill', all, budGoal);
+      });
+    });
+  }
+  function budUpsert(kind, amount) {
+    sb.from('budget').select('id').eq('kind', kind).order('created_at', { ascending: false }).limit(1).then(function (r) {
+      var row = (r && r.data && r.data[0]) || null;
+      if (row) sb.from('budget').update({ amount: amount }).eq('id', row.id).then(loadBudget);
+      else sb.from('budget').insert({ kind: kind, amount: amount }).then(loadBudget);
+    });
+  }
+  function askAmount(label, cur) {
+    var v = window.prompt(label, cur ? String(cur) : '');
+    if (v === null) return null;
+    var n = Number(String(v).replace(/[^0-9.]/g, ''));
+    return isNaN(n) ? null : n;
+  }
+  function wireBudget() {
+    var bg = $('#budgoal');
+    if (bg) bg.addEventListener('click', function () {
+      var n = askAmount('سقف ميزانية الفرح (بالجنيه)', budGoal);
+      if (n !== null) budUpsert('goal', n);
+    });
+    var bt = $('#pigtarget');
+    if (bt) bt.addEventListener('click', function () {
+      var n = askAmount('هدف الحصالة (بالجنيه)', budTarget);
+      if (n !== null && n > 0) budUpsert('target', n);
+    });
+    var pa = $('#pigadd');
+    if (pa) pa.addEventListener('click', function () {
+      var el = $('#pigamt'); var n = Number(el && el.value) || 0;
+      if (!(n > 0)) return;
+      sb.from('budget').insert({ kind: 'saved', amount: n, who: me && me.who }).then(function () {
+        if (el) el.value = ''; loadBudget();
+      });
+    });
+    var pi = $('#pigamt');
+    if (pi) pi.addEventListener('keydown', function (e) { if (e.key === 'Enter' && pa) pa.click(); });
+  }
+
+  /* ---------- المعازيم ---------- */
+  var gstSide = 'abouda';
+  function loadGuests() {
+    if (!$('#guests')) return;
+    sb.from('guests').select('id,name,side,cnt,status,created_at').order('created_at', { ascending: true }).then(function (r) {
+      var rows = (r && r.data) || [], all = 0, yes = 0, pend = 0;
+      rows.forEach(function (g) {
+        var c = Number(g.cnt) || 0; all += c;
+        if (g.status === 'yes') yes += c; else if (g.status === 'pending') pend += c;
+      });
+      var set = function (id, t) { var e = $(id); if (e) e.textContent = t; };
+      set('#gstall', ar(all)); set('#gstyes', ar(yes)); set('#gstpend', ar(pend));
+      var box = $('#gstlist'); if (!box) return;
+      if (!rows.length) { box.innerHTML = '<div class="gear-empty">لسه مفيش معازيم — ابدأ ضيف أول اسم</div>'; return; }
+      box.innerHTML = rows.map(function (g) {
+        var cls = g.status === 'yes' ? ' yes' : g.status === 'no' ? ' no' : '';
+        var lbl = g.status === 'yes' ? 'جاي' : g.status === 'no' ? 'مش جاي' : 'لسه';
+        return '<div class="gst-row' + cls + '">' +
+          '<span class="nm">' + esc(g.name) + '</span>' +
+          '<span class="cn">' + ar(Number(g.cnt) || 1) + ' أفراد</span>' +
+          '<span class="sd">' + (g.side === 'shosho' ? 'شوشو' : 'عبوده') + '</span>' +
+          '<button class="st" data-st="' + g.id + '">' + lbl + '</button>' +
+          '<button class="rm" data-grm="' + g.id + '">\u00d7</button></div>';
+      }).join('');
+      Array.prototype.forEach.call(box.querySelectorAll('[data-st]'), function (b) {
+        b.addEventListener('click', function () {
+          var id = Number(b.getAttribute('data-st'));
+          var g = rows.filter(function (x) { return Number(x.id) === id; })[0]; if (!g) return;
+          var nx = g.status === 'pending' ? 'yes' : g.status === 'yes' ? 'no' : 'pending';
+          sb.from('guests').update({ status: nx }).eq('id', id).then(loadGuests);
+        });
+      });
+      Array.prototype.forEach.call(box.querySelectorAll('[data-grm]'), function (b) {
+        b.addEventListener('click', function () {
+          sb.from('guests').delete().eq('id', Number(b.getAttribute('data-grm'))).then(loadGuests);
+        });
+      });
+    });
+  }
+  function addGuest() {
+    var n = ($('#gstname') && $('#gstname').value || '').trim();
+    if (!n) return;
+    var c = Number($('#gstcnt') && $('#gstcnt').value) || 1;
+    if (c < 1) c = 1;
+    sb.from('guests').insert({ name: n, cnt: c, side: gstSide, status: 'pending' }).then(function () {
+      $('#gstname').value = ''; $('#gstcnt').value = ''; loadGuests();
+    });
+  }
+  function wireGuests() {
+    if (!$('#guests')) return;
+    var sb2 = $('#gstside');
+    if (sb2) sb2.addEventListener('click', function () {
+      gstSide = gstSide === 'abouda' ? 'shosho' : 'abouda';
+      sb2.textContent = gstSide === 'abouda' ? 'عبوده' : 'شوشو';
+      sb2.setAttribute('data-side', gstSide);
+    });
+    var ab = $('#gstadd'); if (ab) ab.addEventListener('click', addGuest);
+    var nm = $('#gstname'); if (nm) nm.addEventListener('keydown', function (e) { if (e.key === 'Enter') addGuest(); });
+  }
+
   function loadGear() {
     sb.from('gear').select('id,name,price,who,paid,created_at').order('created_at', { ascending: true }).then(function (r) {
       var list = $('#gearlist'); if (!list) return;
       var rows = (r && r.data) || [];
       if (!rows.length) {
-        list.innerHTML = '<div class="gear-empty">لسه مفيش حاجة. ابدأ بأول حاجة.</div>';
+        list.innerHTML = '<div class="gear-empty">لسه مفيش حاجة — ابدأ ضيف أول حاجة</div>';
         $('#geartot').textContent = money(0);
         return;
       }
