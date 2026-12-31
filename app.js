@@ -389,6 +389,7 @@
         loadPlaces();
         wirePlaces();
         loadQuiz();
+        loadCoupons();
         live();
         touchSeen();
         initPush();
@@ -544,6 +545,13 @@
         }
       }],
       ['story', function () { loadStory(); loadMoments(); loadOnThisDay(); }],
+      ['coupons', function (p) {
+        loadCoupons();
+        if (p && p.new && p.new.from_who && p.new.from_who !== me.who) {
+          if (p.eventType === 'INSERT') inotify({ ic: 'heart', t: whoIs(p.new.from_who) + ' ' + byActor(p.new.from_who, 'بعتلك', 'بعتتلك') + ' كوبون', b: p.new.title || '', view: 'us' });
+          else if (p.eventType === 'UPDATE' && p.new.used) inotify({ ic: 'heart', t: whoIs(qzOther(me.who)) + ' ' + byActor(qzOther(me.who), 'استخدم', 'استخدمت') + ' الكوبون بتاعك', b: p.new.title || '', view: 'us' });
+        }
+      }],
       ['quiz', function (p) {
         loadQuiz();
         if (p && p.new) {
@@ -1980,6 +1988,99 @@
         return sb.from('quiz').insert({ q: pick[1], cat: pick[0], asker: row.asker || me.who, round: round }).select().single();
       }).then(function () { qzBusy = false; loadQuiz(); }).catch(function () { qzBusy = false; });
     }
+  }
+
+  /* ---------- كوبونات الحب ---------- */
+  var CPBANK = ['فطار في السرير', 'مساج نص ساعة', 'ليلة فيلم من اختيارك', 'يوم من غير موبايل',
+    'خروجة مفاجأة', 'قهوة الصبح عليّا', 'رحلة يوم واحد', 'أنا اللي بغسل المواعين',
+    'سهرة على البحر', 'حاجة من غير ما تطلبها', 'يوم كامل من غير ما حد يقاطعنا', 'عشا بره على حسابي',
+    'أنا اللي بصحّيك الصبح', 'جولة بالعربية على البحر', 'يوم كامل بلبسك اللي بتحبه', 'ساعة كلام من غير موبايل',
+    'فطار بره قبل الشغل', 'ليلة نجوم على السطح', 'مفيش شغل النهاردة', 'أنا اللي بختار هدومك النهاردة'];
+  var cpMode = 'wallet', cpPick = '', cpBusy = false;
+
+  function loadCoupons() {
+    sb.from('coupons').select('id,title,from_who,used,used_at,created_at').order('created_at', { ascending: false }).limit(60)
+      .then(function (res) { cpPaint(res.data || []); })
+      .catch(function () {
+        var b = $('#cplist'); if (b) b.innerHTML = '<div class="cp-empty">مش قادرين نجيب الكوبونات دلوقتي</div>';
+      });
+  }
+
+  function cpDate(s) {
+    if (!s) return '';
+    try { return new Date(s).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }); } catch (e) { return ''; }
+  }
+
+  function cpPaint(rows) {
+    var list = $('#cplist'), cnt = $('#cpcount');
+    if (!list) return;
+    var avail = rows.filter(function (r) { return !r.used; }).length;
+    if (cnt) cnt.textContent = rows.length ? arCount(rows.length, 'كوبون واحد', 'كوبونين', 'كوبونات', 'كوبون') : '';
+    var h = '';
+    rows.forEach(function (r) {
+      var mine = r.from_who === me.who;
+      var side = r.used
+        ? '<span class="cp-stamp">اتستخدم</span>'
+        : (mine ? '<span class="cp-wait2">معاه</span>' : '<button class="cp-use" data-cpuse="' + esc(r.id) + '" type="button">استخدمه</button>');
+      var meta = (mine ? 'منك لـ' + whoIs(qzOther(me.who)) : 'من ' + whoIs(r.from_who));
+      if (r.used) meta += ' · استخدمه ' + cpDate(r.used_at);
+      else meta += ' · صالح لمرة واحدة';
+      h += '<div class="cp-t' + (r.used ? ' used' : '') + '"><div class="cp-main"><b>' + esc(r.title) + '</b><i>' + esc(meta) + '</i></div>'
+        + '<div class="cp-side">' + side + '</div></div>';
+    });
+    if (!rows.length) h = '<div class="cp-empty">لسه مفيش كوبونات — اعمل أول كوبون واديهاله</div>';
+    if (cpMode === 'pick') {
+      h += '<div class="cp-pickwrap"><div class="cp-pickh"><b>اختار كوبون تبعته لـ' + esc(whoIs(qzOther(me.who))) + '</b>'
+        + '<button class="cp-x" id="cpx" type="button">×</button></div><div class="cp-pick">';
+      CPBANK.forEach(function (t, i) {
+        h += '<button class="cp-idea' + (cpPick === t ? ' on' : '') + '" data-cpidea="' + i + '" type="button">' + esc(t) + '</button>';
+      });
+      h += '</div><div class="cp-own"><input id="cpown" type="text" maxlength="80" placeholder="أو اكتب كوبونك" autocomplete="off">'
+        + '<button class="cp-send" id="cpsend" type="button"' + (cpPick ? '' : ' disabled') + '>ابعت</button></div></div>';
+    }
+    list.innerHTML = h;
+    var nb = $('#cpnew'); if (nb) nb.classList.toggle('hidden', cpMode === 'pick');
+    cpWire();
+  }
+
+  function cpWire() {
+    var nb = $('#cpnew');
+    if (nb) nb.onclick = function () { cpMode = 'pick'; cpPick = ''; loadCoupons(); };
+    var x = $('#cpx');
+    if (x) x.onclick = function () { cpMode = 'wallet'; cpPick = ''; loadCoupons(); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cpidea]'), function (b) {
+      b.onclick = function () {
+        var i = +b.getAttribute('data-cpidea');
+        cpPick = CPBANK[i] || '';
+        Array.prototype.forEach.call(document.querySelectorAll('[data-cpidea]'), function (o) { o.classList.toggle('on', o === b); });
+        var s = $('#cpsend'); if (s) s.disabled = false;
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cpuse]'), function (b) {
+      b.onclick = function () { cpUse(b.getAttribute('data-cpuse')); };
+    });
+    var send = $('#cpsend');
+    if (send) send.onclick = function () {
+      var own = $('#cpown');
+      var t = (own && own.value || '').trim() || cpPick;
+      if (!t) return;
+      cpGive(t);
+    };
+  }
+
+  function cpGive(title) {
+    if (cpBusy) return; cpBusy = true;
+    var s = $('#cpsend'); if (s) { s.disabled = true; s.textContent = 'بيبعت…'; }
+    sb.from('coupons').insert({ title: title, from_who: me.who, used: false }).then(function () {
+      cpBusy = false; cpMode = 'wallet'; cpPick = ''; loadCoupons();
+    }).catch(function () { cpBusy = false; if (s) { s.disabled = false; s.textContent = 'ابعت'; } });
+  }
+
+  function cpUse(id) {
+    if (cpBusy) return; cpBusy = true;
+    sb.from('coupons').update({ used: true, used_at: new Date().toISOString() }).eq('id', id)
+      .then(function () { cpBusy = false; loadCoupons(); })
+      .catch(function () { cpBusy = false; });
   }
 
   /* ---------- الموجة الصوتية ---------- */
