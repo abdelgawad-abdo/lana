@@ -441,6 +441,29 @@
       <div class="ch-body" id="chbody"></div>
       <button class="ch-new" id="chnew" type="button">تحدي جديد</button>
     </div>
+    <div class="card drcard" id="draw">
+      <div class="dr-h"><b>رسمتنا</b><span id="drnote">خلّينا نرسم</span></div>
+      <div class="dr-wrap"><canvas class="dr-canvas" id="drcv" width="640" height="420"></canvas></div>
+      <div class="dr-tools">
+        <div class="dr-row">
+          <button class="dr-c on" data-drc="#6d1f30" type="button" style="--c:#6d1f30"></button>
+          <button class="dr-c" data-drc="#c9576b" type="button" style="--c:#c9576b"></button>
+          <button class="dr-c" data-drc="#cfa76b" type="button" style="--c:#cfa76b"></button>
+          <button class="dr-c" data-drc="#3f6b52" type="button" style="--c:#3f6b52"></button>
+          <button class="dr-c" data-drc="#2a1d12" type="button" style="--c:#2a1d12"></button>
+          <button class="dr-c" data-drc="#1a1a1a" type="button" style="--c:#1a1a1a"></button>
+          <span class="dr-sep"></span>
+          <button class="dr-w on" data-drw="4" type="button"><i style="width:5px;height:5px"></i></button>
+          <button class="dr-w" data-drw="10" type="button"><i style="width:20px;height:20px"></i></button>
+        </div>
+        <div class="dr-row">
+          <button class="dr-er" id="drer" type="button">مسّاحة</button>
+          <button class="dr-un" id="drun" type="button">رجّع</button>
+          <button class="dr-cl" id="drcl" type="button">امسح الكل</button>
+        </div>
+      </div>
+    </div>
+
     <div class="card plcard" id="places">
       <div class="pl-h"><b>أماكننا</b><span id="plcount"></span></div>
       <div class="pl-mapwrap">
