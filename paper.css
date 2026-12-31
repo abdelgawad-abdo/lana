@@ -433,3 +433,31 @@ html[data-paper="night"] .jarq,html[data-paper="night"] .dqq,html[data-paper="ni
 html[data-paper="night"] .chathead h2{color:#d9b573!important}
 html[data-paper="night"] .bk-title{color:#f8eede!important}
 html[data-paper="night"] .songtxt .st2,html[data-paper="night"] .songtxt span{color:#c8b49a!important}
+/* ===== بوابة الدخول: أول شاشة ===== */
+[data-paper="day"] #gate{background:#e9d7b6!important}
+[data-paper="night"] #gate{background:#140f0c!important}
+html[data-paper] #gate .box{background:#fffdf7!important;border:1px solid rgba(70,42,22,.22)!important;
+  border-top:3px solid #6d1f30!important;border-radius:8px!important;
+  box-shadow:0 12px 28px -20px rgba(60,34,16,.95)!important;padding:26px 18px 22px!important}
+html[data-paper] #gate .orn{display:none!important}
+html[data-paper] #gate .gate-title{color:#6d1f30!important;font-size:34px!important}
+html[data-paper] #gate .gate-sub{color:#6a5540!important}
+html[data-paper] #gate .who{gap:10px!important}
+html[data-paper] #gate .who button{border-radius:6px!important;background:#f8efdc!important;
+  border:1px solid rgba(70,42,22,.20)!important;color:#2a1d12!important;padding:14px 8px 12px!important}
+html[data-paper] #gate .who button.on{background:#f2e2c4!important;border-color:#6d1f30!important;color:#6d1f30!important}
+html[data-paper] #gate .who button .dot{background:#6d1f30!important;opacity:1!important;
+  box-shadow:none!important;display:grid!important;place-items:center!important;
+  color:#fdf1dd!important;font-size:15px!important;font-weight:700!important}
+html[data-paper] #gate .who button:nth-of-type(1) .dot:after{content:"ع"}
+html[data-paper] #gate .who button:nth-of-type(2) .dot:after{content:"ش"}
+html[data-paper] #gate .who button.on .dot{background:#8d2c40!important}
+html[data-paper] #gate .pw input{background:#fffdf7!important;border:1px solid rgba(70,42,22,.30)!important;
+  border-radius:6px!important;color:#1c130c!important}
+html[data-paper] #gate .pw button{border-radius:6px!important;background:#6d1f30!important;
+  background-image:none!important;color:#fbf0dc!important;border:1px solid #4a1220!important;box-shadow:none!important}
+[data-paper="night"] #gate .box{background:#241b16!important;border-color:#3d2e23!important;border-top-color:#8d2c40!important}
+[data-paper="night"] #gate .gate-title{color:#e2c48b!important}
+[data-paper="night"] #gate .gate-sub{color:#bda98f!important}
+[data-paper="night"] #gate .who button{background:#2c211a!important;border-color:#3d2e23!important;color:#f0e2ce!important}
+[data-paper="night"] #gate .pw input{background:#1a1410!important;border-color:#3d2e23!important;color:#f5e9d6!important}
