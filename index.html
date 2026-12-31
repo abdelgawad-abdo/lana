@@ -14,9 +14,6 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./styles.css">
-<link rel="stylesheet" id="dayss" href="./styles-day.css?v=5" disabled>
-<link rel="stylesheet" href="./paper.css?v=5">
-<script src="./paper.js?v=5"></script>
 </head>
 <body>
 
@@ -68,6 +65,27 @@
     </div>
 
     <div class="slots" id="slotgrid"></div>
+
+    <div class="card needcard" id="needcard">
+      <div class="need-h">
+        <span class="need-k">لو محتاج حاجة</span>
+        <span class="need-s" id="needsent"></span>
+      </div>
+      <div class="needs" id="needrow">
+        <button class="needb" data-need="hug">
+          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.5-7 9-7 9z"/></svg>
+          <span>محتاج حضن</span>
+        </button>
+        <button class="needb" data-need="call">
+          <svg viewBox="0 0 24 24"><path d="M5 4h3l2 5-2.5 1.5a12 12 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+          <span>كلمني</span>
+        </button>
+        <button class="needb" data-need="space">
+          <svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>
+          <span>سيبني شوية</span>
+        </button>
+      </div>
+    </div>
 
     <div class="card counter">
       <div class="lbl">من أول يوم</div>
@@ -242,6 +260,20 @@
   <section class="view" id="v-us">
     <div class="chathead"><h2>بينا</h2><div class="st"><span>حاجات مكتوبة ومسكّرة</span></div></div>
 
+    <div class="card gearcard" id="gear">
+      <div class="gear-h">
+        <b>قايمة الجهاز</b>
+        <span class="gear-tot" id="geartot">0 ج.م</span>
+      </div>
+      <div class="gear-list" id="gearlist"></div>
+      <div class="gear-add">
+        <input id="gearname" class="ga-n" placeholder="الحاجة…" maxlength="40">
+        <input id="gearprice" class="ga-p" type="number" inputmode="decimal" placeholder="السعر">
+        <button class="gwho on" id="gearwho" data-who="abouda">عبوده</button>
+        <button class="gadd" id="gearadd">+</button>
+      </div>
+    </div>
+
     <div class="radio" id="radiocard">
       <div class="rtop">
         <span class="rk">راديو ما بينّا</span>
@@ -261,18 +293,14 @@
     </div>
 
     <div class="spcard" id="spotcard">
-      <div class="rtop">
-        <span class="rk">بلاي ليستنا</span>
-        <span class="spbadge" id="spcount">٣٣ أغنية</span>
-      </div>
-      <div class="spembed">
-        <iframe src="https://open.spotify.com/embed/playlist/2p8P1yXKmlgoLSiH8ySHU0?utm_source=generator&theme=0"
-          height="152" loading="lazy" title="بلاي ليستنا"
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+      <div class="spmini">
+        <img class="spimg" id="spimg" alt="" loading="lazy"
+          src="https://mosaic.scdn.co/300/ab67616d00001e021b0c3f867eafb986687887eaab67616d00001e0264140dacbf0ad9a9ad391985ab67616d00001e0287cc9e01824d40ac97af1c92ab67616d00001e02b3477eded7fbaf4c48b2ff02">
+        <div class="spmeta"><b>بلاي ليستنا</b><span id="spcount">٣٣ أغنية</span></div>
+        <a class="spbtn" href="https://open.spotify.com/playlist/2p8P1yXKmlgoLSiH8ySHU0" target="_blank" rel="noopener noreferrer">افتحها في سبوتيفاي</a>
       </div>
       <ol class="splist" id="splist"></ol>
       <audio id="spaudio" preload="metadata"></audio>
-      <a class="spopen" href="https://open.spotify.com/playlist/2p8P1yXKmlgoLSiH8ySHU0" target="_blank" rel="noopener noreferrer">افتحيها في سبوتيفاي</a>
     </div>
 
     <h2 class="sec">افتح لما</h2>
