@@ -42,8 +42,7 @@
         <div class="kick">ما بينّا</div>
         <div class="hi" id="greet"></div>
       </div>
-    </div>
-
+    <button class="toolsbtn" type="button" aria-label="أدوات">⋯</button></div>
     <div class="hero empty" id="hero">
       <div class="hero-head">
         <span class="hero-dot"></span>
@@ -51,7 +50,7 @@
       </div>
       <div class="hero-face" id="heroFace">
         <span class="hero-ic" id="heroIc"></span>
-        <span class="hero-word" id="heroWord">اختار حالتك من تحت</span>
+        <span class="hero-word" id="heroWord">اختار حالتك</span><span class="hero-cv">▾</span>
       </div>
       <div class="hero-ago" id="heroAgo">لمسة واحدة وتبقى</div>
       <div class="hero-other">
@@ -63,10 +62,27 @@
         <button class="onudge" id="askbtn">بتعمل إيه؟</button>
       </div>
     </div>
-
-    <div class="slots" id="slotgrid"></div>
-
-    <div class="card needcard" id="needcard">
+    <div class="remind hidden" id="remind"></div>
+    <div class="grp" data-grp="today">
+      <button class="grp-h" type="button"><span class="grp-n">النهاردة</span><span class="grp-s">سؤال النهاردة، الشاكت، وحشتيني، ومحتاجك، والمناسبات</span><span class="grp-c">7</span></button>
+      <div class="grp-b"><div class="card dqcard">
+      <div class="dqtop"><span class="dqk">سؤال النهاردة</span><span class="dqd" id="dqday"></span></div>
+      <p class="dqq" id="dqq">…</p>
+      <div id="dqbody">
+        <textarea id="dqin" rows="2" placeholder="اكتب إجابتك…"></textarea>
+        <button class="dqsend" id="dqsend">اقفلها بإجابتك</button>
+      </div>
+      <div id="dqanswers" class="dqans hidden"></div>
+      <p class="dqlock" id="dqlock"></p>
+    </div><div class="card sqcard">
+      <button class="sqbtn" id="sqbtn">الشااااااااكيت</button>
+      <p class="sqnote" id="sqnote">دوس عليها، وشوف هتقولك إيه</p>
+      <p class="sqstreak" id="sqstreak"></p>
+    </div><div class="card miss">
+      <button class="missbtn" id="missbtn"><span>وحشتيني</span> <span style="font-size:19px">♥</span></button>
+      <p class="missnote" id="missnote">دوسي، وهيوصلك على طول.</p>
+      <p class="misscount" id="misscount"></p>
+    </div><div class="card needcard" id="needcard">
       <div class="need-h">
         <span class="need-k">لو محتاج حاجة</span>
         <span class="need-s" id="needsent"></span>
@@ -84,54 +100,30 @@
           <svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>
           <span>سيبني شوية</span>
         </button>
+      <div class="card trcard" id="truce">
+      <div class="tr-h"><b>هدنة</b><span id="trnote"></span></div>
+      <div class="tr-body" id="trbody"></div>
+    </div></div>
+    </div><div class="card lastmsg" id="lastcard">
+      <div class="av" id="lastav">ش</div>
+      <div class="tx">
+        <div class="who2" id="lastwho">لسه مفيش كلام</div>
+        <div class="body" id="lastbody">ابدأي الكلام من «كلامنا»</div>
       </div>
-    </div>
-
-    <div class="card counter">
-      <div class="lbl">من أول يوم</div>
-      <div class="num" id="days">٠</div>
-      <div class="unit">يوم وإحنا مع بعض</div>
-      <div class="tick" id="tick"></div>
-      <div class="presence" id="presence"><i class="pd"></i><span id="ptext">بنتأكد…</span></div>
-    </div>
-
-    <div class="card miss">
-      <button class="missbtn" id="missbtn"><span>وحشتيني</span> <span style="font-size:19px">♥</span></button>
-      <p class="missnote" id="missnote">دوسي، وهيوصلك على طول.</p>
-      <p class="misscount" id="misscount"></p>
-    </div>
-
-    <div class="card dqcard">
-      <div class="dqtop"><span class="dqk">سؤال النهاردة</span><span class="dqd" id="dqday"></span></div>
-      <p class="dqq" id="dqq">…</p>
-      <div id="dqbody">
-        <textarea id="dqin" rows="2" placeholder="اكتب إجابتك…"></textarea>
-        <button class="dqsend" id="dqsend">اقفلها بإجابتك</button>
-      </div>
-      <div id="dqanswers" class="dqans hidden"></div>
-      <p class="dqlock" id="dqlock"></p>
-    </div>
-
-    <div class="card sqcard">
-      <button class="sqbtn" id="sqbtn">الشااااااااكيت</button>
-      <p class="sqnote" id="sqnote">دوس عليها، وشوف هتقولك إيه</p>
-      <p class="sqstreak" id="sqstreak"></p>
-    </div>
-
-    <div class="remind hidden" id="remind"></div>
-    <div class="cdhead">
+      <div class="when" id="lastwhen"></div>
+    </div><div class="cdhead">
       <span>المناسبات</span>
       <button id="cdadd">+ مناسبة</button>
-    </div>
-    <div class="cds" id="cds"></div>
-    <div class="cdf hidden" id="cdf">
+    </div><div class="cds" id="cds"></div><div class="cdf hidden" id="cdf">
       <input id="cdtitle" placeholder="اسم المناسبة" maxlength="30">
       <input id="cddate" type="date">
       <button class="cdyear" id="cdyear" type="button">كل سنة</button>
       <button id="cdsave">احفظ</button>
+    </div></div>
     </div>
-
-    <div class="card petcard">
+    <div class="grp" data-grp="house">
+      <button class="grp-h" type="button"><span class="grp-n">بيتنا</span><span class="grp-s">بيتنا، كوكو، وعدّاد الأيام</span><span class="grp-c">3</span></button>
+      <div class="grp-b"><div class="card petcard">
       <div class="petimgwrap">
         <a class="petenter" href="./world.html" aria-label="ادخل عالم كوكو"></a>
         <span class="petbadge" id="petlevel">مستوى ١</span>
@@ -161,17 +153,26 @@
           <button id="petnamesave">سمّوه</button>
         </div>
       </div>
-    </div>
-
-    <div class="card lastmsg" id="lastcard">
-      <div class="av" id="lastav">ش</div>
-      <div class="tx">
-        <div class="who2" id="lastwho">لسه مفيش كلام</div>
-        <div class="body" id="lastbody">ابدأي الكلام من «كلامنا»</div>
+    </div><div class="card hmcard" id="home">
+      <div class="hm-h"><b>بيتنا</b><span id="hmcount"></span></div>
+      <div class="hm-tabs" id="hmtabs">
+        <button class="hmtab on" data-hm="supply" type="button">طلبات البيت</button>
+        <button class="hmtab" data-hm="chore" type="button">المهام</button>
+        <button class="hmtab" data-hm="bill" type="button">الفواتير</button>
       </div>
-      <div class="when" id="lastwhen"></div>
+      <div class="hm-list" id="hmlist"></div>
+      <div class="hm-add">
+        <input class="hm-in" id="hmin" type="text" maxlength="70" placeholder="ضيف حاجة" autocomplete="off">
+        <button class="hm-send" id="hmsend" type="button">ضيف</button>
+      </div>
+    </div><div class="card counter">
+      <div class="lbl">من أول يوم</div>
+      <div class="num" id="days">٠</div>
+      <div class="unit">يوم وإحنا مع بعض</div>
+      <div class="tick" id="tick"></div>
+      <div class="presence" id="presence"><i class="pd"></i><span id="ptext">بنتأكد…</span></div>
+    </div></div>
     </div>
-
     <div class="banner hidden" id="notifbanner">
       <div class="bt" id="notiftext">فعّلي الإشعارات عشان «وحشتيني» وكلامي يوصلك على طول.</div>
       <button class="ba" id="notifallow">فعّلي</button>
@@ -179,41 +180,33 @@
       <button class="bx" data-close="notifbanner">×</button>
     </div>
     <div class="bnote hidden" id="notifnote"></div>
-
     <div class="banner hidden" id="installbanner">
       <div class="bt" id="installtext">ثبتي المكان على الشاشة، يبقى زي التطبيق بالظبط.</div>
       <button class="ba" id="installbtn">ثبتيه</button>
       <button class="blink" id="installhelp">إزاي؟</button>
       <button class="bx" data-close="installbanner">×</button>
     </div>
-
-
-    <div class="card backupcard">
-      <div class="bk-h"><b>ذكرياتنا في ملف</b><i>نسخة كاملة تقدر تحتفظ بيها بره التطبيق</i></div>
-      <button class="bkbtn" id="exportbtn">نزّل نسخة احتياطية</button>
-      <div class="bk-st" id="exportst"></div>
-    </div>
-
     <footer>
       من عبوده لشوشو
       <span class="catch">الشااااااااكيت</span>
-      <button id="helpbtn">إزاي تفعّليها؟</button>
-      <a id="apkdl" href="./app/Ma_Bayna_v6.apk" download>نزّلي التطبيق</a>
-      <button id="lockbtn">اقفل الجهاز ده</button>
+      
+      
+      
     </footer>
   </section>
 
   <section class="view" id="v-chat">
     <div class="chathead">
       <h2>كلامنا</h2>
-      <div class="st" id="chatst"><i></i><span>مش هنا دلوقتي</span></div>
+      <div class="st" id="chatst"><i></i><span>مش هنا دلوقتي</span></div><button class="toolsbtn" type="button" aria-label="أدوات">⋯</button>
     </div>
     <div id="thread"></div>
+    <button class="jumpdown hidden" id="jumpdown" type="button" aria-label="آخر الكلام">↓</button>
     <div style="height:78px"></div>
   </section>
 
   <section class="view" id="v-photos">
-    <div class="chathead"><h2>صورنا</h2><div class="st"><span id="photocount"></span></div></div>
+    <div class="chathead"><h2>صورنا</h2><div class="st"><span id="photocount"></span></div><button class="toolsbtn" type="button" aria-label="أدوات">⋯</button></div>
     <button class="addphoto" id="photoadd">+ صورة من الموبايل</button>
     <input type="file" id="photofile" accept="image/*" multiple hidden>
     <div class="wall" id="wall"></div>
@@ -221,41 +214,22 @@
   </section>
 
   <section class="view" id="v-story">
+    <div class="chathead"><h2>حكايتنا</h2><div class="st"><span id="storycount"></span></div><button class="toolsbtn" type="button" aria-label="أدوات">⋯</button></div>
     <div class="bookcard" id="bookcard">
       <div class="bk-top"><span class="bk-k">كتاب الشهر</span><span class="bk-m" id="bookmonth"></span></div>
       <div class="bk-title" id="booktitle">…</div>
       <div class="bk-sub" id="booksub">شهركوا كله في صفحات</div>
       <button class="bk-open" id="bookopen">افتح الكتاب</button>
     </div>
-
-    <div class="chathead"><h2>حكايتنا</h2><div class="st"><span id="storycount"></span></div></div>
-    <div class="card linecard">
-      <div class="dqlock" style="margin:0 0 8px;text-align:right;color:var(--gold);opacity:.9;font-size:11px;letter-spacing:.18em">يوم في سطر</div>
-      <input id="linein" placeholder="اكتب سطر واحد يوصف النهاردة…" maxlength="90">
-      <button class="dqsend" id="linesave">احفظ سطر النهاردة</button>
-      <div id="lines" class="lines"></div>
-    </div>
-    <div class="card recapcard" id="recapcard">
+    <div class="grp" data-grp="memories">
+      <button class="grp-h" type="button"><span class="grp-n">الذكريات</span><span class="grp-s">آخر ٣٠ يوم، في اليوم ده، برطمان المواقف، وأماكننا</span><span class="grp-c">4</span></button>
+      <div class="grp-b"><div class="card recapcard" id="recapcard">
       <div class="dqlock" style="margin:0 0 10px;text-align:right;color:var(--gold);opacity:.9;font-size:11px;letter-spacing:.18em">آخر ٣٠ يوم</div>
       <div class="rg" id="recapgrid"></div>
-    </div>
-    <div class="card tladd" id="tladd">
-      <div class="tl-h"><b>محطة جديدة</b><span>صورة معاها لو حبيت</span></div>
-      <div class="tl-grid">
-        <div class="tl-dwrap"><input id="tldate" type="date" class="tl-d"><span class="tl-dhint" id="tldhint"></span></div>
-        <input id="tltitle" placeholder="إيه اللي حصل؟" maxlength="60">
-        <input id="tlnote" placeholder="سطر صغير يفضل معاك…" maxlength="120">
-        <button class="tl-pick" id="tlpick" type="button">+ صورة</button>
-        <button class="tl-save" id="tlsave" type="button">ضيف المحطة</button>
-      </div>
-      <input type="file" id="tlfile" accept="image/*" hidden>
-    </div>
-    <div class="timeline" id="timeline"></div>
-    <div class="card onthisday hidden" id="onthisday">
+    </div><div class="card onthisday hidden" id="onthisday">
       <div class="otd-h"><b>في اليوم ده من سنة</b><span id="otdcount"></span></div>
       <div class="otd-body" id="otdbody"></div>
-    </div>
-    <div class="card jarcard" id="sweetjar">
+    </div><div class="card jarcard" id="sweetjar">
       <div class="jar-h"><b>برطمان المواقف الحلوة</b><span id="jarmomcount"></span></div>
       <div class="jar-body">
         <svg class="jar-svg" id="jarsvg" viewBox="0 0 100 118" aria-label="برطمان">
@@ -274,18 +248,57 @@
         <button class="jar-save" id="jarmomsave" type="button">حطها في البرطمان</button>
       </div>
       <div class="jar-list" id="jarmomlist"></div>
+    </div><div class="card plcard" id="places">
+      <div class="pl-h"><b>أماكننا</b><span id="plcount"></span></div>
+      <div class="pl-mapwrap">
+        <svg class="pl-map" id="plmap" viewBox="0 0 99.2 97.6" aria-label="خريطة مصر">
+          <text class="pl-sea" x="50" y="8.4" text-anchor="middle">البحر المتوسط</text>
+          <path class="pl-eg" d="M4.4,11.9 L11.2,13.0 L21.1,13.9 L28.0,17.5 L34.8,18.5 L42.6,15.2 L46.4,12.9 L51.6,13.0 L57.7,12.4 L61.6,14.7 L66.4,15.8 L73.6,15.9 L77.2,15.2 L79.6,17.9 L82.4,30.6 L79.6,35.8 L77.8,45.2 L76.8,46.6 L72.0,42.1 L68.0,34.0 L63.6,26.3 L61.6,33.2 L64.0,40.3 L69.6,47.5 L73.6,50.6 L75.2,55.1 L77.4,60.9 L82.4,70.2 L87.6,78.0 L89.6,80.6 L95.6,92.3 L98.4,97.7 L3.2,97.7 Z"/>
+          <path class="pl-nile" d="M66.4,78.9 L64.3,64.5 L65.0,60.4 L56.8,56.8 L52.6,51.3 L49.2,43.0 L51.9,34.3 L53.1,25.6 L52.8,20.6 M52.8,20.6 L51.6,16.4 L50.6,14.8 M52.8,20.6 L54.8,16.8 L57.2,14.6"/>
+          <g id="pldots"></g>
+        </svg>
+        <div class="pl-hint" id="plhint"></div>
+      </div>
+      <div class="pl-list" id="pllist"></div>
+      <div class="pl-add">
+        <input id="plname" class="pl-n" placeholder="اسم المكان…" maxlength="40">
+        <button class="plkind on" id="plkind" data-kind="been" type="button">روحنا</button>
+        <button class="plpick" id="plpick" type="button">حدد على الخريطة</button>
+        <button class="pladd" id="pladd" type="button">+</button>
+      </div>
+    </div></div>
     </div>
-    <h2 class="sec">أغنيتنا</h2>
-    <div class="song">
+    <div class="grp" data-grp="timeline">
+      <button class="grp-h" type="button"><span class="grp-n">الخط الزمني</span><span class="grp-s">يوم في سطر، محطاتنا، والخط نفسه</span><span class="grp-c">3</span></button>
+      <div class="grp-b"><div class="card linecard">
+      <div class="dqlock" style="margin:0 0 8px;text-align:right;color:var(--gold);opacity:.9;font-size:11px;letter-spacing:.18em">يوم في سطر</div>
+      <input id="linein" placeholder="اكتب سطر واحد يوصف النهاردة…" maxlength="90">
+      <button class="dqsend" id="linesave">احفظ سطر النهاردة</button>
+      <div id="lines" class="lines"></div>
+    </div><div class="card tladd" id="tladd">
+      <div class="tl-h"><b>محطة جديدة</b><span>صورة معاها لو حبيت</span></div>
+      <div class="tl-grid">
+        <div class="tl-dwrap"><input id="tldate" type="date" class="tl-d"><span class="tl-dhint" id="tldhint"></span></div>
+        <input id="tltitle" placeholder="إيه اللي حصل؟" maxlength="60">
+        <input id="tlnote" placeholder="سطر صغير يفضل معاك…" maxlength="120">
+        <button class="tl-pick" id="tlpick" type="button">+ صورة</button>
+        <button class="tl-save" id="tlsave" type="button">ضيف المحطة</button>
+      </div>
+      <input type="file" id="tlfile" accept="image/*" hidden>
+    </div><div class="timeline" id="timeline"></div></div>
+    </div>
+    <div class="grp" data-grp="letters">
+      <button class="grp-h" type="button"><span class="grp-n">الرسايل والكبسولة</span><span class="grp-s">رسايل مقفولة، وكبسولة بتتفتح بعد سنة</span><span class="grp-c">2</span></button>
+      <div class="grp-b"><div id="letters"></div><div id="capsule"></div></div>
+    </div>
+    <h2 class="sec">أغنيتنا</h2><div class="song">
       <div class="disc" id="disc"></div>
       <div class="songtxt">
         <b>كلام الناس</b>
         <span>جورج وسوف</span>
         <em id="songstate">مقفولة</em>
       </div>
-    </div>
-    <div class="bar"><i id="songbar"></i></div>
-    <audio id="audio" preload="metadata" loop playsinline></audio>
+    </div><div class="bar"><i id="songbar"></i></div><audio id="audio" preload="metadata" loop playsinline></audio>
     <div class="card" style="margin-top:16px;text-align:center;font-size:13px;color:var(--dim);line-height:2">
       «أنا حالف نتفارق، أنا حالف لا كون عاشق»<br>اللي بينا مش بيتقال، بيتعمل.
     </div>
@@ -293,9 +306,7 @@
   </section>
 
   <section class="view" id="v-us">
-    <div class="chathead"><h2>بينا</h2><div class="st"><span>حاجات مكتوبة ومسكّرة</span></div></div>
-    
-
+    <div class="chathead"><h2>بينا</h2><div class="st"><span>حاجات مكتوبة ومسكّرة</span></div><button class="toolsbtn" type="button" aria-label="أدوات">⋯</button></div>
     <div class="grp" data-grp="wedding">
       <button class="grp-h" type="button"><span class="grp-n">تجهيز الجواز</span><span class="grp-s">الحاجة، الميزانية، المعازيم، والأسئلة</span><span class="grp-c">4</span></button>
       <div class="grp-b"><div class="card gearcard" id="gear">
@@ -359,7 +370,6 @@
     </div>
       </div>
     </div>
-
     <div class="grp" data-grp="play">
       <button class="grp-h" type="button"><span class="grp-n">نتعرف ونلعب</span><span class="grp-s">أسئلة، كوبونات، عجلة، أفلام، تحدي، ورسمة</span><span class="grp-c">6</span></button>
       <div class="grp-b"><div class="card qzcard" id="quiz">
@@ -461,48 +471,8 @@
     </div>
       </div>
     </div>
-
-    <div class="grp" data-grp="day">
-      <button class="grp-h" type="button"><span class="grp-n">يومنا</span><span class="grp-s">هدنة، بيتنا، وأماكننا</span><span class="grp-c">3</span></button>
-      <div class="grp-b"><div class="card trcard" id="truce">
-      <div class="tr-h"><b>هدنة</b><span id="trnote"></span></div>
-      <div class="tr-body" id="trbody"></div>
-    </div><div class="card hmcard" id="home">
-      <div class="hm-h"><b>بيتنا</b><span id="hmcount"></span></div>
-      <div class="hm-tabs" id="hmtabs">
-        <button class="hmtab on" data-hm="supply" type="button">طلبات البيت</button>
-        <button class="hmtab" data-hm="chore" type="button">المهام</button>
-        <button class="hmtab" data-hm="bill" type="button">الفواتير</button>
-      </div>
-      <div class="hm-list" id="hmlist"></div>
-      <div class="hm-add">
-        <input class="hm-in" id="hmin" type="text" maxlength="70" placeholder="ضيف حاجة" autocomplete="off">
-        <button class="hm-send" id="hmsend" type="button">ضيف</button>
-      </div>
-    </div><div class="card plcard" id="places">
-      <div class="pl-h"><b>أماكننا</b><span id="plcount"></span></div>
-      <div class="pl-mapwrap">
-        <svg class="pl-map" id="plmap" viewBox="0 0 99.2 97.6" aria-label="خريطة مصر">
-          <text class="pl-sea" x="50" y="8.4" text-anchor="middle">البحر المتوسط</text>
-          <path class="pl-eg" d="M4.4,11.9 L11.2,13.0 L21.1,13.9 L28.0,17.5 L34.8,18.5 L42.6,15.2 L46.4,12.9 L51.6,13.0 L57.7,12.4 L61.6,14.7 L66.4,15.8 L73.6,15.9 L77.2,15.2 L79.6,17.9 L82.4,30.6 L79.6,35.8 L77.8,45.2 L76.8,46.6 L72.0,42.1 L68.0,34.0 L63.6,26.3 L61.6,33.2 L64.0,40.3 L69.6,47.5 L73.6,50.6 L75.2,55.1 L77.4,60.9 L82.4,70.2 L87.6,78.0 L89.6,80.6 L95.6,92.3 L98.4,97.7 L3.2,97.7 Z"/>
-          <path class="pl-nile" d="M66.4,78.9 L64.3,64.5 L65.0,60.4 L56.8,56.8 L52.6,51.3 L49.2,43.0 L51.9,34.3 L53.1,25.6 L52.8,20.6 M52.8,20.6 L51.6,16.4 L50.6,14.8 M52.8,20.6 L54.8,16.8 L57.2,14.6"/>
-          <g id="pldots"></g>
-        </svg>
-        <div class="pl-hint" id="plhint"></div>
-      </div>
-      <div class="pl-list" id="pllist"></div>
-      <div class="pl-add">
-        <input id="plname" class="pl-n" placeholder="اسم المكان…" maxlength="40">
-        <button class="plkind on" id="plkind" data-kind="been" type="button">روحنا</button>
-        <button class="plpick" id="plpick" type="button">حدد على الخريطة</button>
-        <button class="pladd" id="pladd" type="button">+</button>
-      </div>
-    </div>
-      </div>
-    </div>
-
     <div class="grp" data-grp="memory">
-      <button class="grp-h" type="button"><span class="grp-n">حاجاتنا</span><span class="grp-s">راديو، كبسولة، كوتشينة، برطمان، والقوايم</span><span class="grp-c">9</span></button>
+      <button class="grp-h" type="button"><span class="grp-n">حاجاتنا</span><span class="grp-s">راديو، بلاي ليستنا، كوتشينة، برطمان، والقوايم</span><span class="grp-c">7</span></button>
       <div class="grp-b"><div class="radio" id="radiocard">
       <div class="rtop">
         <span class="rk">راديو ما بينّا</span>
@@ -528,7 +498,7 @@
       </div>
       <ol class="splist" id="splist"></ol>
       <audio id="spaudio" preload="metadata"></audio>
-    </div><div id="letters"></div><div id="capsule"></div><div class="deckwrap">
+    </div><div class="deckwrap">
       <div class="deckcard" id="deckcard">
         <div class="dt" id="decktitle">اسحب موقف</div>
         <div class="db" id="deckbody">كل موقف فيه سطر واحد يعمل الفرق.</div>
@@ -554,13 +524,8 @@
     </div><div class="listcard">
       <div id="todolist" class="listbody"></div>
       <div class="addrow"><input id="todoin" placeholder="حاجة لازم نعملها…" maxlength="70"><button id="todoadd">زوّد</button></div>
+    </div></div>
     </div>
-      </div>
-    </div>
-
-
-
-    <div style="height:20px"></div>
   </section>
 
   <div class="composer" id="composer">
@@ -575,7 +540,13 @@
     </button>
   </div>
 
-  <nav id="nav">
+  <div class="sheet" id="stsheet"><div class="sheetbox"><div class="sheet-h">حالتك دلوقتي</div><div class="sheet-s">اختار حالة، وهي اللي شوشو هتشوفها</div><div class="slots" id="slotgrid"></div><button class="sheetx" id="stsheetx" type="button">تمام</button></div></div>
+<div class="sheet" id="tsheet"><div class="sheetbox"><div class="sheet-h">الأدوات</div><div class="tlist"><div class="card backupcard">
+      <div class="bk-h"><b>ذكرياتنا في ملف</b><i>نسخة كاملة تقدر تحتفظ بيها بره التطبيق</i></div>
+      <button class="bkbtn" id="exportbtn">نزّل نسخة احتياطية</button>
+      <div class="bk-st" id="exportst"></div>
+    </div><a class="trow" id="apkdl" href="./app/Ma_Bayna_v6.apk" download><b>نزّلي التطبيق</b><i>نسخة أندرويد كاملة</i></a><button class="trow" id="helpbtn" type="button"><b>إزاي تفعّليها؟</b><i>خطوات التثبيت على الشاشة</i></button><button class="trow" id="lockbtn" type="button"><b>اقفل الجهاز ده</b><i>تسجيل خروج من الجهاز</i></button></div><button class="sheetx" id="tsheetx" type="button">تمام</button></div></div>
+<nav id="nav">
     <button data-view="home" class="on">
       <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>
       <span>البيت</span>
