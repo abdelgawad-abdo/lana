@@ -739,3 +739,13 @@ html[data-paper] .jar-save{background:#6d1f30!important;color:#fdf7ea!important;
 html[data-paper] .jarmom{background:#faf1e0!important;border-color:rgba(70,42,22,.22)!important}
 html[data-paper] .jarmom-t{color:#2a1d12!important}
 html[data-paper] .jarmom-m{color:#6a5540!important}
+
+/* في اليوم ده من سنة — الثيم الورقي */
+html[data-paper] .onthisday{background:#fdf7ea!important;border-color:rgba(70,42,22,.2)!important}
+html[data-paper] .otd-h b{color:#2a1d12!important}
+html[data-paper] .otd-h span{color:#7a6349!important}
+html[data-paper] .otd-y{color:#8a5a2b!important;border-color:rgba(138,90,43,.45)!important}
+html[data-paper] .otd-it{background:#faf1e0!important;border-color:rgba(70,42,22,.22)!important}
+html[data-paper] .otd-it b{color:#2a1d12!important}
+html[data-paper] .otd-it i{color:#6a5540!important}
+html[data-paper] .otd-ph{border-color:rgba(70,42,22,.22)!important;background:#f1e6d2!important}
