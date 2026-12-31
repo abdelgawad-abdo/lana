@@ -1,4 +1,4 @@
-const CACHE = 'mabayna-v97';
+const CACHE = 'mabayna-v98';
 const SUPA = 'https://phoygqqnwwgxiyjbstho.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBob3lncXFud3dneGl5amJzdGhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1ODQ4OTksImV4cCI6MjExNDE2MDg5OX0.B9oMV60yZ4AgBkcTHFy3ZynB9ZScrycVK_K0NnlMDaU';
 const SHELL = [
@@ -8,12 +8,15 @@ const SHELL = [
   './media/fonts/cairo-400-ar.woff2', './media/fonts/cairo-600-ar.woff2',
   './media/pet/base.jpg', './media/pet/happy.jpg', './media/pet/sad.jpg',
   './media/pet/eat.jpg', './media/pet/play.jpg',
-  './world.html', './world.css', './world.js',
-  './koko2d.js', './koko-frames.js', './gameart.js', './game-plus.js', './media/k2d/sit.webp'
+  './world.html', './world.css', './world.js'
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => null))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (e) => {
