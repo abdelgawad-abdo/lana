@@ -1925,6 +1925,12 @@
   }
 
   /* ---------- monthly recap ---------- */
+  function photoWord(n) {
+    n = Number(n) || 0;
+    if (n === 2) return 'صورتين';
+    var m = n % 100;
+    return (m >= 3 && m <= 10) ? 'صور' : 'صورة';
+  }
   function loadRecap() {
     var since = new Date(Date.now() - 30 * 86400000).toISOString();
     var jobs = [
@@ -1939,7 +1945,7 @@
         [ar(vals[0]), 'كلمة بينا'],
         [ar(vals[1]), 'وحشتيني'],
         [ar(vals[2]), 'شاااكيت'],
-        [ar(vals[3]), vals[3] === 2 ? 'صورتين جداد' : (vals[3] >= 3 && vals[3] <= 10 ? 'صور جديدة' : 'صورة جديدة')]
+        [ar(vals[3]), photoWord(vals[3])]
       ];
       $('#recapgrid').innerHTML = cells.map(function (c) {
         return '<div class="r"><div class="n">' + c[0] + '</div><div class="l">' + c[1] + '</div></div>';
