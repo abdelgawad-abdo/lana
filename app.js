@@ -637,12 +637,14 @@
           a.play().catch(function () {});
         } else { a.pause(); }
         var paint = function () {
-          var on = !a.paused;
+          var on = !a.paused, ic = btn.querySelector('.ic-play');
           btn.classList.toggle('on', on);
+          if (ic) ic.setAttribute('d', on ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z');
           bar.style.width = a.duration ? (a.currentTime / a.duration * 100) + '%' : '0%';
         };
         a.onplay = paint; a.onpause = paint; a.ontimeupdate = paint;
-        a.onended = function () { btn.classList.remove('on'); bar.style.width = '0%'; };
+        a.onended = function () { btn.classList.remove('on'); bar.style.width = '0%';
+          var ic2 = btn.querySelector('.ic-play'); if (ic2) ic2.setAttribute('d', 'M8 5v14l11-7z'); };
         paint();
       });
     });
