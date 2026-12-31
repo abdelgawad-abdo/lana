@@ -385,6 +385,7 @@
         loadAnswers();
         wireQuestions();
         wireTimeline();
+        wireJar();
         loadPlaces();
         wirePlaces();
         live();
@@ -541,7 +542,7 @@
           inotify({ ic: 'clock', t: whoIs(p.new.created_by) + ' ' + byActor(p.new.created_by, 'ضاف', 'ضافت') + ' مناسبة', b: p.new.title || '', view: 'home' });
         }
       }],
-      ['story', function () { loadStory(); }],
+      ['story', function () { loadStory(); loadMoments(); }],
       ['dayline', function (p) {
         loadLines(); loadRecap();
         if (p.new && p.new.who && p.new.who !== me.who) {
@@ -1629,6 +1630,58 @@
       });
     }
     var sv = $('#tlsave'); if (sv) sv.addEventListener('click', tlAdd);
+  }
+
+  /* ---------- برطمان المواقف الحلوة ---------- */
+  function jarOpenDay() { var n = new Date(); return n.getMonth() === 11 && n.getDate() >= 31; }
+  function jarDaysLeft() {
+    var n = new Date(), end = new Date(n.getFullYear(), 11, 31);
+    return Math.max(0, Math.ceil((end - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000));
+  }
+  function paintSlips(n) {
+    var g = $('#jarslips'); if (!g) return;
+    var show = Math.min(n, 9), out = '';
+    var spots = [[30, 100], [44, 103], [58, 99], [36, 90], [52, 92], [66, 94], [42, 80], [58, 82], [50, 70]];
+    for (var i = 0; i < show; i++) {
+      var s = spots[i], rot = (i % 2 ? -8 : 7) + (i * 3 % 5);
+      out += '<rect class="jar-slip" x="' + s[0] + '" y="' + s[1] + '" width="16" height="9" rx="2" transform="rotate(' + rot + ' ' + (s[0] + 8) + ' ' + (s[1] + 4.5) + ')"/>';
+    }
+    g.innerHTML = out;
+  }
+  function loadMoments() {
+    var box = $('#jarmomlist'); if (!box) return;
+    sb.from('moments').select('id,text,who,created_at').order('created_at', { ascending: false }).then(function (r) {
+      var rows = (r && r.data) || [];
+      var c = $('#jarmomcount'); if (c) c.textContent = arCount(rows.length, 'موقف واحد', 'موقفين', 'مواقف', 'موقف');
+      paintSlips(rows.length);
+      var open = jarOpenDay();
+      var st = $('#jarmomstate'), card = $('#sweetjar');
+      if (card) card.classList.toggle('open', open);
+      if (st) {
+        if (!rows.length) st.textContent = 'لسه فاضي — حط أول موقف حلو';
+        else if (open) st.textContent = 'البرطمان اتفتح — ' + arCount(rows.length, 'موقف', 'موقفين', 'مواقف', 'موقف') + ' مستنيينك';
+        else st.textContent = 'بيتفتح ٣١ ديسمبر — فاضل ' + arCount(jarDaysLeft(), 'يوم', 'يومين', 'أيام', 'يوم');
+      }
+      if (!open) { box.innerHTML = ''; return; }
+      if (!rows.length) { box.innerHTML = '<div class="gear-empty">البرطمان فاضي — أول موقف حلو يبدأ من هنا</div>'; return; }
+      box.innerHTML = rows.map(function (m) {
+        var d = m.created_at ? new Date(m.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) : '';
+        return '<div class="jarmom"><div class="jarmom-t">' + esc(m.text) + '</div>' +
+          '<div class="jarmom-m">' + esc(whoIs(m.who)) + ' · ' + esc(d) + '</div></div>';
+      }).join('');
+    });
+  }
+  function jarAdd() {
+    var inp = $('#jarmomin'), t = ((inp && inp.value) || '').trim();
+    if (!t) { toast('اكتب الموقف الأول'); return; }
+    sb.from('moments').insert({ text: t, who: me.who }).then(function (r) {
+      if (r.error) { toast('الموقف مادخلش'); return; }
+      inp.value = ''; loadMoments(); toast('دخل البرطمان');
+    });
+  }
+  function wireJar() {
+    var b = $('#jarmomsave'); if (b) b.addEventListener('click', jarAdd);
+    var i = $('#jarmomin'); if (i) i.addEventListener('keydown', function (e) { if (e.key === 'Enter') jarAdd(); });
   }
 
   /* ---------- voice notes ---------- */
