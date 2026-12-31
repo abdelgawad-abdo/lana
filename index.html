@@ -326,6 +326,24 @@
       <div class="q-list" id="qlist"></div>
     </div>
 
+    <div class="card plcard" id="places">
+      <div class="pl-h"><b>أماكننا</b><span id="plcount"></span></div>
+      <div class="pl-mapwrap">
+        <svg class="pl-map" id="plmap" viewBox="0 0 100 100" aria-label="خريطة">
+          <path class="pl-eg" d="M1.6,3.1 L12,4.1 L28,9.2 L43.2,6.1 L56,3.1 L62.4,5.1 L69.6,7.1 L77.6,5.1 L78.4,12.2 L83.2,23.5 L80.8,33.7 L78.4,39.8 L88.8,80.6 L99.2,100 L4,100 Z"/>
+          <g id="pldots"></g>
+        </svg>
+        <div class="pl-hint" id="plhint"></div>
+      </div>
+      <div class="pl-list" id="pllist"></div>
+      <div class="pl-add">
+        <input id="plname" class="pl-n" placeholder="اسم المكان…" maxlength="40">
+        <button class="plkind on" id="plkind" data-kind="been" type="button">روحنا</button>
+        <button class="plpick" id="plpick" type="button">حدد على الخريطة</button>
+        <button class="pladd" id="pladd" type="button">+</button>
+      </div>
+    </div>
+
     <div class="radio" id="radiocard">
       <div class="rtop">
         <span class="rk">راديو ما بينّا</span>
