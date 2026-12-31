@@ -404,14 +404,18 @@ h2.sec{font-family:"Aref";font-size:22px;color:var(--gold);text-align:right;marg
 .dqans .a.mine{opacity:.72;border-style:dashed}
 
 /* ---------- custom voice player ---------- */
-.bub.voice{padding:9px 12px 9px 10px;gap:10px;min-width:150px}
+.bub.voice{padding:9px 12px 9px 10px;gap:10px;min-width:212px}
 .bub.voice .vplay{width:30px;height:30px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
   background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18)}
 .bub.me .vplay{background:rgba(42,17,24,.16);border-color:rgba(42,17,24,.25)}
 .bub.voice .vplay svg{width:14px;height:14px;fill:currentColor;stroke:none}
 .bub.voice .vplay .ic-play{transform:translateX(1px)}
 .bub.voice .vplay.on .ic-play{transform:none}
-.bub.voice .vbar{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;min-width:56px}
+.bub.voice .vwave{position:relative;flex:1 1 auto;min-width:122px;height:26px;cursor:pointer;touch-action:none}
+.bub.voice .vwave canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .18s}
+.bub.voice .vwave.ready canvas{opacity:1}
+.bub.voice .vwave.ready .vbar{opacity:0}
+.bub.voice .vbar{position:absolute;left:0;right:0;top:50%;margin-top:-1.5px;height:3px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;transition:opacity .18s}
 .bub.me .vbar{background:rgba(42,17,24,.22)}
 .bub.voice .vbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .18s linear}
 .bub.me .vbar i{background:#7a3b2c}
