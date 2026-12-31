@@ -308,6 +308,33 @@ footer button,footer a{font-size:11px;color:var(--dim);text-decoration:underline
 .tl .when{font-size:11px;color:var(--gold);opacity:.9}
 .tl .what{font-size:14.5px;color:#f1e3cf;line-height:1.9;margin-top:2px}
 .tl .sub2{font-size:12px;color:var(--dim);margin-top:2px}
+/* ---------- برطمان المواقف الحلوة ---------- */
+.jarcard{padding:15px 15px 14px;margin-top:14px}
+.jar-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.jar-h b{font-size:14px;color:var(--cream);font-weight:700}
+.jar-h span{font-size:11.5px;color:var(--dim)}
+.jar-body{display:flex;align-items:center;gap:14px}
+.jar-svg{display:block;width:104px;flex:0 0 auto;height:auto}
+.jar-lid{fill:rgba(226,196,139,.55)}
+.jar-neck{fill:rgba(226,196,139,.3)}
+.jar-glass{fill:rgba(255,255,255,.04);stroke:rgba(226,196,139,.55);stroke-width:1.2}
+.jar-slip{fill:rgba(226,196,139,.34)}
+.jar-shine{stroke:rgba(255,255,255,.16);stroke-width:2;stroke-linecap:round;fill:none}
+.jar-side{flex:1 1 auto;min-width:0}
+.jar-state{font-size:12px;color:var(--dim);margin:0 0 8px;line-height:1.7}
+.jar-lid{transform-box:fill-box;transform-origin:50% 80%;transition:transform .35s ease}
+.jarcard.open .jar-lid{transform:translate(20px,-12px) rotate(-24deg)}
+.jar-add{display:flex;gap:7px;margin-top:12px}
+.jar-add input{flex:1 1 auto;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 10px;
+  background:rgba(0,0,0,.25);color:var(--cream);font-family:inherit;font-size:12.5px}
+.jar-add input::placeholder{color:var(--dim)}
+.jar-save{flex:0 0 auto;border:1px solid rgba(226,196,139,.6);border-radius:10px;background:rgba(226,196,139,.12);
+  color:var(--gold);font-family:inherit;font-size:12px;padding:9px 12px;cursor:pointer}
+.jar-list{display:grid;gap:7px;margin-top:11px}
+.jarmom{border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:rgba(255,255,255,.03)}
+.jarmom-t{font-size:13px;color:var(--cream);line-height:1.7}
+.jarmom-m{font-size:10.5px;color:var(--dim);margin-top:3px}
+
 /* ---------- خط زمني: محطة جديدة + صورة ---------- */
 .tladd{padding:14px 14px 13px;margin:0 0 14px}
 .tl-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
