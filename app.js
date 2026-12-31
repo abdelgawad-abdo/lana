@@ -1659,9 +1659,9 @@
       html += '<figure class="new"><img data-up="' + i + '" alt=""></figure>';
       wallSrc[n++] = '';
     });
-    PHOTOS.forEach(function (nm, si) {
-      html += '<figure><img data-seed="' + nm + '" data-seed-i="' + (n) + '" loading="lazy" alt=""></figure>';
-      wallSrc[n++] = '';
+    PHOTOS.forEach(function (nm) {
+      html += '<figure><img data-seed="' + nm + '" src="./media/photos/' + nm + '.jpg" loading="lazy" alt=""></figure>';
+      wallSrc[n++] = './media/photos/' + nm + '.jpg';
     });
     wall.innerHTML = html;
     $('#photocount').textContent = ar(photoRows.length + PHOTOS.length) + ' صورة';
@@ -1683,14 +1683,8 @@
       });
     });
     Array.prototype.forEach.call(wall.querySelectorAll('img[data-seed]'), function (img) {
-      var nm = img.getAttribute('data-seed');
-      var si = Number(img.getAttribute('data-seed-i'));
-      signedUrl(nm + '.jpg').then(function (u) {
-        if (!u) { img.removeAttribute('src'); return; }
-        img.src = u;
-        if (si >= 0) wallSrc[si] = u;
-        img.setAttribute('data-i', si);
-      });
+      var idx = wallSrc.indexOf('./media/photos/' + img.getAttribute('data-seed') + '.jpg');
+      img.setAttribute('data-i', idx);
     });
   }
 
@@ -1847,6 +1841,10 @@
   function paintRadio() {
     var card = $('#radiocard'), a = $('#audio');
     if (!card || !a) return;
+    if (!a.getAttribute('data-ready')) {
+      a.setAttribute('data-ready', '1');
+      signedUrl('song.mp3').then(function (u) { if (u && !a.getAttribute('src')) a.src = u; });
+    }
     var playing = !!(radioRow && radioRow.playing);
     card.classList.toggle('on', playing);
     $('#radiotrack').textContent = (radioRow && radioRow.track) || 'كلام الناس';
@@ -1982,7 +1980,12 @@
         if (spCur === i && !au.paused) { au.pause(); return; }
         var rd = $('#audio'); if (rd && !rd.paused) { try { rd.pause(); } catch (e) {} }
         spCur = i;
-        au.src = SP_TRACKS[i].src;
+        var _raw = SP_TRACKS[i].src, _key = String(_raw).split('/').pop();
+        signedUrl(_key).then(function (u) {
+          if (!u) { toast('الأغنية مش راضية تشتغل'); return; }
+          au.src = u;
+          au.play().then(mark).catch(function () { toast('الأغنية مش راضية تشتغل'); });
+        });
         au.play().then(mark).catch(function () { toast('الأغنية مش راضية تشتغل'); });
         mark();
       });
