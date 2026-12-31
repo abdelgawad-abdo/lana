@@ -348,16 +348,16 @@ footer button,footer a{font-size:11px;color:var(--dim);text-decoration:underline
 .hub-t i{display:block;font-style:normal;font-size:9.5px;color:var(--dim);line-height:1.7}
 .hub-t span{position:absolute;top:9px;left:10px;font-size:9px;color:rgba(226,196,139,.75);border:1px solid rgba(226,196,139,.3);border-radius:6px;padding:1px 5px}
 .hub-t:active{transform:translateY(1px)}
-.grp{margin-top:9px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.035)}
-.grp-h{display:flex;align-items:center;gap:9px;width:100%;text-align:right;padding:14px 14px;background:none}
-.grp-n{font-size:13.5px;font-weight:700;color:var(--cream);flex:0 0 auto}
-.grp-s{flex:1 1 auto;font-size:9.5px;color:var(--dim);line-height:1.6;opacity:.9}
-.grp-c{flex:0 0 auto;font-size:9.5px;color:rgba(226,196,139,.8);border:1px solid rgba(226,196,139,.3);border-radius:6px;padding:1px 6px}
-.grp-h:after{content:"\25BE";font-size:12px;color:rgba(226,196,139,.6);transition:transform .2s;display:inline-block}
-.grp.open .grp-h:after{transform:rotate(180deg)}
-.grp-b{display:none;padding:0 10px 10px}
-.grp.open .grp-b{display:block}
-.grp-b>.card{margin-top:8px}
+.grp{margin-top:26px}
+.grp-h{display:flex;align-items:center;gap:8px;width:100%;text-align:right;padding:0 2px 0;background:none}
+.grp-n{font-family:"Aref";font-size:19px;color:var(--gold);font-weight:400;flex:0 0 auto}
+.grp-s{display:none}
+.grp-c{flex:0 0 auto;font-size:10.5px;line-height:17px;color:rgba(226,196,139,.82);
+  border:1px solid rgba(226,196,139,.26);border-radius:999px;padding:0 7px;font-family:"Cairo",sans-serif}
+.grp-h:after{display:none}
+.grp-b{display:block;padding:0}
+.grp-b>.card{margin-top:10px}
+.grp-b>.card:first-child{margin-top:12px}
 
 /* ---------- بيتنا ---------- */
 .hmcard{padding:15px 15px 14px;margin-top:14px}
@@ -1426,3 +1426,83 @@ footer button,footer a{font-size:11.5px!important;text-decoration:none!important
 .pl-add .plkind.on{color:var(--cream);border-color:rgba(226,196,139,.7);background:rgba(226,196,139,.12)}
 .pl-add .plkind.on.wish{color:#f0b9c3;border-color:rgba(201,87,107,.6);background:rgba(201,87,107,.14)}
 .pl-add .plpick.on{color:var(--gold);border-color:rgba(226,196,139,.7);background:rgba(226,196,139,.10)}
+
+/* ---------- زرار الأدوات + شيت الأدوات ---------- */
+.toolsbtn{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);color:var(--gold);font-size:17px;line-height:1;
+  display:flex;align-items:center;justify-content:center;padding:0 0 6px}
+.toolsbtn:active{transform:translateY(1px)}
+.tlist{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.trow{display:flex;flex-direction:column;gap:3px;width:100%;text-align:right;padding:14px 16px;
+  border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.035);color:var(--cream);
+  text-decoration:none;font-size:14px}
+.trow b{font-weight:600;font-size:14px;color:var(--cream)}
+.trow i{font-style:normal;font-size:11.5px;color:var(--dim)}
+.trow:active{transform:translateY(1px)}
+#tsheet .card{margin-top:0}
+
+/* ---------- فقاعات: تجميع + تيكات + آخر الكلام ---------- */
+.bub.cont{margin-top:-6px}
+.bub.me.cont{border-top-left-radius:8px;border-bottom-left-radius:8px}
+.bub.them.cont{border-top-right-radius:8px;border-bottom-right-radius:8px}
+.bub.me.cont.runend{border-bottom-left-radius:6px}
+.bub.them.cont.runend{border-bottom-right-radius:6px}
+.tick{font-size:10px;margin-inline-start:5px;opacity:.65;letter-spacing:-1px}
+.tick.rd{color:#2f6b4a;opacity:1}
+.tick.bad{color:#a3233b;font-weight:700}
+.jumpdown{position:fixed;inset-inline-start:50%;transform:translateX(50%);
+  bottom:calc(var(--nav-h) + var(--kb,0px) + 64px);z-index:21;width:38px;height:38px;border-radius:50%;
+  border:1px solid rgba(226,196,139,.35);background:rgba(28,16,21,.92);color:var(--gold);font-size:16px;
+  display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.jumpdown.hidden{display:none}
+.composer{bottom:calc(var(--nav-h) + var(--kb,0px))}
+
+/* ---------- تناسق الشاشة الكبيرة: النافبار والكومبوزر على نفس عمود المحتوى ---------- */
+@media (min-width: 700px){
+  nav{left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:560px;
+    border-radius:22px 22px 0 0;border:1px solid rgba(226,196,139,.14);border-bottom:0}
+  .composer{left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:560px;
+    border-radius:22px 22px 0 0;border:1px solid rgba(226,196,139,.14);border-bottom:0}
+  .jumpdown{inset-inline-start:calc(50% + 230px)}
+  .sheetbox{border-radius:26px 26px 0 0}
+}
+
+/* ================= إصلاحات المراجعة البصرية ================= */
+/* ١) الحالة: شريحة في الـhero، والـ16 في شيت */
+.slots{display:none}
+.sheet .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px;max-height:46vh;overflow:auto;padding:2px}
+.hero-face{cursor:pointer}
+.hero-cv{font-size:11px;color:var(--gold);opacity:.7;margin-inline-start:4px}
+
+/* ٢) كروت أقصر */
+.card{padding:14px}
+.counter{padding:14px}
+.gear-empty,.hm-empty,.list-empty,.chatempty{min-height:0!important}
+.gear-empty{padding:10px 0!important}
+
+/* ٥) عنوان قسم أقوى */
+.grp{margin-top:30px}
+.grp-h{padding:0 2px 8px;border-bottom:1px solid rgba(226,196,139,.16)}
+.grp-n{font-size:22px}
+.grp-c{font-size:11px;line-height:18px}
+
+/* ٤) الديسكتوب: نافبار جانبي وعمود أوسع وعمودين للأقسام */
+@media (min-width:1024px){
+  :root{--nav-h:0px}
+  nav{top:0;bottom:0;left:auto;right:0;width:104px;height:100dvh;flex-direction:column;
+    justify-content:center;gap:6px;border-top:0;border-left:1px solid rgba(226,196,139,.14);
+    border-radius:0;transform:none;max-width:none;padding:0 6px}
+  nav button{flex:0 0 auto;padding:14px 0;border-radius:16px}
+  nav button.on{background:rgba(226,196,139,.10)}
+  #app{padding-inline-end:104px;padding-bottom:8px}
+  .view{max-width:720px;padding:26px 22px 40px}
+  .composer{left:auto;right:104px;max-width:720px;transform:none;border-radius:20px 20px 0 0;
+    margin-inline:auto;width:calc(100% - 104px)}
+  .jumpdown{inset-inline-start:auto;right:132px;transform:none}
+  .grp-b{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .grp-b>.card{margin-top:0}
+  #thread{min-height:calc(100dvh - 190px)}
+}
+/* الكومبوزر: فوق النافبار بمسافة وخلفية صلبة (مفيش حاجة تبان من وراه) */
+.composer{bottom:calc(var(--nav-h) + 6px);background:linear-gradient(180deg,rgba(16,10,12,.98),rgba(16,10,12,1))}
+@media (min-width:1024px){ .composer{bottom:6px;background:linear-gradient(180deg,rgba(16,10,12,.98),rgba(16,10,12,1))} }
