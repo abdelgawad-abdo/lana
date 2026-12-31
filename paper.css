@@ -691,8 +691,10 @@ html[data-paper] .plcard{background:#fdf7ea!important;border-color:rgba(70,42,22
 html[data-paper] .pl-h b{color:#2a1d12!important}
 html[data-paper] .pl-h span{color:#7a6349!important}
 html[data-paper] .pl-map{background:#fffdf7!important;border-color:rgba(70,42,22,.22)!important}
-html[data-paper] .pl-eg{fill:rgba(109,31,48,.07)!important;stroke:rgba(109,31,48,.45)!important}
-html[data-paper] .pl-dot{fill:#6d1f30!important}
+html[data-paper] .pl-eg{fill:rgba(109,31,48,.09)!important;stroke:rgba(109,31,48,.72)!important;stroke-width:1!important}
+html[data-paper] .pl-sea{fill:rgba(109,31,48,.45)!important}
+html[data-paper] .pl-nile{stroke:rgba(70,110,150,.5)!important}
+html[data-paper] .pl-dot{fill:#6d1f30!important;stroke:rgba(253,247,234,.9)!important;stroke-width:.45}
 html[data-paper] .pl-dot.wish{fill:#b4703f!important}
 html[data-paper] .pl-hint{background:rgba(253,247,234,.92)!important;color:#6a5540!important}
 html[data-paper] .pl-item{background:#faf1e0!important;border-color:rgba(70,42,22,.22)!important}
