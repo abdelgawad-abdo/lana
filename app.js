@@ -603,7 +603,7 @@
       } else if (m.kind === 'voice') {
         html += '<div class="bub ' + (mine ? 'me' : 'them') + ' voice">' +
           '<button class="vplay" aria-label="شغل"><svg viewBox="0 0 24 24"><path class="ic-play" d="M8 5v14l11-7z"/></svg></button>' +
-          '<span class="vbar"><i></i></span>' +
+          '<span class="vwave"><span class="vbar"><i></i></span><canvas></canvas></span>' +
           '<span class="dur">' + ar(m.dur || 0) + '″</span>' +
           '<audio preload="none" data-path="' + esc(m.media_path || '') + '"></audio></div>';
       } else if (m.kind === 'dq') {
@@ -628,25 +628,47 @@
       var p = a.getAttribute('data-path');
       if (p && !a.src) signedUrl(p).then(function (u) { if (u) a.src = u; });
     });
-    Array.prototype.forEach.call(t.querySelectorAll('.vplay'), function (btn) {
+    Array.prototype.forEach.call(t.querySelectorAll('.bub.voice'), function (wrap) {
+      var btn = wrap.querySelector('.vplay'), a = wrap.querySelector('audio'), wv = wrap.querySelector('.vwave');
+      if (!btn || !a) return;
+      var frac = 0;
+      var paint = function () {
+        var on = !a.paused, ic = btn.querySelector('.ic-play');
+        btn.classList.toggle('on', on);
+        if (ic) ic.setAttribute('d', on ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z');
+        frac = a.duration ? (a.currentTime / a.duration) : 0;
+        paintWave(wv, frac);
+      };
       btn.addEventListener('click', function () {
-        var wrap = btn.parentNode, a = wrap.querySelector('audio'), bar = wrap.querySelector('.vbar i');
-        if (!a) return;
         if (a.paused) {
-          Array.prototype.forEach.call(t.querySelectorAll('audio'), function (x) { if (x !== a) { x.pause(); } });
+          Array.prototype.forEach.call(t.querySelectorAll('audio'), function (x) { if (x !== a) x.pause(); });
           a.play().catch(function () {});
         } else { a.pause(); }
-        var paint = function () {
-          var on = !a.paused, ic = btn.querySelector('.ic-play');
-          btn.classList.toggle('on', on);
-          if (ic) ic.setAttribute('d', on ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z');
-          bar.style.width = a.duration ? (a.currentTime / a.duration * 100) + '%' : '0%';
-        };
-        a.onplay = paint; a.onpause = paint; a.ontimeupdate = paint;
-        a.onended = function () { btn.classList.remove('on'); bar.style.width = '0%';
-          var ic2 = btn.querySelector('.ic-play'); if (ic2) ic2.setAttribute('d', 'M8 5v14l11-7z'); };
         paint();
       });
+      a.onplay = paint; a.onpause = paint; a.ontimeupdate = paint;
+      a.onloadedmetadata = paint;
+      a.onended = function () { a.currentTime = 0; paint(); };
+      /* الموجة: نجهزها في الخلفية، والخط العادي بيفضل ظاهر لحد ما تجهز */
+      var path = a.getAttribute('data-path');
+      if (path) loadWave(path).then(function (peaks) {
+        if (!peaks || !wv) return;
+        wv._peaks = peaks; wv.classList.add('ready'); paintWave(wv, frac);
+      });
+      if (wv) {
+        var seek = function (e) {
+          if (!a.duration) return;
+          var r = wv.getBoundingClientRect();
+          var f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+          a.currentTime = f * a.duration; frac = f; paintWave(wv, f);
+        };
+        wv.addEventListener('pointerdown', function (e) {
+          wv.setPointerCapture(e.pointerId); wv._drag = true; seek(e);
+        });
+        wv.addEventListener('pointermove', function (e) { if (wv._drag) seek(e); });
+        wv.addEventListener('pointerup', function (e) { wv._drag = false; try { wv.releasePointerCapture(e.pointerId); } catch (x) {} });
+        wv.addEventListener('pointercancel', function () { wv._drag = false; });
+      }
     });
     if (view === 'chat') window.scrollTo(0, document.body.scrollHeight);
   }
@@ -1684,6 +1706,69 @@
   function wireJar() {
     var b = $('#jarmomsave'); if (b) b.addEventListener('click', jarAdd);
     var i = $('#jarmomin'); if (i) i.addEventListener('keydown', function (e) { if (e.key === 'Enter') jarAdd(); });
+  }
+
+  /* ---------- الموجة الصوتية ---------- */
+  var waveCache = {}, waveCtx = null, waveJobs = {};
+  function waveColors(wv) {
+    var bub = wv.closest ? wv.closest('.bub') : null;
+    var cs = getComputedStyle(bub || wv).color || 'rgb(226,196,139)';
+    var m = cs.match(/\d+(\.\d+)?/g) || [226, 196, 139];
+    var r = m[0] | 0, g2 = (m[1] | 0), b2 = (m[2] | 0);
+    return { on: 'rgb(' + r + ',' + g2 + ',' + b2 + ')', off: 'rgba(' + r + ',' + g2 + ',' + b2 + ',0.22)' };
+  }
+  function paintWave(wv, frac) {
+    if (!wv) return;
+    var cv = wv.querySelector('canvas');
+    var peaks = wv._peaks;
+    if (!cv) return;
+    if (!peaks) return;
+    var w = cv.clientWidth || wv.clientWidth, h = cv.clientHeight || 26;
+    if (!w || !h) { if (!wv._retry) { wv._retry = requestAnimationFrame(function () { wv._retry = 0; paintWave(wv, frac); }); } return; }
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    var g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    var c = waveColors(wv), n = peaks.length, bw = 2, gap = 1;
+    var step = (w - bw) / Math.max(1, n - 1);
+    var cut = frac * w;
+    for (var i = 0; i < n; i++) {
+      var x = i * step, amp = Math.max(0.06, peaks[i]);
+      var bh = Math.max(2, amp * (h - 4));
+      g.fillStyle = (x + bw) <= cut ? c.on : c.off;
+      g.fillRect(x, (h - bh) / 2, bw, bh);
+    }
+  }
+  function loadWave(path) {
+    if (waveCache[path]) return Promise.resolve(waveCache[path]);
+    if (waveJobs[path]) return waveJobs[path];
+    var job = signedUrl(path).then(function (u) {
+      if (!u) return null;
+      return fetch(u).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+        if (!waveCtx) waveCtx = new (window.AudioContext || window.webkitAudioContext)();
+        return new Promise(function (res) {
+          var p = waveCtx.decodeAudioData(buf, function (ab) { res(ab); }, function () { res(null); });
+          if (p && p.then) p.then(function (ab) { res(ab); }).catch(function () { res(null); });
+        });
+      }).then(function (ab) {
+        if (!ab) return null;
+        var ch = ab.getChannelData(0), N = 44, block = Math.floor(ch.length / N) || 1, peaks = [];
+        for (var i = 0; i < N; i++) {
+          var s = i * block, e = Math.min(ch.length, s + block), mx = 0;
+          for (var j = s; j < e; j += 3) { var v = ch[j] < 0 ? -ch[j] : ch[j]; if (v > mx) mx = v; }
+          peaks.push(Math.min(1, mx * 1.35));
+        }
+        var top = 0; for (var k = 0; k < peaks.length; k++) if (peaks[k] > top) top = peaks[k];
+        if (top > 0) for (var q = 0; q < peaks.length; q++) peaks[q] = peaks[q] / top;
+        waveCache[path] = peaks;
+        return peaks;
+      });
+    }).catch(function () { return null; });
+    waveJobs[path] = job;
+    return job;
   }
 
   /* ---------- voice notes ---------- */
