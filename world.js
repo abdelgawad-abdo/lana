@@ -168,21 +168,29 @@
     else if (S.hunger < 26 || S.mood < 30 || S.clean < 22) st.sad = true;
     else if (S.mood > 70 && S.hunger > 55) st.happy = true;
 
-    ['is-happy', 'is-sad', 'is-sleep', 'is-eat', 'is-talk'].forEach(function (k) { c.classList.remove(k); });
+    ['is-happy', 'is-sad', 'is-sleep', 'is-eat', 'is-talk', 'is-play', 'is-groom', 'is-dress'].forEach(function (k) { c.classList.remove(k); });
     if (st.happy) c.classList.add('is-happy');
     if (st.sad) c.classList.add('is-sad');
     if (st.sleep) c.classList.add('is-sleep');
     if (st.eat) c.classList.add('is-eat');
     if (st.talk) c.classList.add('is-talk');
+    var grooming = (mode === 'brush') && !st.sleep && !st.eat;
+    var playing = !!playingNow && !st.sleep && !st.eat && !grooming;
+    var dressed = !st.sleep && !st.eat && !grooming && !playing && !st.talk &&
+      !!(S.worn && (S.worn.head || S.worn.face || S.worn.neck));
+    if (grooming) c.classList.add('is-groom');
+    if (playing) c.classList.add('is-play');
+    if (dressed) c.classList.add('is-dress');
 
-    var pose = st.sleep ? 'sleep' : st.eat ? 'eat' : st.happy ? 'happy' : st.sad ? 'sad' : 'sit';
+    var pose = st.sleep ? 'sleep' : st.eat ? 'eat' : grooming ? 'groom' : playing ? 'play'
+      : dressed ? 'dress' : st.happy ? 'happy' : st.sad ? 'sad' : 'sit';
     setPose(pose);
-    c.classList.toggle('hideworn', !!(st.sleep || st.eat));
+    c.classList.toggle('hideworn', !!(st.sleep || st.eat || grooming || playing || dressed));
     c.classList.toggle('pose-sad', !!st.sad);
   }
   var ACCBOX = {
     crown: [50, 1, 27], hat: [50, 1, 32], bow: [62, 4, 22], flower: [38, 7, 19],
-    glasses: [50, 24, 27], collar: [50, 45, 30], scarf: [50, 44, 32], stars: [50, 47, 28]
+    glasses: [50, 24, 27], collar: [50, 52, 27], scarf: [50, 51, 31], stars: [50, 50, 26]
   };
   var SLOTEL = { head: '#wornHead', face: '#wornFace', neck: '#wornNeck' };
   function accessories() {
@@ -451,7 +459,7 @@
   }
 
   /* ================= التمشيط والسنان ================= */
-  var mode = null, prog = 0, lastMove = 0;
+  var mode = null, prog = 0, lastMove = 0, playingNow = false;
   function startMode(m) {
     if (S.sleeping) { toast('كوكو نايم… صحّيه الأول'); return; }
     mode = m; prog = 0;
@@ -459,11 +467,13 @@
     if (m === 'brush') { say('امشطلي شعري بإيدك ✨', 6000); sfx.purr(); }
     else { say('افرشلي سناني… بلطف 🪥', 6000); }
     $('#cat').classList.add('is-brush');
+    if (typeof face === 'function') face();
   }
   function stopMode() {
     mode = null; prog = 0;
     $$('.dk').forEach(function (b) { b.classList.remove('on'); });
     $('#cat').classList.remove('is-brush');
+    if (typeof face === 'function') face();
   }
   function stroke() {
     if (!mode) return;
@@ -607,6 +617,8 @@
     openSheet('وقت اللعب', h);
   }
   function openGame(title, score, cls) {
+    playingNow = true;
+    if (typeof face === 'function') face();
     $('#gameTitle').textContent = title;
     $('#gameScore').textContent = score || '';
     $('#gameWrap').classList.add('on');
@@ -615,6 +627,8 @@
     $('#gameFoot').innerHTML = '';
   }
   function closeGame() {
+    playingNow = false;
+    if (typeof face === 'function') face();
     if (game && game.stop) game.stop();
     game = null;
     $('#gameWrap').classList.remove('on');
@@ -941,7 +955,7 @@
   }
 
   /* ================= المشهد الحي ================= */
-  var POSES = { sit: 'koko-sit', happy: 'koko-happy', sad: 'koko-sad', sleep: 'koko-sleep', eat: 'koko-eat' };
+  var POSES = { sit: 'koko-sit', happy: 'koko-happy', sad: 'koko-sad', sleep: 'koko-sleep', eat: 'koko-eat', play: 'koko-play', groom: 'koko-groom', dress: 'koko-dress' };
   var curPose = 'sit', dayOverride = null;
   function setPose(p) {
     if (p === curPose) return;

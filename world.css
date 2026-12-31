@@ -388,6 +388,11 @@ svg{display:block}
 @keyframes petWig{0%,100%{transform:rotate(-.9deg)}50%{transform:rotate(.9deg)}}
 .cat.is-brush .koko{animation:brushShake2 .35s ease-in-out infinite}
 @keyframes brushShake2{0%,100%{transform:translateX(-1.6px)}50%{transform:translateX(1.6px)}}
+.cat.is-play .koko{animation:playHop 1.05s ease-in-out infinite}
+@keyframes playHop{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-7px) rotate(-1.2deg)}70%{transform:translateY(-1px) rotate(1deg)}}
+.cat.is-groom .koko{animation:groomGlow 2.6s ease-in-out infinite}
+@keyframes groomGlow{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-1.5px) scale(1.006,.994)}}
+.cat.is-dress .koko{animation:kokoBreathe 5.2s ease-in-out infinite}
 .cat .worn{position:absolute;transform:translateX(-50%);pointer-events:none;display:none;
   filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));transition:opacity .2s}
 .cat.hideworn .worn{opacity:0}

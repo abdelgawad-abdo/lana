@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./system.css">
 </head>
 <body>
 
@@ -65,7 +66,11 @@
     <div class="remind hidden" id="remind"></div>
     <div class="grp" data-grp="today">
       <button class="grp-h" type="button"><span class="grp-n">النهاردة</span><span class="grp-s">سؤال النهاردة، الشاكت، وحشتيني، ومحتاجك، والمناسبات</span><span class="grp-c">7</span></button>
-      <div class="grp-b"><div class="card dqcard">
+      <div class="grp-b"><div class="card dycard" id="dycard">
+      <div class="dy-h"><span class="dy-k">يومياتنا</span><span class="dy-d" id="dyday"></span></div>
+      <div class="dy-two" id="dytwo"></div>
+      <button class="dy-btn" id="dyopen" type="button">اكتب يومك</button>
+    </div><div class="card dqcard">
       <div class="dqtop"><span class="dqk">سؤال النهاردة</span><span class="dqd" id="dqday"></span></div>
       <p class="dqq" id="dqq">…</p>
       <div id="dqbody">
@@ -127,7 +132,7 @@
       <div class="petimgwrap">
         <a class="petenter" href="./world.html" aria-label="ادخل عالم كوكو"></a>
         <span class="petbadge" id="petlevel">مستوى ١</span>
-        <img id="petimg" src="./media/pet/base.jpg" alt="">
+        <img id="petimg" src="./media/w-koko-sit.webp" alt="">
         <div class="petname">
           <b id="petname">…</b>
           <button class="ren" id="petrename">سمّوه</button>
@@ -583,6 +588,22 @@
   </div>
 </div>
 
+<div class="sheet" id="dysheet">
+  <div class="sheetbox">
+    <div class="sheet-h">يومك النهاردة</div>
+    <div class="sheet-s" id="dysub">اكتبه، وهيبان عند شوشو على طول</div>
+    <label class="dyf"><span>صحيت إمتى؟</span><input id="dywoke" type="time"></label>
+    <label class="dyf"><span>عملت إيه النهاردة؟</span><textarea id="dydid" rows="2" maxlength="400" placeholder="يومك مرّ إزاي…"></textarea></label>
+    <label class="dyf"><span>أحلى حاجة</span><input id="dybest" maxlength="140" placeholder="حاجة حلوة حصلت"></label>
+    <label class="dyf"><span>أصعب حاجة</span><input id="dyhardest" maxlength="140" placeholder="حاجة كانت تقيلة"></label>
+    <div class="dyf"><span>المزاج</span><div class="dymood" id="dymood"></div><div class="dymoodcap" id="dymoodcap"></div></div>
+    <div class="lrow">
+      <button class="primary" id="dysave" type="button">احفظ يومي</button>
+      <button id="dyclose" type="button">اقفل</button>
+    </div>
+  </div>
+</div>
+
 <div class="sheet" id="sheet">
   <div class="sheetbox">
     <div class="sheet-h" id="sheeth">إنت بتعمل إيه دلوقتي؟</div>
@@ -628,6 +649,7 @@
   };
 </script>
 <script src="./vendor/supabase.js"></script>
+<script src="./worlds.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>

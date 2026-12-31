@@ -1,0 +1,327 @@
+/* ============================================================
+   ما بينّا — نظام التصميم (طبقة فوق styles.css)
+   تُحمَّل بعد styles.css. مفيش @layer، مفيش !important.
+   كل الألوان والمسافات من التوكنز.
+   ============================================================ */
+
+/* ---------- ١) التوكنز ---------- */
+:root{
+  /* لوحة */
+  --c-wine:#3A1020; --c-wine-2:#2B0E17; --c-wine-3:#4A1024; --c-night:#160B11;
+  --c-cream:#FBF6EC; --c-cream-2:#F3E9D6;
+  --c-ink:#2A1118; --c-ink-soft:#7A6152;
+  --c-gold:#E2C48B; --c-gold-2:#CFA76B; --c-gold-3:#C9A83C; --c-gold-ink:#8A6524;
+  --c-rose:#C9576B; --c-green:#5FD08A;
+  --c-hair:rgba(226,196,139,.16); --c-hair-2:rgba(226,196,139,.28);
+  --c-hair-ink:rgba(140,106,46,.20);
+
+  /* مسافات */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-7:32px; --s-8:40px;
+
+  /* أنصاف أقطار */
+  --r-1:12px; --r-2:16px; --r-3:20px; --r-4:24px; --r-5:26px; --r-pill:999px;
+
+  /* خطوط */
+  --f-body:"Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-display:"Aref",serif; --f-num:"Amiri",serif;
+  --t-xs:10.5px; --t-s:12px; --t-m:14px; --t-l:17px; --t-xl:22px; --t-2xl:26px;
+
+  /* عمق */
+  --edge-top:inset 0 1px 0 rgba(255,255,255,.07);
+  --lift-1:var(--edge-top),0 8px 20px -12px rgba(0,0,0,.70);
+  --lift-2:var(--edge-top),0 18px 40px -18px rgba(0,0,0,.78);
+  --lift-cream:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(140,106,46,.10),0 16px 32px -20px rgba(0,0,0,.85);
+
+  /* حركة */
+  --ease:cubic-bezier(.2,0,0,1); --t-fast:140ms; --t-world:240ms;
+
+  /* ضوء دهبي */
+  --glow-gold:0 0 14px rgba(226,196,139,.38);
+  --glow-gold-soft:0 0 22px rgba(226,196,139,.20);
+}
+
+/* ربط متغيرات التطبيق القديمة بالتوكنز — كده كل styles.css بيورث النظام */
+:root{
+  --bg:var(--c-night); --bg2:var(--c-wine-2); --bg3:var(--c-wine);
+  --cream:var(--c-cream); --dim:#C3AE97;
+  --gold:var(--c-gold); --gold2:var(--c-gold-2); --rose:var(--c-rose);
+  --line:var(--c-hair); --glass:rgba(255,255,255,.045);
+}
+
+/* ---------- ٢) إحساس native ---------- */
+html,body{overscroll-behavior:none;overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{min-height:100dvh;background-color:var(--c-night)}
+button,a,.grp-h,.toolsbtn,.dk,.hud-back{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+nav,.chathead,.slimhead,.sheet-h,.grp-h,.grp-n,.grp-c,.toolsbtn,.dock,.hud,.trow b,.trow i{-webkit-user-select:none;user-select:none}
+::selection{background:rgba(226,196,139,.28);color:#fff}
+
+/* ---------- ٣) العوالم — خلفية لكل تاب ---------- */
+/* الطبقة الخلفية للعالم الحالي */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:1;
+  background-color:var(--w-base,var(--c-night));
+  background-image:var(--w-layer,none);
+  background-repeat:no-repeat;background-size:cover;
+  transition:opacity var(--t-world) var(--ease);
+}
+/* الحبيبات + الفينييت فوق الخلفية */
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  opacity:var(--w-grain,.55);
+  background-image:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px),
+    var(--w-vign,none);
+  background-size:3px 3px,3px 3px,cover;
+}
+/* طبقة الانتقال: بتشيل العالم القديم وتتلاشى، فالجديد يبان من ورا */
+#wbg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;
+  background-color:var(--w-base,var(--c-night));background-image:var(--w-layer,none);
+  background-repeat:no-repeat;background-size:cover;
+  transition:opacity var(--t-world) var(--ease)}
+#wbg.on{opacity:1;transition:none}
+
+/* البيت — نبيتي دافي وضوء من فوق زي لمبة في الأوضة */
+body[data-view="home"],#wbg[data-world="home"]{
+  --w-base:#3A1020;--w-grain:.5;
+  --w-layer:
+    radial-gradient(58% 34% at 50% -8%,rgba(255,216,164,.20) 0%,rgba(255,216,164,0) 70%),
+    radial-gradient(120% 58% at 50% -14%,#6A2138 0%,#4A1626 42%,rgba(58,16,32,0) 74%),
+    linear-gradient(180deg,rgba(58,16,32,0) 42%,#2A0C18 100%);
+  --w-vign:radial-gradient(100% 100% at 50% 40%,transparent 58%,rgba(10,5,8,.45) 100%);
+}
+/* كلامنا — أوضة بالليل، أغمق وأهدى، قراية مريحة */
+body[data-view="chat"],#wbg[data-world="chat"]{
+  --w-base:#140A10;--w-grain:.42;
+  --w-layer:
+    radial-gradient(96% 44% at 50% -12%,#2A1420 0%,rgba(20,10,16,0) 72%),
+    radial-gradient(70% 50% at 100% 20%,rgba(96,44,64,.10) 0%,rgba(20,10,16,0) 70%),
+    linear-gradient(180deg,rgba(20,10,16,0) 50%,#0C0609 100%);
+  --w-vign:radial-gradient(100% 100% at 50% 45%,transparent 62%,rgba(6,3,5,.42) 100%);
+}
+/* صورنا — معرض، بقعة ضوء ناعمة على الحيط */
+body[data-view="photos"],#wbg[data-world="photos"]{
+  --w-base:#1C0F16;--w-grain:.46;
+  --w-layer:
+    radial-gradient(52% 38% at 24% -6%,rgba(255,230,188,.18) 0%,rgba(255,230,188,0) 68%),
+    radial-gradient(90% 62% at 78% 8%,#3A222C 0%,rgba(28,15,22,0) 64%),
+    linear-gradient(180deg,rgba(28,15,22,0) 46%,#120A0F 100%);
+  --w-vign:radial-gradient(100% 100% at 40% 30%,transparent 56%,rgba(8,4,6,.5) 100%);
+}
+/* حكايتنا — أرشيف، فينييت خفيف ولمسة دهبي أقدم */
+body[data-view="story"],#wbg[data-world="story"]{
+  --w-base:#22120F;--w-grain:.6;
+  --w-layer:
+    radial-gradient(80% 50% at 50% -10%,rgba(226,196,139,.14) 0%,rgba(226,196,139,0) 66%),
+    radial-gradient(120% 70% at 50% 46%,rgba(120,64,32,.20) 0%,rgba(34,18,15,0) 72%),
+    linear-gradient(180deg,#2A1712 0%,#1A0E0C 100%);
+  --w-vign:radial-gradient(92% 92% at 50% 46%,transparent 48%,rgba(8,4,3,.58) 100%);
+}
+/* بينا — مجلس، نبيتي أعمق بحدود دهبي */
+body[data-view="us"],#wbg[data-world="us"]{
+  --w-base:#2C0A14;--w-grain:.52;
+  --w-layer:
+    radial-gradient(60% 30% at 50% -10%,rgba(255,214,170,.14) 0%,rgba(255,214,170,0) 70%),
+    radial-gradient(120% 56% at 50% -8%,#55182A 0%,rgba(44,10,20,0) 72%),
+    linear-gradient(90deg,rgba(226,196,139,.10) 0%,rgba(226,196,139,0) 14%,rgba(226,196,139,0) 86%,rgba(226,196,139,.10) 100%),
+    linear-gradient(180deg,rgba(44,10,20,0) 44%,#1D0710 100%);
+  --w-vign:radial-gradient(100% 100% at 50% 40%,transparent 60%,rgba(8,3,6,.5) 100%);
+}
+/* عالم كوكو — سينما ليل، أغمق الكل والدهبي هو الضوء الوحيد */
+body[data-view="coco"],#wbg[data-world="coco"]{
+  --w-base:#070509;--w-grain:.35;
+  --w-layer:
+    radial-gradient(46% 30% at 50% 16%,rgba(226,196,139,.12) 0%,rgba(226,196,139,0) 68%),
+    linear-gradient(180deg,#0B0710 0%,#050406 100%);
+  --w-vign:radial-gradient(80% 80% at 50% 34%,transparent 34%,rgba(2,1,3,.72) 100%);
+}
+
+/* ---------- ٤) انتقال العوالم ---------- */
+.view.on{animation:worldIn var(--t-world) var(--ease) both}
+@keyframes worldIn{
+  from{opacity:0;transform:translateY(10px) scale(.988)}
+  to{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .view.on{animation:none}
+  body::before,#wbg{transition:none}
+}
+/* مفيش فلاش أبيض بين العوالم: الخلفية دايمة تحت المحتوى */
+#app{background:transparent}
+
+/* ---------- ٥) الأسطح: كروت كريمي على نبيتي ---------- */
+/* الحيلة: جوه السطح الكريمي بنقلب التوكنز، فكل النص الداخلي بيقلب لوحده */
+.card,.hero,.bookcard,.trow{
+  --cream:var(--c-ink); --dim:var(--c-ink-soft); --gold:var(--c-gold-ink);
+  --line:var(--c-hair-ink); --gold2:#A8801F;
+  background:linear-gradient(180deg,#FFFDF8 0%,var(--c-cream) 46%,var(--c-cream-2) 100%);
+  border:1px solid var(--c-hair-ink);
+  color:var(--c-ink);
+  box-shadow:var(--lift-cream);
+}
+.card{border-radius:var(--r-4);margin-top:var(--s-3)}
+.hero{border-radius:var(--r-4);border-color:var(--c-hair-ink)}
+.bookcard{border-radius:var(--r-4)}
+.trow{border-radius:var(--r-3);border-color:var(--c-hair-ink);margin-top:var(--s-2)}
+.trow:active{transform:translateY(1px)}
+
+/* تفاصيل جوه السطح الكريمي */
+.hero-word{color:var(--c-ink);text-shadow:none}
+.hero.empty .hero-word{color:var(--c-ink-soft)}
+.hero-ic svg{stroke:var(--c-wine-3);filter:none}
+.hero-dot{background:var(--c-wine-3);box-shadow:none}
+.hero-kick{color:var(--c-gold-ink)}
+.hero-other{border-top:1px solid var(--c-hair-ink)}
+.ho-st{color:var(--c-ink)}
+.ho-nm{color:var(--c-gold-ink)}
+.ho-ago{color:var(--c-ink-soft)}
+.onudge{border-color:var(--c-hair-ink);color:var(--c-gold-ink);background:rgba(226,196,139,.10)}
+.counter .num{background:none;color:var(--c-ink);text-shadow:none}
+.counter .lbl,.counter .tick{color:var(--c-ink-soft)}
+.counter .unit{color:var(--c-gold-ink)}
+.presence{color:var(--c-ink-soft)}
+.presence .pd{background:#B9A78F}
+.presence.live{color:var(--c-ink)}
+.presence.live .pd{background:#3E8F63;box-shadow:0 0 0 4px rgba(62,143,99,.16)}
+.missnote{color:var(--c-ink)}
+.misscount{color:var(--c-ink-soft)}
+
+/* الأسطح الغامقة الباقية: عمق من غير ما يتغير شكلها */
+.sheetbox{background:linear-gradient(180deg,#2A0E1A 0%,#170A10 100%);
+  border-top:1px solid var(--c-hair-2);box-shadow:0 -22px 54px rgba(0,0,0,.58)}
+.sheet-h{font-family:var(--f-display);font-size:var(--t-xl);color:var(--c-gold);text-shadow:0 0 18px rgba(226,196,139,.16)}
+.bub.them{border:1px solid rgba(226,196,139,.12);box-shadow:var(--lift-1)}
+.bub.me{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px -14px rgba(0,0,0,.8)}
+.inot-card{box-shadow:0 26px 60px rgba(0,0,0,.72),var(--edge-top)}
+.composer{box-shadow:0 -14px 34px -18px rgba(0,0,0,.8)}
+
+/* ---------- ٦) الضوء الدهبي — على الحاجة المهمة بس ---------- */
+nav button.on svg{filter:drop-shadow(0 0 7px rgba(226,196,139,.5))}
+nav button.on span{text-shadow:0 0 14px rgba(226,196,139,.4)}
+.chathead .st.live i,.presence.live .pd{box-shadow:0 0 0 3px rgba(95,208,138,.16),0 0 12px rgba(95,208,138,.55)}
+nav .badge{box-shadow:0 0 12px rgba(201,87,107,.6),var(--edge-top)}
+.grp-c{box-shadow:0 0 16px rgba(226,196,139,.22)}
+.counter .unit{text-shadow:0 0 14px rgba(226,196,139,.28)}
+.bk-title{text-shadow:0 0 18px rgba(140,106,46,.18)}
+
+/* ---------- ٧) هيدر موحّد للخمس تابات ---------- */
+.chathead,.slimhead{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);
+  padding:var(--s-2) 2px var(--s-3);margin:0 0 var(--s-4);
+  border-bottom:1px solid rgba(226,196,139,.10);
+}
+.chathead h2,.slimhead .kick{
+  font-family:var(--f-display);font-size:var(--t-2xl);font-weight:400;line-height:1.25;
+  color:var(--c-gold);margin:0;letter-spacing:0;opacity:1;
+  text-shadow:0 0 20px rgba(226,196,139,.16);
+}
+.slimhead .hi{font-size:var(--t-s);color:var(--dim);margin-top:2px;letter-spacing:0}
+.chathead .st{font-size:var(--t-s);color:var(--dim)}
+.toolsbtn{border:1px solid var(--c-hair-2);background:rgba(255,255,255,.03);
+  box-shadow:var(--edge-top),0 8px 18px -12px rgba(0,0,0,.8);color:var(--c-gold)}
+.toolsbtn:active{transform:translateY(1px) scale(.98)}
+
+/* ---------- ٨) تاب بار ---------- */
+nav{background:rgba(14,7,11,.86);border-top:1px solid var(--c-hair);box-shadow:0 -12px 30px -18px rgba(0,0,0,.9)}
+nav button{color:var(--c-cream);opacity:.62}
+nav button.on{color:var(--c-gold);opacity:1}
+nav button.on:after{box-shadow:0 0 10px rgba(226,196,139,.6)}
+@media (min-width:1024px){
+  nav{border-top:0;border-left:1px solid var(--c-hair);background:rgba(14,7,11,.9)}
+  nav button{border-radius:var(--r-2)}
+  nav button.on{background:rgba(226,196,139,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+}
+
+/* ---------- ٩) عناوين الأقسام كبوابات ---------- */
+.grp{margin-top:var(--s-7)}
+.grp-h{padding:0 2px var(--s-2);border-bottom:1px solid var(--c-hair-2);gap:var(--s-2)}
+.grp-n{font-family:var(--f-display);font-size:var(--t-xl);color:var(--c-gold);font-weight:400;
+  text-shadow:0 0 18px rgba(226,196,139,.16)}
+.grp-s{font-size:var(--t-xs);color:var(--dim);opacity:.85}
+.grp-c{width:26px;height:26px;min-width:26px;padding:0;border-radius:50%;
+  border:1px solid rgba(226,196,139,.5);display:grid;place-items:center;
+  font-size:var(--t-xs);line-height:1;color:var(--c-gold);background:transparent}
+.grp-h:after{display:none}
+
+/* ---------- ١٠) الحالات الفاضية بزخرفة ---------- */
+.hm-empty,.ch-empty,.wl-empty,.cp-empty,.gear-empty,.bp-empty,.list-empty{
+  text-align:center;color:var(--dim);position:relative;padding-top:var(--s-4)
+}
+.hm-empty::before,.ch-empty::before,.wl-empty::before,.cp-empty::before,
+.gear-empty::before,.bp-empty::before,.list-empty::before{
+  content:"✦ ✦ ✦";display:block;font-size:var(--t-xs);letter-spacing:.5em;
+  color:var(--gold);opacity:.42;margin-bottom:var(--s-1);text-indent:.5em
+}
+
+/* ---------- ١١) تصحيحات الأسطح الكريمي ---------- */
+/* الوردي جوه الكريمي يبقى أغمق عشان يتقري */
+.card,.hero,.bookcard,.trow{--rose:#A8324A}
+/* النصوص اللي كانت مكتوبة بلون فاتح */
+.dqq{color:var(--c-ink)}
+.bk-title{color:var(--c-ink);background:none;text-shadow:none}
+.sqbtn{color:var(--c-gold-ink)}
+.sqnote,.sqstreak,.bk-sub{color:var(--c-ink-soft)}
+/* بلاطات الملخص */
+.rg .r{background:rgba(226,196,139,.12);border:1px solid var(--c-hair-ink)}
+.rg .r .n{background:none;color:var(--c-ink)}
+/* برطمان المواقف */
+.jar-lid{fill:rgba(140,106,46,.42)}
+.jar-neck{fill:rgba(140,106,46,.24)}
+.jar-glass{fill:rgba(255,255,255,.35);stroke:rgba(140,106,46,.55)}
+.jar-shine{stroke:rgba(255,255,255,.75)}
+/* الحقول جوه أي سطح كريمي */
+.card input,.card textarea,.hero input,.bookcard input,.trow input,
+.card select,.hero select{
+  background:rgba(255,255,255,.72);border:1px solid var(--c-hair-ink);
+  color:var(--c-ink);border-radius:var(--r-1);
+}
+.card input::placeholder,.card textarea::placeholder,.hero input::placeholder{color:rgba(42,17,24,.42)}
+.card input:focus,.card textarea:focus,.hero input:focus{outline:none;border-color:var(--c-gold-ink)}
+#dqin{background:rgba(255,255,255,.72);border:1px solid var(--c-hair-ink);color:var(--c-ink)}
+#dqin:focus{border-color:var(--c-gold-ink)}
+/* أزرار الحالة/الاختيار جوه الكريمي */
+.card .who button,.card .slot{border-color:var(--c-hair-ink);background:rgba(255,255,255,.5);color:var(--c-ink)}
+/* أشرطة التقدّم */
+.bud-bar{background:rgba(140,106,46,.14)}
+/* الهيدر: مسافة تحت العنوان */
+.chathead h2,.slimhead .kick{line-height:1.45}
+.slimhead .hi{margin-top:6px}
+
+
+/* ---------- ١٢) تصحيحات المراجعة البصرية ---------- */
+/* الهيدر: مساحة تنفّس فوق العنوان */
+.view{padding-top:calc(22px + var(--safe-t))}
+.chathead,.slimhead{padding-top:var(--s-3)}
+
+/* الـhero: مهم بس مش صارخ */
+.hero-face{padding:10px 0 0;min-height:50px;gap:11px}
+.hero-word{font-size:28px}
+.hero-ic svg{width:32px;height:32px}
+.hero-kick{font-size:var(--t-xs);letter-spacing:.22em}
+.hero-ago{font-size:var(--t-s);color:var(--c-ink-soft);margin-top:5px}
+.hero-head{gap:6px}
+.hero-cv{font-size:12px}
+
+/* فقاعات كلامنا: تبان فقاعة فعلاً */
+.bub.them{background:rgba(255,255,255,.10);border:1px solid rgba(226,196,139,.20);box-shadow:var(--lift-1)}
+.bub.them .t{color:rgba(246,236,221,.55)}
+
+/* الديسكتوب: النافبار عمود عايم جوه الشاشة، بعيد عن عمود المحتوى */
+@media (min-width:1024px){
+  nav{top:var(--s-4);bottom:var(--s-4);right:var(--s-4);left:auto;width:92px;
+    border-radius:var(--r-4);border:1px solid var(--c-hair);box-shadow:var(--lift-2)}
+  /* العمود يتوسّط في المساحة الفاضية: نفس المسافة من حرف الشاشة ومن النافبار */
+  #app{padding-right:calc(92px + var(--s-4));padding-left:0}
+  .composer{right:calc(92px + var(--s-4));width:calc(100% - 92px - var(--s-4));max-width:720px}
+  .jumpdown{right:calc(92px + var(--s-4) + 24px)}
+}
+
+/* ---------- ١٣) كلامنا: هيدر ثابت وثريد بيتحرك لوحده ---------- */
+#v-chat.on{display:flex;flex-direction:column;height:calc(100dvh - var(--nav-h));overflow:hidden}
+#v-chat .chathead{flex:0 0 auto}
+#v-chat #thread{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#v-chat #thread::-webkit-scrollbar{width:0}
+@media (min-width:1024px){#v-chat.on{height:100dvh}}

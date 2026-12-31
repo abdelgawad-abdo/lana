@@ -56,7 +56,19 @@
     }
     return 72;
   }
-  function inotify(o) { inotQ.push(o); pumpInot(); }
+  var inotSeen = {}, inotSeenAt = 0;
+  function inotKey(o) { return (o.t || '') + '|' + (o.b || '') + '|' + (o.view || ''); }
+  function inotify(o) {
+    var now = Date.now();
+    /* مسح الذاكرة كل ١٠ دقايق */
+    if (now - inotSeenAt > 600000) { inotSeen = {}; inotSeenAt = now; }
+    var k = inotKey(o);
+    if (inotSeen[k] && now - inotSeen[k] < 60000) return;   /* نفس الإشعار خلال دقيقة */
+    inotSeen[k] = now;
+    if (o.view && view === o.view) return;                   /* هو فاتح نفس الشاشة */
+    if (inotBusy && inotQ.length >= 2) return;               /* الطابور اتملى */
+    inotQ.push(o); pumpInot();
+  }
   function pumpInot() {
     if (inotBusy || !inotQ.length) return;
     var box = $('#inot'); if (!box) return;
@@ -411,16 +423,21 @@ function timeOf(iso) {
       .catch(function () { $('#gate').classList.remove('hidden'); });
   }
 
+  var counterTimer = null;
   function startCounter() {
-    var START = new Date(CFG.start);
+    var START = new Date(CFG.start || '2026-07-01T00:00:00');
+    if (isNaN(START.getTime())) START = new Date('2026-07-01T00:00:00');
     function upd() {
       var ms = Date.now() - START.getTime(); if (ms < 0) ms = 0;
       var d = Math.floor(ms / 86400000), rem = ms % 86400000;
       $('#days').textContent = ar(d);
       $('#tick').textContent = 'باقي ' + pad(Math.floor(rem / 3600000)) + ':' + pad(Math.floor((rem % 3600000) / 60000)) + ':' + pad(Math.floor((rem % 60000) / 1000));
     }
-    upd(); setInterval(upd, 1000);
+    upd(); clearInterval(counterTimer); counterTimer = setInterval(upd, 1000);
   }
+  /* العدّاد يشتغل من أول ما الصفحة تفتح، مش مستني الجلسة */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startCounter);
+  else startCounter();
 
   function paintGreeting() {
     var h = new Date().getHours();
@@ -745,7 +762,7 @@ function timeOf(iso) {
         wv.addEventListener('pointercancel', function () { wv._drag = false; });
       }
     });
-    if (view === 'chat') window.scrollTo(0, document.body.scrollHeight);
+    if (view === 'chat') scrollThread();
   }
 
   function renderLast() {
@@ -783,7 +800,7 @@ function timeOf(iso) {
     if (on && !el) {
       el = document.createElement('div'); el.className = 'typing';
       el.innerHTML = '<i></i><i></i><i></i>';
-      t.appendChild(el); if (view === 'chat') window.scrollTo(0, document.body.scrollHeight);
+      t.appendChild(el); if (view === 'chat') scrollThread();
     } else if (!on && el) el.remove();
   }
 
@@ -801,11 +818,15 @@ function timeOf(iso) {
     });
   }
 
+  var notifyLast = { k: '', t: 0 };
   function notify(kind, preview) {
     sb.auth.getSession().then(function (r) {
       var tok = r.data && r.data.session && r.data.session.access_token;
       if (!tok) return;
-      var payload = JSON.stringify({ kind: kind, preview: preview, silent: otherOnline });
+      var now = Date.now();
+      if (notifyLast.k === kind && now - notifyLast.t < 12000) return;
+      notifyLast.k = kind; notifyLast.t = now;
+      var payload = JSON.stringify({ kind: kind, preview: preview, silent: otherOnline, tag: 'mb-' + (kind || 'text') });
       fetch(CFG.url + '/functions/v1/notify-native', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: CFG.anon, Authorization: 'Bearer ' + tok },
@@ -827,6 +848,7 @@ function timeOf(iso) {
       if (r.error || !r.data) return;
       r.data.forEach(function (p) { if (p.id === me.id) myProfile = p; else otherProfile = p; });
       paintSlots();
+      loadDiary();
       repairPush();
       nativeRegister();
       paintSpotify();
@@ -910,8 +932,87 @@ function timeOf(iso) {
     toast(g('سألتها، هيوصلها إشعار', 'سألته، هيوصل إشعار'));
   }
 
+  /* ---------- يومياتنا ---------- */
+  var dyRows = [], dyMood = 0;
+  var DY_MOODS = ['تعبان', 'مش أحسن', 'عادي', 'حلو', 'مبسوط'];
+  function dyDay() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dyFind(mine) {
+    for (var i = 0; i < dyRows.length; i++) {
+      var r = dyRows[i];
+      if (mine ? r.uid === me.id : r.uid !== me.id) return r;
+    }
+    return null;
+  }
+  function loadDiary() {
+    if (!me) return;
+    sb.from('diary').select('uid,day,woke_at,did,best,hardest,mood').eq('day', dyDay()).then(function (r) {
+      if (r.error) return;
+      dyRows = r.data || [];
+      paintDiary();
+    });
+  }
+  function dyCell(row, label, isMe) {
+    var m = row && row.mood ? DY_MOODS[row.mood - 1] : '';
+    var t = row ? (row.best || row.did || '') : '';
+    return '<div class="dy-p' + (isMe ? ' me' : '') + '">' +
+      '<div class="n">' + label + '</div>' +
+      (row ? ((m ? '<div class="m">' + m + '</div>' : '') + (t ? '<div class="t">' + esc(t) + '</div>' : ''))
+           : '<div class="e">' + (isMe ? 'لسه مكتبتش يومك' : 'لسه مكتبش') + '</div>') +
+      '</div>';
+  }
+  function paintDiary() {
+    var el = $('#dytwo'); if (!el) return;
+    var dl = $('#dyday');
+    if (dl) dl.textContent = new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+    var mine = dyFind(true), theirs = dyFind(false);
+    el.innerHTML = dyCell(mine, 'إنت', true) + dyCell(theirs, NAMES[other] || 'شوشو', false);
+    var btn = $('#dyopen'); if (btn) btn.textContent = mine ? 'عدّل يومك' : 'اكتب يومك';
+  }
+  function paintMoods() {
+    var g = $('#dymood'); if (!g) return;
+    var h = '';
+    DY_MOODS.forEach(function (m, i) {
+      h += '<button type="button" data-m="' + (i + 1) + '" class="' + (dyMood === i + 1 ? 'on' : '') + '" aria-label="' + m + '"><i></i></button>';
+    });
+    g.innerHTML = h;
+    var cap = $('#dymoodcap');
+    if (cap) cap.textContent = dyMood ? DY_MOODS[dyMood - 1] : 'اختار مزاجك';
+    Array.prototype.forEach.call(g.querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () { dyMood = Number(b.getAttribute('data-m')); paintMoods(); });
+    });
+  }
+  function openDiary() {
+    var row = dyFind(true);
+    dyMood = row && row.mood ? row.mood : 0;
+    $('#dywoke').value = (row && row.woke_at) || '';
+    $('#dydid').value = (row && row.did) || '';
+    $('#dybest').value = (row && row.best) || '';
+    $('#dyhardest').value = (row && row.hardest) || '';
+    var sub = $('#dysub');
+    if (sub) sub.textContent = row ? 'عدّل يومك، والتعديل هيبان عند ' + (NAMES[other] || 'شوشو')
+                                   : 'اكتبه، وهيبان عند ' + (NAMES[other] || 'شوشو') + ' على طول';
+    paintMoods();
+    $('#dysheet').classList.add('on');
+  }
+  function closeDiary() { $('#dysheet').classList.remove('on'); }
+  function saveDiary() {
+    var woke = ($('#dywoke').value || '').trim() || null;
+    var did = ($('#dydid').value || '').trim() || null;
+    var best = ($('#dybest').value || '').trim() || null;
+    var hardest = ($('#dyhardest').value || '').trim() || null;
+    if (!woke && !did && !best && !hardest && !dyMood) { toast('اكتب حاجة الأول'); return; }
+    var row = { uid: me.id, day: dyDay(), woke_at: woke, did: did, best: best, hardest: hardest, mood: dyMood || null };
+    closeDiary();
+    sb.from('diary').upsert(row, { onConflict: 'uid,day' }).then(function (r) {
+      if (r.error) { toast('اليومية مبعتتش، جرّب تاني'); return; }
+      toast('يومك اتسجل ✦');
+      loadDiary();
+    });
+  }
+
   /* ---------- pet ---------- */
   var petRow = null, petFaceShown = '';
+  var PETFRAME = { base: 'sit', happy: 'happy', sad: 'sad', eat: 'eat', play: 'play' };
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   function petCalc(p) {
@@ -939,7 +1040,7 @@ function timeOf(iso) {
     if (st.face !== petFaceShown) {
       var img = $('#petimg');
       img.style.opacity = '0.25';
-      setTimeout(function () { img.src = './media/pet/' + st.face + '.jpg'; img.style.opacity = '1'; }, 120);
+      setTimeout(function () { img.src = './media/w-koko-' + (PETFRAME[st.face] || 'sit') + '.webp'; img.style.opacity = '1'; }, 120);
       petFaceShown = st.face;
     }
     $('#petlevel').textContent = 'مستوى ' + ar(petRow.level || 1);
@@ -3257,17 +3358,24 @@ function timeOf(iso) {
     });
   }
 
+  function scrollThread() {
+    var t = document.getElementById('thread');
+    if (t) t.scrollTop = t.scrollHeight;
+  }
+
   function go(v) {
     view = v;
+    document.body.dataset.view = v;
+    if (window.LW) window.LW.switchWorld(v);
     Array.prototype.forEach.call(document.querySelectorAll('.view'), function (s) {
       s.classList.toggle('on', s.id === 'v-' + v);
     });
     Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-view') === v);
     });
-    if (v === 'chat') setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 40);
+    if (v === 'chat') setTimeout(scrollThread, 40);
     $('#composer').classList.toggle('on', v === 'chat');
-    if (v === 'chat') { markRead(); paintBadge(); setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 60); }
+    if (v === 'chat') { markRead(); paintBadge(); setTimeout(scrollThread, 60); }
     else window.scrollTo(0, 0);
   }
 
@@ -3883,6 +3991,9 @@ function timeOf(iso) {
     $('#petrename').addEventListener('click', petRename);
     $('#sqbtn').addEventListener('click', squeeze);
     $('#dqsend').addEventListener('click', saveDq);
+    $('#dyopen').addEventListener('click', openDiary);
+    $('#dysave').addEventListener('click', saveDiary);
+    $('#dyclose').addEventListener('click', closeDiary);
     $('#photoadd').addEventListener('click', function () { $('#photofile').click(); });
     $('#photofile').addEventListener('change', function (e) { uploadPhotos(e.target.files); });
     $('#linesave').addEventListener('click', saveLine);
