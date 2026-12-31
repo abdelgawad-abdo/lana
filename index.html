@@ -294,8 +294,11 @@
 
   <section class="view" id="v-us">
     <div class="chathead"><h2>بينا</h2><div class="st"><span>حاجات مكتوبة ومسكّرة</span></div></div>
+    
 
-    <div class="card gearcard" id="gear">
+    <div class="grp" data-grp="wedding">
+      <button class="grp-h" type="button"><span class="grp-n">تجهيز الجواز</span><span class="grp-s">الحاجة، الميزانية، المعازيم، والأسئلة</span><span class="grp-c">4</span></button>
+      <div class="grp-b"><div class="card gearcard" id="gear">
       <div class="gear-h">
         <b>قايمة الجهاز</b>
         <span class="gear-tot" id="geartot">0 ج.م</span>
@@ -307,9 +310,7 @@
         <button class="gwho on" id="gearwho" data-who="abouda">عبوده</button>
         <button class="gadd" id="gearadd">+</button>
       </div>
-    </div>
-
-    <div class="card budcard" id="budget">
+    </div><div class="card budcard" id="budget">
       <div class="bud-h">
         <b>ميزانية الفرح</b>
         <button class="bud-goal" id="budgoal" type="button">السقف: —</button>
@@ -332,9 +333,7 @@
           <button id="pigadd" type="button">حوش</button>
         </div>
       </div>
-    </div>
-
-    <div class="card guestcard" id="guests">
+    </div><div class="card guestcard" id="guests">
       <div class="gst-h"><b>المعازيم</b></div>
       <div class="gst-nums">
         <span><i>المدعوين</i><b id="gstall">0</b></span>
@@ -348,9 +347,7 @@
         <button class="gside on" id="gstside" data-side="abouda">عبوده</button>
         <button class="gstadd" id="gstadd" type="button">+</button>
       </div>
-    </div>
-
-    <div class="card qcard" id="questions">
+    </div><div class="card qcard" id="questions">
       <div class="q-h"><b>أسئلة قبل الجواز</b><span id="qprog"></span></div>
       <div class="q-tabs" id="qtabs">
         <button class="qtab on" data-cat="money" type="button">الفلوس</button>
@@ -360,17 +357,19 @@
       </div>
       <div class="q-list" id="qlist"></div>
     </div>
+      </div>
+    </div>
 
-    <div class="card qzcard" id="quiz">
+    <div class="grp" data-grp="play">
+      <button class="grp-h" type="button"><span class="grp-n">نتعرف ونلعب</span><span class="grp-s">أسئلة، كوبونات، عجلة، أفلام، تحدي، ورسمة</span><span class="grp-c">6</span></button>
+      <div class="grp-b"><div class="card qzcard" id="quiz">
       <div class="qz-h"><b>تعرفني قد إيه؟</b><span id="qzscore"></span></div>
       <div class="qz-body" id="qzbody"></div>
-    </div>
-    <div class="card cpcard" id="coupons">
+    </div><div class="card cpcard" id="coupons">
       <div class="cp-h"><b>كوبونات الحب</b><span id="cpcount"></span></div>
       <div class="cp-list" id="cplist"></div>
       <button class="cp-new" id="cpnew" type="button">كوبون جديد</button>
-    </div>
-    <div class="card whcard" id="wheel">
+    </div><div class="card whcard" id="wheel">
       <div class="wh-h"><b>العجلة</b><span id="whnote">لف وخلّي النصيب يختار</span></div>
       <div class="wh-tabs" id="whtabs">
         <button class="whtab on" data-wh="food" type="button">هناكل إيه؟</button>
@@ -423,8 +422,7 @@
       </div>
       <div class="wh-res" id="whres"></div>
       <button class="wh-go" id="whgo" type="button">لُف العجلة</button>
-    </div>
-    <div class="card wlcard" id="watch">
+    </div><div class="card wlcard" id="watch">
       <div class="wl-h"><b>هنشوف إيه؟</b><span id="wlcount"></span></div>
       <div class="wl-list" id="wllist"></div>
       <div class="wl-add">
@@ -435,13 +433,11 @@
         </div>
         <button class="wl-send" id="wlsend" type="button">ضيف للقايمة</button>
       </div>
-    </div>
-    <div class="card chcard" id="challenge">
+    </div><div class="card chcard" id="challenge">
       <div class="ch-h"><b>تحدي الأسبوع</b><span id="chweek"></span></div>
       <div class="ch-body" id="chbody"></div>
       <button class="ch-new" id="chnew" type="button">تحدي جديد</button>
-    </div>
-    <div class="card drcard" id="draw">
+    </div><div class="card drcard" id="draw">
       <div class="dr-h"><b>رسمتنا</b><span id="drnote">خلّينا نرسم</span></div>
       <div class="dr-wrap"><canvas class="dr-canvas" id="drcv" width="640" height="420"></canvas></div>
       <div class="dr-tools">
@@ -463,12 +459,15 @@
         </div>
       </div>
     </div>
+      </div>
+    </div>
 
-    <div class="card trcard" id="truce">
+    <div class="grp" data-grp="day">
+      <button class="grp-h" type="button"><span class="grp-n">يومنا</span><span class="grp-s">هدنة، بيتنا، وأماكننا</span><span class="grp-c">3</span></button>
+      <div class="grp-b"><div class="card trcard" id="truce">
       <div class="tr-h"><b>هدنة</b><span id="trnote"></span></div>
       <div class="tr-body" id="trbody"></div>
-    </div>
-    <div class="card hmcard" id="home">
+    </div><div class="card hmcard" id="home">
       <div class="hm-h"><b>بيتنا</b><span id="hmcount"></span></div>
       <div class="hm-tabs" id="hmtabs">
         <button class="hmtab on" data-hm="supply" type="button">طلبات البيت</button>
@@ -480,8 +479,7 @@
         <input class="hm-in" id="hmin" type="text" maxlength="70" placeholder="ضيف حاجة" autocomplete="off">
         <button class="hm-send" id="hmsend" type="button">ضيف</button>
       </div>
-    </div>
-    <div class="card plcard" id="places">
+    </div><div class="card plcard" id="places">
       <div class="pl-h"><b>أماكننا</b><span id="plcount"></span></div>
       <div class="pl-mapwrap">
         <svg class="pl-map" id="plmap" viewBox="0 0 99.2 97.6" aria-label="خريطة مصر">
@@ -500,8 +498,12 @@
         <button class="pladd" id="pladd" type="button">+</button>
       </div>
     </div>
+      </div>
+    </div>
 
-    <div class="radio" id="radiocard">
+    <div class="grp" data-grp="memory">
+      <button class="grp-h" type="button"><span class="grp-n">حاجاتنا</span><span class="grp-s">راديو، كبسولة، كوتشينة، برطمان، والقوايم</span><span class="grp-c">9</span></button>
+      <div class="grp-b"><div class="radio" id="radiocard">
       <div class="rtop">
         <span class="rk">راديو ما بينّا</span>
         <span class="rlive" id="radiolive"></span>
@@ -517,9 +519,7 @@
         </div>
       </div>
       <div class="rbar"><i id="radiobar"></i></div>
-    </div>
-
-    <div class="spcard" id="spotcard">
+    </div><div class="spcard" id="spotcard">
       <div class="spmini">
         <img class="spimg" id="spimg" alt="" loading="lazy"
           src="https://mosaic.scdn.co/300/ab67616d00001e021b0c3f867eafb986687887eaab67616d00001e0264140dacbf0ad9a9ad391985ab67616d00001e0287cc9e01824d40ac97af1c92ab67616d00001e02b3477eded7fbaf4c48b2ff02">
@@ -528,15 +528,7 @@
       </div>
       <ol class="splist" id="splist"></ol>
       <audio id="spaudio" preload="metadata"></audio>
-    </div>
-
-    <h2 class="sec">افتح لما</h2>
-    <p class="sub2" style="margin:0 4px 10px">رسايل مسكّرة، كل واحدة لوقت معيّن.</p>
-    <div id="letters"></div>
-    <h2 class="sec">كبسولة الزمن</h2>
-    <div id="capsule"></div>
-    <h2 class="sec">كوتشينة المواقف</h2>
-    <div class="deckwrap">
+    </div><div id="letters"></div><div id="capsule"></div><div class="deckwrap">
       <div class="deckcard" id="deckcard">
         <div class="dt" id="decktitle">اسحب موقف</div>
         <div class="db" id="deckbody">كل موقف فيه سطر واحد يعمل الفرق.</div>
@@ -545,35 +537,27 @@
         <button class="primary" id="deckdraw">اسحب</button>
         <button id="decksend">ابعتهالي</button>
       </div>
-    </div>
-
-    <h2 class="sec">جرة الأسئلة</h2>
-    <div class="card jarcard">
+    </div><div class="card jarcard">
       <div class="jartop"><span class="jark">اسحب سؤال</span><button class="jardraw" id="jardraw">سحب</button></div>
       <p class="jarq" id="jarq">لسه مسحبتوش سؤال. دوس سحب.</p>
       <div id="jaranswers" class="dqans"></div>
       <textarea id="jarin" rows="2" placeholder="إجابتك…"></textarea>
       <button class="dqsend" id="jarsend">احفظ إجابتك</button>
       <p class="dqlock" id="jarlock"></p>
-    </div>
-
-    <h2 class="sec">قعدة صفا</h2>
-    <div class="card jarcard">
+    </div><div class="card jarcard">
       <p class="jarq" id="safaq" style="font-size:15px">خمس أسئلة، واحدة ورا التانية، تقعدوا وتسيبوا الدنيا برة.</p>
       <button class="dqsend" id="safastart">نبدأ قعدة صفا</button>
       <div id="safalist" class="safalist"></div>
-    </div>
-
-    <h2 class="sec">نفسنا فيها</h2>
-    <div class="listcard">
+    </div><div class="listcard">
       <div id="wishlist" class="listbody"></div>
       <div class="addrow"><input id="wishin" placeholder="نفسنا في…" maxlength="70"><button id="wishadd">زوّد</button></div>
-    </div>
-    <h2 class="sec">اللي علينا</h2>
-    <div class="listcard">
+    </div><div class="listcard">
       <div id="todolist" class="listbody"></div>
       <div class="addrow"><input id="todoin" placeholder="حاجة لازم نعملها…" maxlength="70"><button id="todoadd">زوّد</button></div>
     </div>
+      </div>
+    </div>
+
 
 
     <div style="height:20px"></div>
