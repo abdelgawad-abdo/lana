@@ -393,6 +393,7 @@
         wireWheel();
         wlLoad();
         chLoad();
+        wireDraw();
         live();
         touchSeen();
         initPush();
@@ -548,6 +549,12 @@
         }
       }],
       ['story', function () { loadStory(); loadMoments(); loadOnThisDay(); }],
+      ['strokes', function (p) {
+        if (p && p.eventType === 'INSERT' && p.new && p.new.by_who && p.new.by_who !== me.who) {
+          drCache.push(p.new);
+          var cv = drCv(); if (cv) drDrawStroke(p.new, cv.getContext('2d'));
+        }
+      }],
       ['coupons', function (p) {
         loadCoupons();
         if (p && p.new && p.new.from_who && p.new.from_who !== me.who) {
@@ -2362,6 +2369,111 @@
       .catch(function () { chBusy = false; });
   }
 
+  /* ---------- رسمتنا ---------- */
+  var drColor = '#6d1f30', drW = 4, drEr = false, drDrawing = false, drPts = [], drCache = [], drClearAsk = false;
+  function drCv() { return $('#drcv'); }
+  function drPt(e) {
+    var cv = drCv(); if (!cv) return [0, 0];
+    var r = cv.getBoundingClientRect();
+    return [Math.round((e.clientX - r.left) / r.width * 640), Math.round((e.clientY - r.top) / r.height * 420)];
+  }
+  function drDrawStroke(s, ctx) {
+    var g = ctx || (drCv() && drCv().getContext('2d'));
+    if (!g || !s.path || !s.path.length) return;
+    g.strokeStyle = s.color || '#6d1f30';
+    g.lineWidth = s.w || 4;
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(s.path[0][0], s.path[0][1]);
+    for (var i = 1; i < s.path.length; i++) g.lineTo(s.path[i][0], s.path[i][1]);
+    g.stroke();
+  }
+  function drClearCanvas() {
+    var cv = drCv(); if (!cv) return;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#fdf7ea'; g.fillRect(0, 0, cv.width, cv.height);
+  }
+  function drRepaint() {
+    drClearCanvas();
+    var g = drCv().getContext('2d');
+    drCache.forEach(function (s) { drDrawStroke(s, g); });
+  }
+  function drLoad() {
+    sb.from('strokes').select('id,path,color,w,by_who').order('created_at', { ascending: true }).limit(300)
+      .then(function (res) { drCache = res.data || []; drRepaint(); })
+      .catch(function () {});
+  }
+  function drSetTools() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-drc]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-drc') === drColor && !drEr);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-drw]'), function (b) {
+      b.classList.toggle('on', +b.getAttribute('data-drw') === drW);
+    });
+    var er = $('#drer'); if (er) er.classList.toggle('on', drEr);
+  }
+  function wireDraw() {
+    var cv = drCv(); if (!cv) return;
+    drClearCanvas();
+    drLoad();
+    cv.onpointerdown = function (e) {
+      e.preventDefault();
+      try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+      drDrawing = true; drPts = [drPt(e)];
+    };
+    cv.onpointermove = function (e) {
+      if (!drDrawing) return;
+      e.preventDefault();
+      var p = drPt(e);
+      var last = drPts[drPts.length - 1];
+      if (Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) < 2) return;
+      drPts.push(p);
+      var g = cv.getContext('2d');
+      drDrawStroke({ path: [last, p], color: drEr ? '#fdf7ea' : drColor, w: drEr ? 22 : drW }, g);
+    };
+    cv.onpointerup = cv.onpointercancel = function () {
+      if (!drDrawing) return;
+      drDrawing = false;
+      if (drPts.length < 2) { drPts = []; return; }
+      var s = { path: drPts.slice(), color: drEr ? '#fdf7ea' : drColor, w: drEr ? 22 : drW, by_who: me.who };
+      drPts = [];
+      sb.from('strokes').insert(s).select().then(function (res) {
+        var row = (res.data || [])[0];
+        if (row) drCache.push(row);
+      }).catch(function () {});
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-drc]'), function (b) {
+      b.onclick = function () { drColor = b.getAttribute('data-drc'); drEr = false; drSetTools(); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-drw]'), function (b) {
+      b.onclick = function () { drW = +b.getAttribute('data-drw'); drEr = false; drSetTools(); };
+    });
+    var er = $('#drer');
+    if (er) er.onclick = function () { drEr = !drEr; drSetTools(); };
+    var un = $('#drun');
+    if (un) un.onclick = function () {
+      var mine = drCache.filter(function (s) { return s.by_who === me.who; });
+      var last = mine[mine.length - 1];
+      if (!last) return;
+      sb.from('strokes').delete().eq('id', last.id).then(function () {
+        drCache = drCache.filter(function (s) { return s.id !== last.id; });
+        drRepaint();
+      }).catch(function () {});
+    };
+    var cl = $('#drcl');
+    if (cl) cl.onclick = function () {
+      if (!drClearAsk) {
+        drClearAsk = true; cl.textContent = 'متأكد؟ دوس تاني';
+        setTimeout(function () { drClearAsk = false; cl.textContent = 'امسح الكل'; }, 3500);
+        return;
+      }
+      drClearAsk = false; cl.textContent = 'امسح الكل';
+      sb.from('strokes').delete().neq('id', '00000000-0000-0000-0000-000000000000').then(function () {
+        drCache = []; drRepaint();
+      }).catch(function () {});
+    };
+    drSetTools();
+  }
   /* ---------- الموجة الصوتية ---------- */
   var waveCache = {}, waveCtx = null, waveJobs = {};
   function waveColors(wv) {
