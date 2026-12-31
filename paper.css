@@ -819,3 +819,25 @@ html[data-paper] .wlk{color:#7a6349!important;border-color:rgba(70,42,22,.2)!imp
 html[data-paper] .wlk.on{color:#fdf7ea!important;background:#6d1f30!important;border-color:#6d1f30!important}
 html[data-paper] .wl-send{color:#fdf7ea!important;background:#6d1f30!important;border-color:#6d1f30!important}
 html[data-paper] .wl-empty{color:#7a6349!important}
+html[data-paper] .chcard{background:#fdf7ea!important;border-color:rgba(70,42,22,.2)!important}
+html[data-paper] .ch-h b{color:#2a1d12!important}
+html[data-paper] .ch-h span{color:#7a6349!important}
+html[data-paper] .ch-title{color:#2a1d12!important}
+html[data-paper] .ch-sub{color:#7a6349!important}
+html[data-paper] .ch-plabel{color:#6d1f30!important}
+html[data-paper] .ch-plabel span{color:#9c8a70!important}
+html[data-paper] .ch-day{border-color:rgba(70,42,22,.22)!important;background:#fffdf7!important;color:#9c8a70!important}
+html[data-paper] .ch-day.on{background:#6d1f30!important;border-color:#6d1f30!important;color:#fdf7ea!important}
+html[data-paper] .ch-day.today{box-shadow:0 0 0 2px rgba(109,31,48,.75)!important;border-color:rgba(109,31,48,.75)!important}
+html[data-paper] .ch-day.today:after{background:#6d1f30!important}
+html[data-paper] .ch-day.on.today:after{background:#fdf7ea!important}
+html[data-paper] .ch-tot{color:#6d1f30!important}
+html[data-paper] .ch-new{color:#6d1f30!important;border-color:rgba(109,31,48,.35)!important;background:#fffdf7!important}
+html[data-paper] .ch-empty{color:#7a6349!important}
+html[data-paper] .ch-pick{background:#fffdf7!important;border-color:rgba(70,42,22,.2)!important}
+html[data-paper] .ch-pickh b{color:#2a1d12!important}
+html[data-paper] .ch-x{color:#6d1f30!important;border-color:rgba(109,31,48,.3)!important}
+html[data-paper] .ch-idea{color:#2a1d12!important;border-color:rgba(70,42,22,.28)!important;background:#fffdf7!important}
+html[data-paper] .ch-idea.on{background:#6d1f30!important;border-color:#6d1f30!important;color:#fdf7ea!important}
+html[data-paper] .ch-own input{color:#2a1d12!important;border-color:rgba(70,42,22,.25)!important;background:#fdf7ea!important}
+html[data-paper] .ch-send{color:#fdf7ea!important;background:#6d1f30!important;border-color:#6d1f30!important}
