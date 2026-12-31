@@ -1,0 +1,65 @@
+/* ============================================================
+   عالم كوكو — سينما ليل: أغمق الكل، والدهبي هو الضوء الوحيد
+   طبقة فوق world.css. مفيش !important.
+   ============================================================ */
+:root{
+  --k-ink:#07050A; --k-ink-2:#0C0910; --k-hair:rgba(226,196,139,.14);
+  --k-hair-2:rgba(226,196,139,.26);
+  --k-lift:inset 0 1px 0 rgba(255,255,255,.05),0 10px 26px -16px rgba(0,0,0,.9);
+  --k-glow:0 0 16px rgba(226,196,139,.35);
+  --bg:#07050A; --bg2:#0C0910;
+}
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+*{-webkit-tap-highlight-color:transparent}
+.hud,.dock,.gauge,.hud-back,.hud-snd,.hud-coins{-webkit-user-select:none;user-select:none}
+button,a,.dk,.hud-back,.hs,.hs-win{touch-action:manipulation}
+
+/* الخلفية: ليل سينما، ضوء دهبي واحد ورا القطة */
+body{
+  background-color:var(--k-ink);
+  background-image:
+    radial-gradient(52% 34% at 50% 62%,rgba(226,196,139,.10) 0%,rgba(226,196,139,0) 70%),
+    radial-gradient(80% 50% at 50% -6%,rgba(226,196,139,.07) 0%,rgba(226,196,139,0) 66%),
+    linear-gradient(180deg,#0C0910 0%,#050407 100%);
+  background-attachment:fixed;
+}
+/* فينييت على حواف المسرح */
+.stage::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+  background:radial-gradient(78% 78% at 50% 46%,transparent 38%,rgba(3,2,5,.72) 100%);
+}
+
+/* الهيدر: زجاج أغمق وحد دهبي رفيع */
+.hud{padding-bottom:8px;border-bottom:1px solid var(--k-hair)}
+.hud-back,.hud-snd{background:rgba(8,6,11,.72);border:1px solid var(--k-hair-2);box-shadow:var(--k-lift)}
+.hud-who b{color:#FBF3E4;text-shadow:0 0 18px rgba(226,196,139,.28)}
+.hud-lvl{background:rgba(226,196,139,.08);border-color:var(--k-hair-2)}
+.hud-coins{background:rgba(8,6,11,.72);border-color:var(--k-hair-2);box-shadow:var(--k-lift)}
+
+/* المقاييس: بلاطات غامقة بعمق */
+.gauges{gap:7px}
+.gauge{
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+  border:1px solid var(--k-hair);border-radius:14px;padding:6px 4px 7px;
+  box-shadow:var(--k-lift);
+}
+.gauge .gtr{background:rgba(226,196,139,.10);border-radius:999px;overflow:hidden}
+.gauge .gtr i{box-shadow:0 0 10px rgba(226,196,139,.35)}
+
+/* شريط الأوامر: أغمق، دهبي هو الضوء */
+.dock{
+  background:linear-gradient(180deg,rgba(7,5,10,.55),rgba(5,4,7,.97) 42%);
+  border-top:1px solid var(--k-hair);backdrop-filter:blur(16px);
+}
+.dk{
+  border:1px solid var(--k-hair);border-radius:15px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01));
+  box-shadow:var(--k-lift);
+}
+.dk:active{transform:scale(.965);border-color:var(--k-hair-2);box-shadow:var(--k-glow)}
+.dk i svg{filter:drop-shadow(0 0 6px rgba(226,196,139,.35))}
+.dk span{color:#D9C9B4}
+.dock-row.big .dk{border-color:var(--k-hair-2)}
+
+/* فقاعة الكلام */
+.bubble{box-shadow:var(--k-lift),0 0 24px rgba(0,0,0,.6)}

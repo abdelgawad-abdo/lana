@@ -56,7 +56,19 @@
     }
     return 72;
   }
-  function inotify(o) { inotQ.push(o); pumpInot(); }
+  var inotSeen = {}, inotSeenAt = 0;
+  function inotKey(o) { return (o.t || '') + '|' + (o.b || '') + '|' + (o.view || ''); }
+  function inotify(o) {
+    var now = Date.now();
+    /* مسح الذاكرة كل ١٠ دقايق */
+    if (now - inotSeenAt > 600000) { inotSeen = {}; inotSeenAt = now; }
+    var k = inotKey(o);
+    if (inotSeen[k] && now - inotSeen[k] < 60000) return;   /* نفس الإشعار خلال دقيقة */
+    inotSeen[k] = now;
+    if (o.view && view === o.view) return;                   /* هو فاتح نفس الشاشة */
+    if (inotBusy && inotQ.length >= 2) return;               /* الطابور اتملى */
+    inotQ.push(o); pumpInot();
+  }
   function pumpInot() {
     if (inotBusy || !inotQ.length) return;
     var box = $('#inot'); if (!box) return;
@@ -411,16 +423,21 @@ function timeOf(iso) {
       .catch(function () { $('#gate').classList.remove('hidden'); });
   }
 
+  var counterTimer = null;
   function startCounter() {
-    var START = new Date(CFG.start);
+    var START = new Date(CFG.start || '2026-07-01T00:00:00');
+    if (isNaN(START.getTime())) START = new Date('2026-07-01T00:00:00');
     function upd() {
       var ms = Date.now() - START.getTime(); if (ms < 0) ms = 0;
       var d = Math.floor(ms / 86400000), rem = ms % 86400000;
       $('#days').textContent = ar(d);
       $('#tick').textContent = 'باقي ' + pad(Math.floor(rem / 3600000)) + ':' + pad(Math.floor((rem % 3600000) / 60000)) + ':' + pad(Math.floor((rem % 60000) / 1000));
     }
-    upd(); setInterval(upd, 1000);
+    upd(); clearInterval(counterTimer); counterTimer = setInterval(upd, 1000);
   }
+  /* العدّاد يشتغل من أول ما الصفحة تفتح، مش مستني الجلسة */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startCounter);
+  else startCounter();
 
   function paintGreeting() {
     var h = new Date().getHours();
@@ -745,7 +762,7 @@ function timeOf(iso) {
         wv.addEventListener('pointercancel', function () { wv._drag = false; });
       }
     });
-    if (view === 'chat') window.scrollTo(0, document.body.scrollHeight);
+    if (view === 'chat') scrollThread();
   }
 
   function renderLast() {
@@ -783,7 +800,7 @@ function timeOf(iso) {
     if (on && !el) {
       el = document.createElement('div'); el.className = 'typing';
       el.innerHTML = '<i></i><i></i><i></i>';
-      t.appendChild(el); if (view === 'chat') window.scrollTo(0, document.body.scrollHeight);
+      t.appendChild(el); if (view === 'chat') scrollThread();
     } else if (!on && el) el.remove();
   }
 
@@ -801,11 +818,15 @@ function timeOf(iso) {
     });
   }
 
+  var notifyLast = { k: '', t: 0 };
   function notify(kind, preview) {
     sb.auth.getSession().then(function (r) {
       var tok = r.data && r.data.session && r.data.session.access_token;
       if (!tok) return;
-      var payload = JSON.stringify({ kind: kind, preview: preview, silent: otherOnline });
+      var now = Date.now();
+      if (notifyLast.k === kind && now - notifyLast.t < 12000) return;
+      notifyLast.k = kind; notifyLast.t = now;
+      var payload = JSON.stringify({ kind: kind, preview: preview, silent: otherOnline, tag: 'mb-' + (kind || 'text') });
       fetch(CFG.url + '/functions/v1/notify-native', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: CFG.anon, Authorization: 'Bearer ' + tok },
@@ -3257,17 +3278,24 @@ function timeOf(iso) {
     });
   }
 
+  function scrollThread() {
+    var t = document.getElementById('thread');
+    if (t) t.scrollTop = t.scrollHeight;
+  }
+
   function go(v) {
     view = v;
+    document.body.dataset.view = v;
+    if (window.LW) window.LW.switchWorld(v);
     Array.prototype.forEach.call(document.querySelectorAll('.view'), function (s) {
       s.classList.toggle('on', s.id === 'v-' + v);
     });
     Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-view') === v);
     });
-    if (v === 'chat') setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 40);
+    if (v === 'chat') setTimeout(scrollThread, 40);
     $('#composer').classList.toggle('on', v === 'chat');
-    if (v === 'chat') { markRead(); paintBadge(); setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 60); }
+    if (v === 'chat') { markRead(); paintBadge(); setTimeout(scrollThread, 60); }
     else window.scrollTo(0, 0);
   }
 
