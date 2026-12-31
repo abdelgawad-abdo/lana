@@ -175,26 +175,29 @@
     if (st.eat) c.classList.add('is-eat');
     if (st.talk) c.classList.add('is-talk');
 
-    var sp = $('#sleepPose'), cr = $('#catRoot');
-    if (st.sleep) { sp.style.display = ''; cr.style.display = 'none'; }
-    else { sp.style.display = 'none'; cr.style.display = ''; }
-    var eyesNormal = $('#eyesNormal'), eyesHappy = $('#eyesHappy'), eyesClosed = $('#eyesClosed');
-    var mouthOpen = $('#mouthOpen'), mouthClosed = $('#mouthClosed'), brows = $('#browsSad');
-    eyesNormal.style.display = 'none'; eyesHappy.style.display = 'none'; eyesClosed.style.display = 'none';
-    brows.style.display = 'none';
-    if (st.sleep) eyesClosed.style.display = '';
-    else if (st.happy) eyesHappy.style.display = '';
-    else { eyesNormal.style.display = ''; if (st.sad) brows.style.display = ''; }
-    mouthOpen.style.display = (st.eat || st.talk) ? '' : 'none';
-    mouthClosed.style.display = (st.eat || st.talk) ? 'none' : '';
+    var pose = st.sleep ? 'sleep' : st.eat ? 'eat' : st.happy ? 'happy' : st.sad ? 'sad' : 'sit';
+    setPose(pose);
+    c.classList.toggle('hideworn', !!(st.sleep || st.eat));
+    c.classList.toggle('pose-sad', !!st.sad);
   }
+  var ACCBOX = {
+    crown: [50, 1, 27], hat: [50, 1, 32], bow: [62, 4, 22], flower: [38, 7, 19],
+    glasses: [50, 24, 27], collar: [50, 45, 30], scarf: [50, 44, 32], stars: [50, 47, 28]
+  };
+  var SLOTEL = { head: '#wornHead', face: '#wornFace', neck: '#wornNeck' };
   function accessories() {
-    $$('.acc').forEach(function (g) { g.style.display = 'none'; });
     ['head', 'face', 'neck'].forEach(function (slot) {
+      var el = $(SLOTEL[slot]);
+      if (!el) return;
       var k = S.worn[slot];
-      if (!k) return;
-      var g = $('#acc-' + k);
-      if (g) g.style.display = '';
+      if (!k) { el.style.display = 'none'; return; }
+      var src = './media/w-i-' + k + '.webp';
+      if (el.getAttribute('src') !== src) el.setAttribute('src', src);
+      var b = ACCBOX[k] || [50, 20, 28];
+      el.style.display = 'block';
+      el.style.left = b[0] + '%';
+      el.style.top = b[1] + '%';
+      el.style.width = b[2] + '%';
     });
   }
   function render() {
@@ -337,7 +340,7 @@
     var h = '<p class="sheet-sub">اختار حاجة كوكو ياكلها. السردين ببلاش، والباقي بدراهم.</p><div class="grid">';
     FOODS.forEach(function (f) {
       h += '<button class="item' + (f.p > S.coins ? ' poor' : '') + '" data-food="' + f.k + '">' +
-        '<span class="ic">' + f.ic + '</span><span class="nm">' + f.n + '</span>' +
+        '<span class="ic"><img src="./media/w-i-' + f.k + '.webp" alt=""></span><span class="nm">' + f.n + '</span>' +
         '<span class="pr">' + (f.p === 0 ? '<b class="free">ببلاش</b>' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6v8.8"/></svg>' + ard(f.p)) + '</span></button>';
     });
     h += '</div>';
@@ -351,6 +354,7 @@
     closeSheet();
     eating = true; S.sleeping = false;
     $('#night').classList.remove('on');
+    $('#bowlFood').innerHTML = '<img src="./media/w-i-' + f.k + '.webp" alt="">';
     $('#bowlFood').style.opacity = '1';
     face(); render();
     sfx.yum();
@@ -536,7 +540,7 @@
       var on = S.worn[a.slot] === a.k;
       h += '<button class="item' + (own ? '' : ' locked') + (on ? ' on' : '') + '" data-acc="' + a.k + '">' +
         (on ? '<span class="tick">✦</span>' : '') +
-        '<span class="ic">' + a.ic + '</span><span class="nm">' + a.n + '</span>' +
+        '<span class="ic"><img src="./media/w-i-' + a.k + '.webp" alt=""></span><span class="nm">' + a.n + '</span>' +
         '<span class="pr">' + (own ? 'عنده' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6v8.8"/></svg>' + ard(a.p)) + '</span></button>';
     });
     h += '</div>';
@@ -558,7 +562,7 @@
     ACC.forEach(function (a) {
       var own = S.owned.indexOf(a.k) >= 0;
       h += '<button class="item' + (own ? ' on' : '') + (own ? '' : (a.p > S.coins ? ' poor' : '')) + '" data-buy="' + a.k + '">' +
-        '<span class="ic">' + a.ic + '</span><span class="nm">' + a.n + '</span>' +
+        '<span class="ic"><img src="./media/w-i-' + a.k + '.webp" alt=""></span><span class="nm">' + a.n + '</span>' +
         '<span class="pr">' + (own ? '<b class="free">عنده</b>' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6v8.8"/></svg>' + ard(a.p)) + '</span></button>';
     });
     h += '</div><p class="sheet-sub" style="margin-top:14px">الدراهم بتجيبها من الألعاب والاهتمام بكوكو.</p>';
@@ -912,9 +916,8 @@
     // ساعة الغرفة
     var hr = new Date().getHours();
     var night = hr >= 18 || hr < 6;
-    $('#moonG').style.display = night ? '' : 'none';
-    $('#skySun').style.display = night ? 'none' : '';
-    $('#skyStars').style.opacity = night ? '1' : '0.25';
+    applyTime(night);
+    initScene();
     // مزامنة
     petGet().then(function (row) {
       if (!row) return;
@@ -935,6 +938,71 @@
       }, 700);
     }, 1250);
     gift();
+  }
+
+  /* ================= المشهد الحي ================= */
+  var POSES = { sit: 'koko-sit', happy: 'koko-happy', sad: 'koko-sad', sleep: 'koko-sleep', eat: 'koko-eat' };
+  var curPose = 'sit', dayOverride = null;
+  function setPose(p) {
+    if (p === curPose) return;
+    var img = $('#koko');
+    if (!img) return;
+    curPose = p;
+    img.src = './media/w-' + POSES[p] + '.webp';
+    var c = $('#cat');
+    c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
+  }
+  function applyTime(night) {
+    var rt = $('#roomart');
+    if (!rt) return;
+    var day = dayOverride === null ? !night : dayOverride;
+    rt.classList.toggle('day', day);
+    var lg = rt.querySelector('.lampglow');
+    if (lg) lg.style.opacity = day ? '.35' : '1';
+  }
+  function dust() {
+    var box = $('#dust');
+    if (!box || box.childNodes.length) return;
+    var n = 16, h = '';
+    for (var i = 0; i < n; i++) {
+      var x = (Math.random() * 96 + 2).toFixed(1);
+      var y = (Math.random() * 80 + 15).toFixed(1);
+      var d = (Math.random() * 9 + 7).toFixed(1);
+      var dl = (Math.random() * 9).toFixed(1);
+      var sc = (Math.random() * 1.1 + .6).toFixed(2);
+      h += '<i style="left:' + x + '%;top:' + y + '%;animation-duration:' + d + 's;animation-delay:-' + dl + 's;transform:scale(' + sc + ')"></i>';
+    }
+    box.innerHTML = h;
+  }
+  function initScene() {
+    dust();
+    var win = $('#winTap');
+    if (win) win.addEventListener('click', function () {
+      var rt = $('#roomart');
+      dayOverride = !rt.classList.contains('day');
+      applyTime(false);
+      sfx.pop();
+      toast(dayOverride ? 'صباح… الدنيا نورت' : 'ليل هادي، أحلى وقت');
+    });
+    var art = $('#art'), stage = $('#stage'), raf = 0;
+    if (stage && art) {
+      var move = function (px, py) {
+        if (raf) return;
+        raf = requestAnimationFrame(function () {
+          raf = 0;
+          art.style.transform = 'translate3d(' + (px * -10).toFixed(2) + 'px,' + (py * -8).toFixed(2) + 'px,0) scale(1.03)';
+        });
+      };
+      stage.addEventListener('pointermove', function (e) {
+        var r = stage.getBoundingClientRect();
+        move((e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5);
+      }, { passive: true });
+    }
+    // تحميل مسبق للأوضاع والأغراض
+    setTimeout(function () {
+      Object.keys(POSES).forEach(function (k) { var i = new Image(); i.src = './media/w-' + POSES[k] + '.webp'; });
+      ACC.forEach(function (a) { var i = new Image(); i.src = './media/w-i-' + a.k + '.webp'; });
+    }, 1600);
   }
 
   // للاختبار
