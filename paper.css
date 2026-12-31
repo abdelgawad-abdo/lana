@@ -707,3 +707,18 @@ html[data-paper] .pl-add .plkind,html[data-paper] .pl-add .plpick{border-color:r
 html[data-paper] .pl-add .plkind.on{background:#6d1f30!important;border-color:#6d1f30!important;color:#fdf1dd!important}
 html[data-paper] .pl-add .plpick.on{background:#f3e6cf!important;border-color:rgba(70,42,22,.4)!important;color:#6d1f30!important}
 html[data-paper] .pl-add .pladd{background:#6d1f30!important;border-color:#6d1f30!important;color:#fdf1dd!important}
+
+/* حكايتنا — الخط الزمني في الثيم الورقي */
+html[data-paper] .tl-photo{border-color:rgba(70,42,22,.22)!important;background:#f1e6d2!important}
+html[data-paper] .tladd{background:#fdf7ea!important;border-color:rgba(70,42,22,.2)!important}
+html[data-paper] .tl-h b{color:#2a1d12!important}
+html[data-paper] .tl-h span{color:#7a6349!important}
+html[data-paper] .tl-grid input{background:#fffdf7!important;border-color:rgba(70,42,22,.22)!important;color:#2a1d12!important}
+html[data-paper] .tl-grid input::placeholder{color:#9a8570!important}
+html[data-paper] .tl-pick{color:#6a5540!important;border-color:rgba(70,42,22,.22)!important}
+html[data-paper] .tl-pick.ok{color:#6d1f30!important;border-color:rgba(109,31,48,.5)!important;background:rgba(109,31,48,.08)!important}
+html[data-paper] .tl-save{background:#6d1f30!important;color:#fdf7ea!important;border-color:#6d1f30!important}
+html[data-paper] .tl .what{color:#f1e3cf!important}
+html[data-paper] .tl .when{color:#e2c48b!important}
+html[data-paper] .tl .sub2{color:#d3bda0!important}
+html[data-paper] .tl-dhint{color:#8a5a2b!important}
