@@ -341,6 +341,24 @@ footer button,footer a{font-size:11px;color:var(--dim);text-decoration:underline
 .qz-yes{border:1px solid rgba(109,180,120,.55);background:rgba(109,180,120,.14);color:#9fd8ab}
 .qz-no{border:1px solid rgba(201,87,107,.5);background:rgba(201,87,107,.12);color:#e0899b}
 .qz-wait{font-size:12.5px;color:var(--dim);line-height:1.9;text-align:center;padding:6px 0}
+/* ---------- أقسام بينا ---------- */
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 6px}
+.hub-t{position:relative;text-align:right;border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;background:rgba(255,255,255,.04)}
+.hub-t b{display:block;font-size:12.5px;color:var(--cream);font-weight:700;margin-bottom:3px}
+.hub-t i{display:block;font-style:normal;font-size:9.5px;color:var(--dim);line-height:1.7}
+.hub-t span{position:absolute;top:9px;left:10px;font-size:9px;color:rgba(226,196,139,.75);border:1px solid rgba(226,196,139,.3);border-radius:6px;padding:1px 5px}
+.hub-t:active{transform:translateY(1px)}
+.grp{margin-top:9px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.035)}
+.grp-h{display:flex;align-items:center;gap:9px;width:100%;text-align:right;padding:14px 14px;background:none}
+.grp-n{font-size:13.5px;font-weight:700;color:var(--cream);flex:0 0 auto}
+.grp-s{flex:1 1 auto;font-size:9.5px;color:var(--dim);line-height:1.6;opacity:.9}
+.grp-c{flex:0 0 auto;font-size:9.5px;color:rgba(226,196,139,.8);border:1px solid rgba(226,196,139,.3);border-radius:6px;padding:1px 6px}
+.grp-h:after{content:"\25BE";font-size:12px;color:rgba(226,196,139,.6);transition:transform .2s;display:inline-block}
+.grp.open .grp-h:after{transform:rotate(180deg)}
+.grp-b{display:none;padding:0 10px 10px}
+.grp.open .grp-b{display:block}
+.grp-b>.card{margin-top:8px}
+
 /* ---------- بيتنا ---------- */
 .hmcard{padding:15px 15px 14px;margin-top:14px}
 .hm-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
