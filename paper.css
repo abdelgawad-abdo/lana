@@ -722,3 +722,20 @@ html[data-paper] .tl .what{color:#f1e3cf!important}
 html[data-paper] .tl .when{color:#e2c48b!important}
 html[data-paper] .tl .sub2{color:#d3bda0!important}
 html[data-paper] .tl-dhint{color:#8a5a2b!important}
+
+/* برطمان المواقف — الثيم الورقي */
+html[data-paper] .jarcard{background:#fdf7ea!important;border-color:rgba(70,42,22,.2)!important}
+html[data-paper] .jar-h b{color:#2a1d12!important}
+html[data-paper] .jar-h span{color:#7a6349!important}
+html[data-paper] .jar-lid{fill:#8a5a2b!important}
+html[data-paper] .jar-neck{fill:rgba(138,90,43,.45)!important}
+html[data-paper] .jar-glass{fill:rgba(109,31,48,.05)!important;stroke:rgba(70,42,22,.45)!important}
+html[data-paper] .jar-slip{fill:rgba(138,90,43,.38)!important}
+html[data-paper] .jar-shine{stroke:rgba(255,255,255,.5)!important}
+html[data-paper] .jar-state{color:#6a5540!important}
+html[data-paper] .jar-add input{background:#fffdf7!important;border-color:rgba(70,42,22,.22)!important;color:#2a1d12!important}
+html[data-paper] .jar-add input::placeholder{color:#9a8570!important}
+html[data-paper] .jar-save{background:#6d1f30!important;color:#fdf7ea!important;border-color:#6d1f30!important}
+html[data-paper] .jarmom{background:#faf1e0!important;border-color:rgba(70,42,22,.22)!important}
+html[data-paper] .jarmom-t{color:#2a1d12!important}
+html[data-paper] .jarmom-m{color:#6a5540!important}
