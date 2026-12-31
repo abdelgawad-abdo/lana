@@ -376,6 +376,8 @@
         wireGuests();
         loadAnswers();
         wireQuestions();
+        loadPlaces();
+        wirePlaces();
         live();
         touchSeen();
         initPush();
@@ -1313,6 +1315,87 @@
         b.classList.add('on'); qCat = b.getAttribute('data-cat'); paintQuestions();
       });
     });
+  }
+
+  /* ---------- أماكننا ---------- */
+  var plKind = 'been', plPick = null, plMode = false;
+  function plXY(lat, lng) {
+    return { x: (Number(lng) - 24.5) / 12.5 * 100, y: (31.8 - Number(lat)) / 9.8 * 100 };
+  }
+  function loadPlaces() {
+    if (!$('#places')) return;
+    sb.from('places').select('id,name,kind,lat,lng,created_at').order('created_at', { ascending: true }).then(function (r) {
+      var rows = (r && r.data) || [];
+      var pc = $('#plcount'); if (pc) pc.textContent = ar(rows.length) + ' مكان';
+      var dots = $('#pldots');
+      if (dots) {
+        dots.innerHTML = rows.filter(function (p) { return p.lat != null && p.lng != null; }).map(function (p) {
+          var c = plXY(p.lat, p.lng);
+          return '<circle class="pl-dot ' + (p.kind === 'wish' ? 'wish' : 'been') + '" cx="' + c.x.toFixed(2) + '" cy="' + c.y.toFixed(2) + '" r="2.2"/>';
+        }).join('');
+      }
+      var box = $('#pllist'); if (!box) return;
+      if (!rows.length) { box.innerHTML = '<div class="gear-empty">لسه مفيش أماكن — ضيف أول مكان روحته أو نفسك فيه</div>'; return; }
+      box.innerHTML = rows.map(function (p) {
+        var ch = (p.name || '?').trim().charAt(0);
+        return '<div class="pl-item">' +
+          '<div class="pl-th">' + esc(ch) + '</div>' +
+          '<div class="pl-tx"><b>' + esc(p.name) + '</b>' +
+          '<i class="' + (p.kind === 'wish' ? 'wish' : 'been') + '">' + (p.kind === 'wish' ? 'نفسنا نروح' : 'روحنا') + '</i></div>' +
+          '<button class="rm" data-plrm="' + p.id + '">\u00d7</button></div>';
+      }).join('');
+      Array.prototype.forEach.call(box.querySelectorAll('[data-plrm]'), function (b) {
+        b.addEventListener('click', function () {
+          sb.from('places').delete().eq('id', Number(b.getAttribute('data-plrm'))).then(loadPlaces);
+        });
+      });
+    });
+  }
+  function plAdd() {
+    var n = ($('#plname') && $('#plname').value || '').trim();
+    if (!n) return;
+    var row = { name: n, kind: plKind };
+    if (plPick) { row.lat = plPick.lat; row.lng = plPick.lng; }
+    sb.from('places').insert(row).then(function () {
+      $('#plname').value = ''; plPick = null; plMode = false;
+      var hint = $('#plhint'); if (hint) hint.textContent = '';
+      var pb = $('#plpick'); if (pb) pb.classList.remove('on');
+      loadPlaces();
+    });
+  }
+  function wirePlaces() {
+    var card = $('#places'); if (!card) return;
+    var kb = $('#plkind');
+    if (kb) kb.addEventListener('click', function () {
+      plKind = plKind === 'been' ? 'wish' : 'been';
+      kb.textContent = plKind === 'been' ? 'روحنا' : 'نفسنا نروح';
+      kb.classList.toggle('wish', plKind === 'wish');
+    });
+    var pb = $('#plpick');
+    if (pb) pb.addEventListener('click', function () {
+      plMode = !plMode;
+      pb.classList.toggle('on', plMode);
+      var hint = $('#plhint');
+      if (hint) hint.textContent = plMode ? 'دوس على الخريطة تحدد المكان' : '';
+    });
+    var map = $('#plmap');
+    if (map) map.addEventListener('click', function (e) {
+      if (!plMode) return;
+      var r = map.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      var lng = 24.5 + px * 12.5, lat = 31.8 - py * 9.8;
+      plPick = { lat: Math.round(lat * 1000) / 1000, lng: Math.round(lng * 1000) / 1000 };
+      var hint = $('#plhint'); if (hint) hint.textContent = 'اتحدد ✓ (' + plPick.lat + ', ' + plPick.lng + ')';
+      var dots = $('#pldots');
+      if (dots) {
+        var o = document.getElementById('pltmp');
+        if (!o) { o = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); o.id = 'pltmp'; o.setAttribute('r', '2.6'); o.setAttribute('class', 'pl-dot tmp'); dots.appendChild(o); }
+        var c = plXY(plPick.lat, plPick.lng);
+        o.setAttribute('cx', c.x.toFixed(2)); o.setAttribute('cy', c.y.toFixed(2));
+      }
+    });
+    var ab = $('#pladd'); if (ab) ab.addEventListener('click', plAdd);
+    var nm = $('#plname'); if (nm) nm.addEventListener('keydown', function (e) { if (e.key === 'Enter') plAdd(); });
   }
 
   function loadGear() {
