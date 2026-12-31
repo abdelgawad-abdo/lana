@@ -297,6 +297,16 @@ function timeOf(iso) {
     if (diff === 1) return 'امبارح';
     return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
   }
+  function dayLabel(iso) {
+    var d = new Date(iso), now = new Date();
+    var day = dayOf(iso);
+    var wd = d.toLocaleDateString('ar-EG', { weekday: 'long' });
+    var full = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+    if (day === 'النهاردة') return 'النهاردة · ' + wd + ' ' + full;
+    if (day === 'امبارح') return 'امبارح · ' + wd + ' ' + full;
+    var y = d.getFullYear() !== now.getFullYear() ? ' ' + ard(d.getFullYear()) : '';
+    return wd + ' ' + full + y;
+  }
   function since(iso) {
     if (!iso) return '';
     var ms = Date.now() - new Date(iso).getTime(), m = Math.floor(ms / 60000);
@@ -670,7 +680,7 @@ function timeOf(iso) {
     var t = $('#thread'), html = '', lastDay = '';
     msgs.forEach(function (m) {
       var day = dayOf(m.created_at);
-      if (day !== lastDay) { html += '<div class="daysep">' + day + '</div>'; lastDay = day; }
+      if (day !== lastDay) { html += '<div class="daysep"><span>' + dayLabel(m.created_at) + '</span></div>'; lastDay = day; }
       var mine = m.author_id === me.id;
       if (m.kind === 'ask') {
         html += '<div class="bub ask">' + (mine ? 'سألت: ' : 'بتسألك: ') + esc(m.body || 'بتعملي إيه؟') +

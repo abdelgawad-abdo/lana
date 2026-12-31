@@ -102,7 +102,10 @@ input,textarea{font-family:inherit}
 .chathead .st i{width:7px;height:7px;border-radius:50%;background:#6b5a4c;display:block}
 .chathead .st.live i{background:#5fd08a;box-shadow:0 0 0 3px rgba(95,208,138,.16)}
 #thread{display:flex;flex-direction:column;justify-content:flex-end;gap:9px;padding:6px 0 12px;min-height:calc(100dvh - 210px)}
-.daysep{text-align:center;font-size:11px;color:var(--dim);opacity:.8;margin:10px 0 2px;letter-spacing:.04em}
+.daysep{text-align:center;margin:16px 0 4px;letter-spacing:.02em}
+.daysep span{display:inline-block;font-size:11px;color:var(--gold);opacity:.85;
+  border:1px solid rgba(226,196,139,.28);background:rgba(226,196,139,.07);
+  border-radius:999px;padding:3px 13px;line-height:1.7}
 .bub{max-width:82%;padding:10px 14px;border-radius:18px;font-size:14.5px;line-height:1.8;
   word-break:break-word;position:relative;animation:pop .22s ease both}
 @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.99)}to{opacity:1;transform:none}}
