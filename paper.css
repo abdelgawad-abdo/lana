@@ -232,7 +232,7 @@ html[data-paper] .counter .num,html[data-paper] .counter .num *{
 [data-paper="day"] .wall figure{padding:7px 7px 44px!important;background:#fffefa!important}
 [data-paper="day"] .wall img{height:calc(100% - 37px)!important}
 /* ٦) الناف بار مبيقطعش آخر كارت */
-html[data-paper] .view{padding-bottom:calc(var(--nav-h) + 22px)!important}
+html[data-paper] .view{padding-bottom:calc(var(--nav-h) + 34px)!important}
 /* ٧) الناف بار ورقة */
 [data-paper="day"] nav{box-shadow:0 -1px 0 rgba(70,42,22,.28),0 -10px 22px -16px rgba(60,34,16,.9)!important}
 [data-paper="day"] nav button svg{stroke:#4a3626!important}
@@ -269,8 +269,8 @@ html[data-paper] .view{padding-bottom:calc(var(--nav-h) + 22px)!important}
   clip-path:polygon(0 14%,100% 2%,99% 86%,1% 100%)!important;
   box-shadow:0 2px 4px rgba(70,40,24,.28),inset 0 1px 0 rgba(255,255,255,.6)!important}
 /* آخر كارت ميتقطعش */
-html[data-paper] body{padding-bottom:calc(var(--nav-h) + 30px)!important}
-html[data-paper] #app{padding-bottom:calc(var(--nav-h) + 30px)!important}
+html[data-paper] body{padding-bottom:0!important}
+html[data-paper] #app{padding-bottom:8px!important}
 /* كارت الأغنية + الاسطوانة */
 [data-paper="day"] .song{background:#fdf7ea!important;background-image:var(--pp-grain)!important;
   border:1px solid rgba(70,42,22,.4)!important;border-radius:6px!important;
@@ -618,3 +618,26 @@ html[data-paper="night"] footer .catch{color:#e2c48b!important;-webkit-text-fill
 html[data-paper] footer .catch{color:#d9b573!important;-webkit-text-fill-color:#d9b573!important;font-family:"Amiri",serif!important}
 html[data-paper] footer button,html[data-paper] footer a{color:#e0cdb4!important;border-color:rgba(217,181,115,.34)!important;background:transparent!important}
 html[data-paper="night"] footer .catch{color:#e2c48b!important;-webkit-text-fill-color:#e2c48b!important}
+/* قايمة الجهاز على الورق */
+html[data-paper] .gear-h b{color:#2a1d12!important}
+html[data-paper] .gear-tot{color:#6d1f30!important}
+html[data-paper] .gear-row{background:#faf1e0!important;border-color:rgba(70,42,22,.24)!important}
+html[data-paper] .gear-row .nm{color:#2a1d12!important}
+html[data-paper] .gear-row .pr,html[data-paper] .gear-row .wh{color:#6a5540!important;border-color:rgba(70,42,22,.28)!important}
+html[data-paper] .gear-row .ck{border-color:rgba(70,42,22,.4)!important}
+html[data-paper] .gear-row.done .ck{background:#6d1f30!important;border-color:#6d1f30!important;color:#fdf1dd!important}
+html[data-paper] .gear-add input{background:#fffdf7!important;border-color:rgba(70,42,22,.3)!important;color:#2a1d12!important}
+html[data-paper] .gwho{color:#6a5540!important;border-color:rgba(70,42,22,.3)!important}
+html[data-paper] .gwho.on{color:#6d1f30!important;border-color:rgba(109,31,48,.55)!important;background:#f6ead4!important}
+html[data-paper] .gadd{background:#6d1f30!important;border-color:#4a1220!important;color:#fdf1dd!important}
+html[data-paper] .gear-empty{color:#6a5540!important}
+/* كارت سبوتيفاي الصغير */
+html[data-paper] .spmini{background:#faf1e0!important;border:1px solid rgba(70,42,22,.22)!important;border-radius:14px;padding:9px 10px}
+html[data-paper] .spmeta b{color:#2a1d12!important}
+html[data-paper] .spmeta span{color:#6a5540!important}
+html[data-paper] .spbtn{background:#6d1f30!important;color:#fdf1dd!important;border-color:#6d1f30!important}
+html[data-paper] .splist .pl{border-color:rgba(70,42,22,.3)!important;color:#6d1f30!important}
+html[data-paper] .splist .pl svg{stroke:#6d1f30!important}
+html[data-paper] .splist li{border-color:rgba(70,42,22,.14)!important}
+html[data-paper] .splist .tx b{color:#2a1d12!important}
+html[data-paper] .splist .tx i{color:#6a5540!important}
