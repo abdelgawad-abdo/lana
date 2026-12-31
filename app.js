@@ -395,6 +395,7 @@
         chLoad();
         wireDraw();
         wireNeeds();
+        trLoad();
         live();
         touchSeen();
         initPush();
@@ -550,6 +551,12 @@
         }
       }],
       ['story', function () { loadStory(); loadMoments(); loadOnThisDay(); }],
+      ['truce', function (p) {
+        trLoad();
+        if (p && p.eventType === 'INSERT' && p.new && p.new.by_who && p.new.by_who !== me.who) {
+          inotify({ ic: 'heart', t: whoIs(p.new.by_who) + ' ' + byActor(p.new.by_who, 'طلب', 'طلبت') + ' هدنة', b: 'اكتب اللي مضايقك بهدوء', view: 'us' });
+        }
+      }],
       ['needs', function (p) {
         ndLoad();
         if (p && p.eventType === 'INSERT' && p.new && p.new.by_who && p.new.by_who !== me.who) {
@@ -2530,6 +2537,104 @@
       };
     });
     ndLoad();
+  }
+
+  /* ---------- هدنة ---------- */
+  var trRow = null, trBusy = false, trEditing = false;
+  function trKey(w) { return w === 'abouda' ? 'note_a' : 'note_s'; }
+  function trMine(r) { return r ? (r[trKey(me.who)] || '') : ''; }
+  function trTheirs(r) { return r ? (r[trKey(qzOther(me.who))] || '') : ''; }
+
+  function trLoad() {
+    sb.from('truce').select('id,by_who,note_a,note_s,closed,closed_at,created_at')
+      .eq('closed', false).order('created_at', { ascending: false }).limit(1)
+      .then(function (res) {
+        var r = (res.data || [])[0] || null;
+        if (r && (Date.now() - new Date(r.created_at).getTime()) > 86400000) {
+          return sb.from('truce').update({ closed: true, closed_at: new Date().toISOString() }).eq('id', r.id)
+            .then(function () { trRow = null; trPaint(); });
+        }
+        trRow = r; trPaint();
+      })
+      .catch(function () {
+        var b = $('#trbody'); if (b) b.innerHTML = '<div class="tr-wait">مش قادرين نفتح الهدنة دلوقتي</div>';
+      });
+  }
+
+  function trPaint() {
+    var body = $('#trbody'), note = $('#trnote');
+    if (!body) return;
+    if (note) note.textContent = trRow ? 'هدنة مفتوحة' : 'وقت الزعل';
+    var h = '';
+    if (!trRow) {
+      h = '<div class="tr-lead">لو في زعل، دوس «عايز هدنة». كل واحد يكتب اللي مضايقه بهدوء، ومحدش يرد على التاني قبل ما يقرا.</div>'
+        + '<button class="tr-go" id="trgo" type="button">عايز هدنة</button>';
+    } else {
+      var mine = trMine(trRow), theirs = trTheirs(trRow);
+      var iStarted = trRow.by_who === me.who;
+      if (mine && theirs) {
+        h = '<div class="tr-step">اللي مضايق كل واحد</div>'
+          + '<div class="tr-note"><b>' + esc(whoIs(me.who)) + '</b><p>' + esc(mine) + '</p></div>'
+          + '<div class="tr-note"><b>' + esc(whoIs(qzOther(me.who))) + '</b><p>' + esc(theirs) + '</p></div>'
+          + '<button class="tr-close" id="trclose" type="button">خلصنا — نتكلم بهدوء</button>';
+      } else if (mine && !trEditing) {
+        h = '<div class="tr-step">كلامك محفوظ — ' + esc(whoIs(qzOther(me.who))) + ' لسه ما كتبتش</div>'
+          + '<div class="tr-note"><b>أنت كتبت</b><p>' + esc(mine) + '</p></div>'
+          + '<div class="tr-acts"><button class="tr-edit" id="tredit" type="button">عدّل</button>'
+          + (iStarted ? '<button class="tr-cancel" id="trcancel" type="button">إلغاء الهدنة</button>' : '') + '</div>'
+          + '<div class="tr-wait">مستني ' + esc(whoIs(qzOther(me.who))) + ' تكتب…</div>';
+      } else {
+        h = '<div class="tr-step">اكتب اللي مضايقك — من غير عصبية</div>'
+          + '<textarea class="tr-in" id="trin" maxlength="600" placeholder="اللي مضايقني إن…">' + esc(trEditing ? mine : '') + '</textarea>'
+          + '<div class="tr-acts">'
+          + (trEditing ? '<button class="tr-edit" id="trback" type="button">بلاش تعديل</button>' : '')
+          + (iStarted ? '<button class="tr-cancel" id="trcancel" type="button">إلغاء الهدنة</button>' : '') + '</div>'
+          + '<button class="tr-send" id="trsend" type="button">' + (trEditing ? 'حفظ التعديل' : 'ابعت') + '</button>'
+          + '<div class="tr-wait">مستني ' + esc(whoIs(qzOther(me.who))) + ' تكتب…</div>';
+      }
+    }
+    body.innerHTML = h;
+    trWire();
+  }
+
+  function trWire() {
+    var go = $('#trgo');
+    if (go) go.onclick = function () { trStart(); };
+    var send = $('#trsend');
+    if (send) send.onclick = function () {
+      var t = $('#trin'); var v = (t && t.value || '').trim();
+      if (v) trSend(v);
+    };
+    var ed = $('#tredit');
+    if (ed) ed.onclick = function () { trEditing = true; trPaint(); };
+    var back = $('#trback');
+    if (back) back.onclick = function () { trEditing = false; trPaint(); };
+    var ca = $('#trcancel');
+    if (ca) ca.onclick = function () { trCancel(); };
+    var cl = $('#trclose');
+    if (cl) cl.onclick = function () { trClose(); };
+  }
+
+  function trStart() {
+    if (trBusy) return; trBusy = true;
+    sb.from('truce').insert({ by_who: me.who }).then(function () { trBusy = false; trLoad(); })
+      .catch(function () { trBusy = false; });
+  }
+  function trSend(v) {
+    if (trBusy || !trRow) return; trBusy = true;
+    var upd = {}; upd[trKey(me.who)] = v;
+    sb.from('truce').update(upd).eq('id', trRow.id).then(function () { trBusy = false; trEditing = false; trLoad(); })
+      .catch(function () { trBusy = false; });
+  }
+  function trCancel() {
+    if (trBusy || !trRow) return; trBusy = true;
+    sb.from('truce').update({ closed: true, closed_at: new Date().toISOString() }).eq('id', trRow.id)
+      .then(function () { trBusy = false; trRow = null; trPaint(); }).catch(function () { trBusy = false; });
+  }
+  function trClose() {
+    if (trBusy || !trRow) return; trBusy = true;
+    sb.from('truce').update({ closed: true, closed_at: new Date().toISOString() }).eq('id', trRow.id)
+      .then(function () { trBusy = false; trRow = null; trPaint(); }).catch(function () { trBusy = false; });
   }
 
   /* ---------- الموجة الصوتية ---------- */
