@@ -972,10 +972,10 @@ footer button,footer a{font-size:11.5px!important;text-decoration:none!important
 /* ---------- صفوف الأغاني: سطر واحد ---------- */
 .splist a,.splist .sprow{display:grid!important;grid-template-columns:20px 1fr 32px;align-items:center;gap:9px;padding:6px 2px;min-height:44px}
 .splist .n{text-align:center}
-.splist .tx{display:flex!important;flex-direction:row!important;align-items:baseline;gap:5px;white-space:nowrap;overflow:hidden;direction:rtl;text-align:right}
-.splist .tx b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;unicode-bidi:plaintext}
-.splist .tx i{flex:0 0 auto;font-size:11.5px;unicode-bidi:plaintext}
-.splist .tx i:before{content:"· ";color:var(--dim);font-weight:400}
+.splist .tx{display:flex!important;flex-direction:row!important;align-items:baseline;justify-content:flex-start;gap:6px;white-space:nowrap;overflow:hidden;direction:rtl;text-align:right}
+.splist .tx b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.splist .tx i{flex:0 0 auto;font-size:11.5px;opacity:.85}
+
 .splist .pl{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;justify-self:start;opacity:1;
   border:1px solid var(--line);color:var(--gold);font-size:12px}
 .splist .pl svg{width:12px;height:12px;stroke:var(--gold);fill:none;stroke-width:2}
