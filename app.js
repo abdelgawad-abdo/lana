@@ -392,6 +392,7 @@
         loadCoupons();
         wireWheel();
         wlLoad();
+        chLoad();
         live();
         touchSeen();
         initPush();
@@ -2249,6 +2250,116 @@
     if (wlBusy) return; wlBusy = true;
     sb.from('watch').delete().eq('id', id).then(function () { wlBusy = false; wlDel = ''; wlLoad(); })
       .catch(function () { wlBusy = false; });
+  }
+
+  /* ---------- تحدي الأسبوع ---------- */
+  var CHBANK = ['مفيش موبايل على العشا', 'نص ساعة رياضة كل يوم', 'ننام قبل ١٢', 'مفيش سكر أسبوع',
+    'نقرا ١٠ صفحة', 'نطبخ حاجة جديدة', 'نصحى نص ساعة بدري'];
+  var CHDAYS = ['السبت', 'الحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة'];
+  var CHLET = ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'];
+  var chRow = null, chMode = 'week', chPick = '', chBusy = false;
+
+  function chTodayIdx() { return (new Date().getDay() + 1) % 7; }
+  function chWeekStart() {
+    var d = new Date();
+    var back = (d.getDay() + 1) % 7;
+    d.setDate(d.getDate() - back);
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+  }
+  function chMarks(r) { return (r && r.marks) || {}; }
+
+  function chLoad() {
+    sb.from('challenge').select('id,title,week_start,marks,created_at').order('created_at', { ascending: false }).limit(1)
+      .then(function (res) {
+        var r = (res.data || [])[0] || null;
+        chRow = (r && r.week_start === chWeekStart()) ? r : null;
+        chPaint();
+      })
+      .catch(function () {
+        var b = $('#chbody'); if (b) b.innerHTML = '<div class="ch-empty">مش قادرين نجيب التحدي دلوقتي</div>';
+      });
+  }
+
+  function chPaint() {
+    var body = $('#chbody'), wk = $('#chweek');
+    if (!body) return;
+    if (wk) wk.textContent = 'الأسبوع ده';
+    if (!chRow) {
+      if (wk) wk.textContent = '';
+      body.innerHTML = '<div class="ch-empty">مفيش تحدي الأسبوع ده — ابدأ واحد</div>';
+      if (chMode === 'pick') body.innerHTML += chPickHtml();
+      chWire(); return;
+    }
+    var marks = chMarks(chRow);
+    var t = chTodayIdx();
+    var h = '<div class="ch-title">' + esc(chRow.title) + '</div>'
+      + '<div class="ch-sub">تحدي الأسبوع · يبدأ السبت · النهاردة ' + CHDAYS[t] + '</div>';
+    [me.who, qzOther(me.who)].forEach(function (w) {
+      var arr = marks[w] || [];
+      var mine = w === me.who;
+      h += '<div class="ch-prow"><div class="ch-plabel"><b>' + esc(whoIs(w)) + '</b><span>' + ar(arr.length) + '/' + ar(7) + '</span></div><div class="ch-days">';
+      for (var i = 0; i < 7; i++) {
+        h += '<button class="ch-day' + (arr.indexOf(i) >= 0 ? ' on' : '') + (i === t ? ' today' : '') + '"'
+          + (mine ? ' data-chday="' + i + '"' : ' disabled') + ' type="button">' + CHLET[i] + '</button>';
+      }
+      h += '</div></div>';
+    });
+    if (chMode === 'pick') h += chPickHtml();
+    body.innerHTML = h;
+    chWire();
+  }
+
+  function chPickHtml() {
+    var h = '<div class="ch-pick"><div class="ch-pickh"><b>اختار تحدي الأسبوع</b><button class="ch-x" id="chx" type="button">×</button></div><div class="ch-ideas">';
+    CHBANK.forEach(function (t, i) {
+      h += '<button class="ch-idea' + (chPick === t ? ' on' : '') + '" data-chidea="' + i + '" type="button">' + esc(t) + '</button>';
+    });
+    h += '</div><div class="ch-own"><input id="chown" type="text" maxlength="60" placeholder="أو اكتب تحدي" autocomplete="off">'
+      + '<button class="ch-send" id="chsend" type="button">ابدأ</button></div></div>';
+    return h;
+  }
+
+  function chWire() {
+    var nb = $('#chnew');
+    if (nb) { nb.classList.toggle('hidden', chMode === 'pick'); nb.onclick = function () { chMode = 'pick'; chPick = ''; chPaint(); }; }
+    var x = $('#chx');
+    if (x) x.onclick = function () { chMode = 'week'; chPick = ''; chPaint(); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-chidea]'), function (b) {
+      b.onclick = function () {
+        chPick = CHBANK[+b.getAttribute('data-chidea')] || '';
+        Array.prototype.forEach.call(document.querySelectorAll('[data-chidea]'), function (o) { o.classList.toggle('on', o === b); });
+      };
+    });
+    var send = $('#chsend');
+    if (send) send.onclick = function () {
+      var own = $('#chown');
+      var t = (own && own.value || '').trim() || chPick;
+      if (t) chStart(t);
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-chday]'), function (b) {
+      b.onclick = function () { chToggle(+b.getAttribute('data-chday')); };
+    });
+  }
+
+  function chStart(title) {
+    if (chBusy) return; chBusy = true;
+    var s = $('#chsend'); if (s) { s.disabled = true; s.textContent = 'بيبدأ…'; }
+    var m = {}; m[me.who] = [];
+    sb.from('challenge').insert({ title: title, week_start: chWeekStart(), marks: m }).then(function () {
+      chBusy = false; chMode = 'week'; chPick = ''; chLoad();
+    }).catch(function () { chBusy = false; if (s) { s.disabled = false; s.textContent = 'ابدأ'; } });
+  }
+
+  function chToggle(i) {
+    if (chBusy || !chRow) return; chBusy = true;
+    var marks = chMarks(chRow);
+    var arr = (marks[me.who] || []).slice();
+    var at = arr.indexOf(i);
+    if (at >= 0) arr.splice(at, 1); else arr.push(i);
+    marks[me.who] = arr;
+    sb.from('challenge').update({ marks: marks }).eq('id', chRow.id).then(function () { chBusy = false; chLoad(); })
+      .catch(function () { chBusy = false; });
   }
 
   /* ---------- الموجة الصوتية ---------- */
