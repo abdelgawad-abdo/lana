@@ -394,6 +394,7 @@
         wlLoad();
         chLoad();
         wireDraw();
+        wireNeeds();
         live();
         touchSeen();
         initPush();
@@ -549,6 +550,12 @@
         }
       }],
       ['story', function () { loadStory(); loadMoments(); loadOnThisDay(); }],
+      ['needs', function (p) {
+        ndLoad();
+        if (p && p.eventType === 'INSERT' && p.new && p.new.by_who && p.new.by_who !== me.who) {
+          inotify({ ic: 'heart', t: whoIs(p.new.by_who) + ' ' + byActor(p.new.by_who, 'محتاج', 'محتاجة') + ' ' + (NEEDT[p.new.kind] || 'حاجة').replace('محتاج ', ''), b: 'دوس عليه من «لو محتاج حاجة»', view: 'home' });
+        }
+      }],
       ['strokes', function (p) {
         if (p && p.eventType === 'INSERT' && p.new && p.new.by_who && p.new.by_who !== me.who) {
           drCache.push(p.new);
@@ -2474,6 +2481,57 @@
     };
     drSetTools();
   }
+  /* ---------- محتاج حاجة ---------- */
+  var NEEDT = { hug: 'محتاج حضن', call: 'محتاج تكلمني', space: 'محتاج سيبني شوية' };
+  var ndBusy = false, ndOn = '';
+
+  function ndWhen(ts) {
+    var d = (Date.now() - new Date(ts).getTime()) / 60000;
+    if (d < 1) return 'دلوقتي';
+    if (d < 60) return 'من ' + ar(Math.round(d)) + ' دقيقة';
+    if (d < 1440) return 'من ' + ar(Math.round(d / 60)) + ' ساعة';
+    return '';
+  }
+
+  function ndLoad() {
+    sb.from('needs').select('id,kind,by_who,created_at').order('created_at', { ascending: false }).limit(1)
+      .then(function (res) {
+        var r = (res.data || [])[0] || null;
+        var s = $('#needsent'); if (!s) return;
+        if (r && r.by_who !== me.who && (Date.now() - new Date(r.created_at).getTime()) < 86400000) {
+          s.textContent = whoIs(r.by_who) + ' ' + (NEEDT[r.kind] || 'محتاج حاجة') + ' · ' + ndWhen(r.created_at);
+        } else {
+          s.textContent = '';
+        }
+      }).catch(function () {});
+  }
+
+  function wireNeeds() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-need]'), function (b) {
+      b.onclick = function () {
+        if (ndBusy) return;
+        var kind = b.getAttribute('data-need');
+        ndBusy = true;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-need]'), function (o) { o.classList.toggle('on', o === b); });
+        var s = $('#needsent'); if (s) s.textContent = 'بيبعت…';
+        sb.from('needs').insert({ kind: kind, by_who: me.who }).then(function () {
+          ndBusy = false;
+          if (s) s.textContent = 'وصلتله ♥';
+          if (navigator.vibrate) { try { navigator.vibrate(14); } catch (e) {} }
+          setTimeout(function () {
+            Array.prototype.forEach.call(document.querySelectorAll('[data-need]'), function (o) { o.classList.remove('on'); });
+            var s2 = $('#needsent'); if (s2) s2.textContent = '';
+          }, 3200);
+        }).catch(function () {
+          ndBusy = false;
+          Array.prototype.forEach.call(document.querySelectorAll('[data-need]'), function (o) { o.classList.remove('on'); });
+          var s3 = $('#needsent'); if (s3) s3.textContent = 'مش راح… جرّب تاني';
+        });
+      };
+    });
+    ndLoad();
+  }
+
   /* ---------- الموجة الصوتية ---------- */
   var waveCache = {}, waveCtx = null, waveJobs = {};
   function waveColors(wv) {
