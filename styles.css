@@ -309,6 +309,38 @@ footer button,footer a{font-size:11px;color:var(--dim);text-decoration:underline
 .tl .what{font-size:14.5px;color:#f1e3cf;line-height:1.9;margin-top:2px}
 .tl .sub2{font-size:12px;color:var(--dim);margin-top:2px}
 
+
+/* ---------- تعرفني قد إيه؟ ---------- */
+.qzcard{padding:15px 15px 14px;margin-bottom:14px}
+.qz-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.qz-h b{font-size:14px;color:var(--cream);font-weight:700}
+.qz-h span{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.qz-idle p{font-size:12.5px;color:var(--dim);line-height:1.9;margin:0 0 11px}
+.qz-start{width:100%;border:1px solid rgba(226,196,139,.6);border-radius:11px;background:rgba(226,196,139,.12);
+  color:var(--gold);font-family:inherit;font-size:13px;padding:11px;cursor:pointer}
+.qz-p{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:rgba(226,196,139,.85)}
+.qz-p b{display:inline-block;min-width:17px;text-align:center;font-size:11px;font-weight:700;color:#2a1a1f;background:#e2c48b;border-radius:5px;padding:1px 4px;line-height:1.5}
+.qz-dot{font-style:normal;color:rgba(226,196,139,.5);margin:0 6px}
+.qz-verdict{display:block;text-align:center;font-size:13.5px;font-weight:700;border-radius:10px;padding:9px 12px;margin:2px 0 11px}
+.qz-verdict.ok{color:#2f6b3f;background:rgba(76,140,92,.13);border:1px solid rgba(76,140,92,.4)}
+.qz-verdict.no{color:#8e2f3e;background:rgba(150,52,68,.11);border:1px solid rgba(150,52,68,.35)}
+.qz-next{margin-top:2px}
+.qz-q{font-size:15px;color:var(--cream);font-weight:700;line-height:1.9;margin:0 0 6px}
+.qz-q.judge{font-size:15.5px;border-right:3px solid rgba(226,196,139,.55);padding-right:10px;margin-bottom:11px}
+.qz-from{font-size:10.5px;color:var(--gold);margin:0 0 10px}
+.qz-in{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:rgba(0,0,0,.25);
+  color:var(--cream);font-family:inherit;font-size:12.5px;box-sizing:border-box}
+.qz-in::placeholder{color:var(--dim)}
+.qz-send{margin-top:8px;width:100%;border:1px solid rgba(226,196,139,.6);border-radius:10px;
+  background:rgba(226,196,139,.12);color:var(--gold);font-family:inherit;font-size:12.5px;padding:10px;cursor:pointer}
+.qz-ans{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:9px 11px;
+  font-size:13px;color:var(--cream);line-height:1.8;margin-bottom:10px}
+.qz-ans i{display:block;font-style:normal;font-size:10.5px;color:var(--dim);margin-top:3px}
+.qz-judge{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qz-yes,.qz-no{border-radius:10px;font-family:inherit;font-size:12.5px;padding:10px;cursor:pointer}
+.qz-yes{border:1px solid rgba(109,180,120,.55);background:rgba(109,180,120,.14);color:#9fd8ab}
+.qz-no{border:1px solid rgba(201,87,107,.5);background:rgba(201,87,107,.12);color:#e0899b}
+.qz-wait{font-size:12.5px;color:var(--dim);line-height:1.9;text-align:center;padding:6px 0}
 /* ---------- في اليوم ده من سنة ---------- */
 .onthisday{padding:15px 15px 14px;margin-bottom:14px}
 .otd-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
