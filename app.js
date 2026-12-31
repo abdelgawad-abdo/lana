@@ -390,6 +390,7 @@
         wirePlaces();
         loadQuiz();
         loadCoupons();
+        wireWheel();
         live();
         touchSeen();
         initPush();
@@ -2081,6 +2082,63 @@
     sb.from('coupons').update({ used: true, used_at: new Date().toISOString() }).eq('id', id)
       .then(function () { cpBusy = false; loadCoupons(); })
       .catch(function () { cpBusy = false; });
+  }
+
+  /* ---------- العجلة ---------- */
+  var WHL = {
+    food: ['كشري', 'بيتزا', 'مشويات', 'سمك', 'مكرونة', 'شاورما', 'فطير', 'طواجن'],
+    out: ['البحر', 'البلد', 'قهوة', 'سينما', 'حديقة', 'مول', 'النيل', 'مفاجأة']
+  };
+  var whKind = 'food', whRot = 0, whBusy = false;
+
+  function whShow(kind) {
+    whKind = kind;
+    Array.prototype.forEach.call(document.querySelectorAll('#whtabs .whtab'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-wh') === kind);
+    });
+    var f = $('#whfood'), o = $('#whout');
+    if (f) f.classList.toggle('hidden', kind !== 'food');
+    if (o) o.classList.toggle('hidden', kind !== 'out');
+    var rot = $('#whrot');
+    whRot = 0;
+    if (rot) { rot.style.transition = 'none'; rot.style.transform = 'rotate(0deg)'; }
+    setTimeout(function () { if (rot) rot.style.transition = ''; }, 30);
+    var r = $('#whres');
+    var last = '';
+    try { last = localStorage.getItem('mb_wh_' + kind) || ''; } catch (e) {}
+    if (r) r.textContent = last;
+  }
+
+  function whSpin() {
+    if (whBusy) return;
+    whBusy = true;
+    var list = WHL[whKind] || [], n = list.length || 8;
+    var idx = Math.floor(Math.random() * n);
+    var step = 360 / n;
+    var target = (360 - ((idx * step) % 360)) % 360;
+    var cur = ((whRot % 360) + 360) % 360;
+    var add = ((target - cur) + 360) % 360 + 360 * 4;
+    whRot += add;
+    var rot = $('#whrot');
+    if (rot) rot.style.transform = 'rotate(' + whRot + 'deg)';
+    var go = $('#whgo'); if (go) { go.disabled = true; go.textContent = 'بتلف…'; }
+    var res = $('#whres'); if (res) res.textContent = '';
+    setTimeout(function () {
+      var win = list[idx] || '';
+      if (res) res.textContent = win;
+      try { localStorage.setItem('mb_wh_' + whKind, win); } catch (e) {}
+      if (go) { go.disabled = false; go.textContent = 'لُف تاني'; }
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+      whBusy = false;
+    }, 4300);
+  }
+
+  function wireWheel() {
+    Array.prototype.forEach.call(document.querySelectorAll('#whtabs .whtab'), function (b) {
+      b.onclick = function () { if (!whBusy) whShow(b.getAttribute('data-wh')); };
+    });
+    var go = $('#whgo'); if (go) go.onclick = whSpin;
+    whShow('food');
   }
 
   /* ---------- الموجة الصوتية ---------- */
