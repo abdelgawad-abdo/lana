@@ -212,12 +212,13 @@
   function need() {
     var el = $('#needBub');
     if (S.sleeping) { el.classList.remove('on'); return; }
-    var n = null;
-    if (S.hunger < 34) n = '🍗';
-    else if (S.energy < 30) n = '💤';
-    else if (S.clean < 32) n = '💧';
-    else if (S.mood < 38) n = '🎾';
-    if (n) { el.textContent = n; el.classList.add('on'); } else el.classList.remove('on');
+    var n = null, a = '';
+    if (S.hunger < 34) { n = '🍗'; a = 'feed'; }
+    else if (S.energy < 30) { n = '💤'; a = 'sleep'; }
+    else if (S.clean < 32) { n = '💧'; a = 'brush'; }
+    else if (S.mood < 38) { n = '🎾'; a = 'play'; }
+    if (n) { el.textContent = n; el.setAttribute('data-act', a); el.classList.add('on'); }
+    else { el.classList.remove('on'); el.removeAttribute('data-act'); }
   }
 
   /* ================= الكلام ================= */
@@ -519,7 +520,7 @@
 
   /* ================= اللبس والسوق ================= */
   var ACC = [
-    { k: 'collar', n: 'طوق', ic: '🔴', p: 0, slot: 'neck' },
+    { k: 'collar', n: 'طوق', ic: '🔔', p: 0, slot: 'neck' },
     { k: 'bow', n: 'فيونكة', ic: '🎀', p: 30, slot: 'head' },
     { k: 'flower', n: 'وردة', ic: '🌸', p: 45, slot: 'head' },
     { k: 'glasses', n: 'نضارة', ic: '🕶', p: 60, slot: 'face' },
@@ -839,6 +840,10 @@
     });
     $$('.hotspot').forEach(function (b) {
       b.addEventListener('click', function () { act(b.getAttribute('data-act')); });
+    });
+    $('#needBub').addEventListener('click', function () {
+      var a = $('#needBub').getAttribute('data-act');
+      if (a) act(a);
     });
     $('#sheetX').addEventListener('click', closeSheet);
     $('#sheetBack').addEventListener('click', closeSheet);

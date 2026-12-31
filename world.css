@@ -152,7 +152,7 @@ svg{display:block}
   width:34px;height:34px;border-radius:50%;border:1px solid rgba(226,196,139,.45);background:rgba(20,10,13,.8);
   align-items:center;justify-content:center;font-size:16px;z-index:7;animation:needFloat 2.6s ease-in-out infinite;
   box-shadow:0 0 0 5px rgba(226,196,139,.08)}
-.needbub.on{display:flex}
+.needbub.on{display:flex;cursor:pointer}
 @keyframes needFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-6px)}}
 
 /* نقاط تفاعل */
