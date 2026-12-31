@@ -749,3 +749,19 @@ html[data-paper] .otd-it{background:#faf1e0!important;border-color:rgba(70,42,22
 html[data-paper] .otd-it b{color:#2a1d12!important}
 html[data-paper] .otd-it i{color:#6a5540!important}
 html[data-paper] .otd-ph{border-color:rgba(70,42,22,.22)!important;background:#f1e6d2!important}
+
+/* تعرفني قد إيه — الثيم الورقي */
+html[data-paper] .qzcard{background:#fdf7ea!important;border-color:rgba(70,42,22,.2)!important}
+html[data-paper] .qz-h b{color:#2a1d12!important}
+html[data-paper] .qz-h span{color:#7a6349!important}
+html[data-paper] .qz-idle p{color:#6a5540!important}
+html[data-paper] .qz-q{color:#2a1d12!important}
+html[data-paper] .qz-from{color:#8a5a2b!important}
+html[data-paper] .qz-in{background:#fffdf7!important;border-color:rgba(70,42,22,.22)!important;color:#2a1d12!important}
+html[data-paper] .qz-in::placeholder{color:#9a8570!important}
+html[data-paper] .qz-start,html[data-paper] .qz-send{background:#6d1f30!important;color:#fdf7ea!important;border-color:#6d1f30!important}
+html[data-paper] .qz-ans{background:#faf1e0!important;border-color:rgba(70,42,22,.22)!important;color:#2a1d12!important}
+html[data-paper] .qz-ans i{color:#6a5540!important}
+html[data-paper] .qz-yes{border-color:rgba(60,120,70,.45)!important;background:rgba(60,120,70,.1)!important;color:#2f6b3a!important}
+html[data-paper] .qz-no{border-color:rgba(109,31,48,.4)!important;background:rgba(109,31,48,.08)!important;color:#8d2b3c!important}
+html[data-paper] .qz-wait{color:#6a5540!important}
