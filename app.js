@@ -374,6 +374,8 @@
         wireBudget();
         loadGuests();
         wireGuests();
+        loadAnswers();
+        wireQuestions();
         live();
         touchSeen();
         initPush();
@@ -1233,6 +1235,84 @@
     });
     var ab = $('#gstadd'); if (ab) ab.addEventListener('click', addGuest);
     var nm = $('#gstname'); if (nm) nm.addEventListener('keydown', function (e) { if (e.key === 'Enter') addGuest(); });
+  }
+
+  /* ---------- أسئلة قبل الجواز ---------- */
+  var QS = {
+    money: ['مين هيمسك مصاريف البيت؟','لو حد فينا احتاج فلوس من التاني، نتعامل إزاي؟','هنحوش قد إيه كل شهر؟','لو الفلوس قلّت، إيه أول حاجة هنقصّها؟','نساعد أهلنا بفلوس؟ لحد فين؟'],
+    work: ['لو شغل حد فينا طلب نقلة لمدينة تانية، نعمل إيه؟','لو شغل حد فينا واخد وقت أكبر من البيت، نتفق على إيه؟','نفسك حد فينا يبطّل شغل بعد الجواز؟','لو حصل خلاف على وقت الشغل، مين بيحكم؟','إيه حلمك في شغلك اللي نفسك توصله؟'],
+    kids: ['عايزين نخلف بعد قد إيه؟','كام طفل نفسنا فيه؟','فيه أسلوب تربية معيّن متفقين عليه؟','لو الدكتور قال حاجة، مين بياخد القرار؟','هل نربّي بالضرب أبدًا؟'],
+    family: ['هنزور أهلنا قد إيه؟','لو حد من الأهل دخل في خلاف بينا، نتعامل إزاي؟','حد من الأهل يعرف تفاصيل مشاكلنا؟','لو أهلنا طلبوا حاجة تزعّل التاني، نعمل إيه؟','هنقعد العيد فين؟']
+  };
+  var QCAT = { money: 'الفلوس', work: 'الشغل', kids: 'العيال', family: 'الأهل' };
+  var qCat = 'money', qMap = {};
+  function qAll() {
+    var out = [];
+    Object.keys(QS).forEach(function (c) { QS[c].forEach(function (t, i) { out.push({ key: c + '_' + i, cat: c, text: t }); }); });
+    return out;
+  }
+  function loadAnswers() {
+    if (!$('#questions')) return;
+    sb.from('answers').select('qkey,who,body').then(function (r) {
+      var rows = (r && r.data) || [];
+      qMap = {};
+      rows.forEach(function (x) { (qMap[x.qkey] = qMap[x.qkey] || {})[x.who] = x.body; });
+      var meWho = (me && me.who) || 'abouda';
+      var otherWho0 = meWho === 'abouda' ? 'shosho' : 'abouda';
+      var otherName0 = otherWho0 === 'abouda' ? 'عبوده' : 'شوشو';
+      var all = qAll(), done = 0, done2 = 0;
+      all.forEach(function (q) {
+        var e = qMap[q.key] || {};
+        if ((e[meWho] || '').trim()) done++;
+        if ((e[otherWho0] || '').trim()) done2++;
+      });
+      var pr = $('#qprog'); if (pr) pr.textContent = 'جاوبت ' + ar(done) + ' من ' + ar(all.length) + ' · ' + otherName0 + ' ' + ar(done2);
+      paintQuestions();
+    });
+  }
+  function paintQuestions() {
+    var box = $('#qlist'); if (!box) return;
+    var meWho = (me && me.who) || 'abouda';
+    var otherWho = meWho === 'abouda' ? 'shosho' : 'abouda';
+    var otherName = otherWho === 'abouda' ? 'عبوده' : 'شوشو';
+    var list = QS[qCat] || [];
+    box.innerHTML = list.map(function (t, i) {
+      var key = qCat + '_' + i;
+      var mine = (qMap[key] || {})[meWho] || '';
+      var theirs = (qMap[key] || {})[otherWho] || '';
+      return '<div class="q-item">' +
+        '<div class="q-t">' + ar(i + 1) + '. ' + t + '</div>' +
+        '<textarea class="q-a" data-q="' + key + '" rows="2" placeholder="اكتب إجابتك…">' + esc(mine) + '</textarea>' +
+        '<div class="q-other">' + (theirs ? '<i>' + otherName + ':</i> ' + esc(theirs) : '<i>' + otherName + '</i> لسه مجاوبش') + '</div>' +
+        '</div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.q-a'), function (ta) {
+      ta.addEventListener('blur', function () {
+        var key = ta.getAttribute('data-q'), body = ta.value.trim();
+        if (!body) return;
+        sb.from('answers').upsert({ qkey: key, cat: qCat, who: meWho, body: body, updated_at: new Date().toISOString() }, { onConflict: 'qkey,who' }).then(function () {
+          (qMap[key] = qMap[key] || {})[meWho] = body;
+          var all = qAll(), done = 0, dn2 = 0;
+          var ow = meWho === 'abouda' ? 'shosho' : 'abouda';
+          var on = ow === 'abouda' ? 'عبوده' : 'شوشو';
+          all.forEach(function (q) {
+            var e = qMap[q.key] || {};
+            if ((e[meWho] || '').trim()) done++;
+            if ((e[ow] || '').trim()) dn2++;
+          });
+          var pr = $('#qprog'); if (pr) pr.textContent = 'جاوبت ' + ar(done) + ' من ' + ar(all.length) + ' · ' + on + ' ' + ar(dn2);
+        });
+      });
+    });
+  }
+  function wireQuestions() {
+    var tabs = $('#qtabs'); if (!tabs) return;
+    Array.prototype.forEach.call(tabs.querySelectorAll('.qtab'), function (b) {
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(tabs.querySelectorAll('.qtab'), function (x) { x.classList.remove('on'); });
+        b.classList.add('on'); qCat = b.getAttribute('data-cat'); paintQuestions();
+      });
+    });
   }
 
   function loadGear() {
