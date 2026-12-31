@@ -1659,9 +1659,9 @@
       html += '<figure class="new"><img data-up="' + i + '" alt=""></figure>';
       wallSrc[n++] = '';
     });
-    PHOTOS.forEach(function (nm) {
-      html += '<figure><img data-seed="' + nm + '" src="./media/photos/' + nm + '.jpg" loading="lazy" alt=""></figure>';
-      wallSrc[n++] = './media/photos/' + nm + '.jpg';
+    PHOTOS.forEach(function (nm, si) {
+      html += '<figure><img data-seed="' + nm + '" data-seed-i="' + (n) + '" loading="lazy" alt=""></figure>';
+      wallSrc[n++] = '';
     });
     wall.innerHTML = html;
     $('#photocount').textContent = ar(photoRows.length + PHOTOS.length) + ' صورة';
@@ -1683,8 +1683,14 @@
       });
     });
     Array.prototype.forEach.call(wall.querySelectorAll('img[data-seed]'), function (img) {
-      var idx = wallSrc.indexOf('./media/photos/' + img.getAttribute('data-seed') + '.jpg');
-      img.setAttribute('data-i', idx);
+      var nm = img.getAttribute('data-seed');
+      var si = Number(img.getAttribute('data-seed-i'));
+      signedUrl(nm + '.jpg').then(function (u) {
+        if (!u) { img.removeAttribute('src'); return; }
+        img.src = u;
+        if (si >= 0) wallSrc[si] = u;
+        img.setAttribute('data-i', si);
+      });
     });
   }
 
