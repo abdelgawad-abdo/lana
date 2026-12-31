@@ -258,7 +258,7 @@
   /* عدّاد عربي صح: ١ / ٢ / ٣-١٠ / ١١+ */
   function arCount(n, one, two, few, many) {
     n = Number(n) || 0;
-    if (n === 1) return one;
+    if (n === 1 && one) return one;
     if (n === 2) return two;
     var m = n % 100;
     return ar(n) + ' ' + ((m >= 3 && m <= 10) ? few : many);
@@ -283,12 +283,12 @@
     if (!iso) return '';
     var ms = Date.now() - new Date(iso).getTime(), m = Math.floor(ms / 60000);
     if (m < 1) return 'دلوقتي';
-    if (m < 60) return 'من ' + ar(m) + ' دقيقة';
+    if (m < 60) return 'من ' + arCount(m, '', 'دقيقتين', 'دقائق', 'دقيقة');
     var h = Math.floor(m / 60);
-    if (h < 24) return 'من ' + ar(h) + ' ساعة';
+    if (h < 24) return 'من ' + arCount(h, '', 'ساعتين', 'ساعات', 'ساعة');
     var d = Math.floor(h / 24);
     if (d === 1) return 'امبارح';
-    return 'من ' + ar(d) + ' يوم';
+    return 'من ' + arCount(d, '', 'يومين', 'أيام', 'يوم');
   }
   function esc(s) { return (s || '').replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
@@ -384,6 +384,7 @@
         wireGuests();
         loadAnswers();
         wireQuestions();
+        wireTimeline();
         loadPlaces();
         wirePlaces();
         live();
@@ -1071,7 +1072,7 @@
     var n = 0, d = new Date();
     if (!days[dayKey(d)]) d.setDate(d.getDate() - 1);
     while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
-    $('#sqstreak').textContent = n > 1 ? 'شاااكيت ' + ar(n) + ' يوم ورا بعض' : (days[dayKey(new Date())] ? 'النهاردة اشتغلت' : '');
+    $('#sqstreak').textContent = n > 1 ? 'شاااكيت ' + arCount(n, '', 'يومين', 'أيام', 'يوم') + ' ورا بعض' : (days[dayKey(new Date())] ? 'النهاردة اشتغلت' : '');
   }
 
   function squeeze() {
@@ -1518,7 +1519,7 @@
       var rEl = $('#remind');
       if (rEl) {
         if (soon) {
-          var du = soon.days === 0 ? 'النهاردة' : soon.days === 1 ? 'بكرة' : 'فاضل ' + ar(soon.days) + ' أيام';
+          var du = soon.days === 0 ? 'النهاردة' : soon.days === 1 ? 'بكرة' : 'فاضل ' + arCount(soon.days, '', 'يومين', 'أيام', 'يوم');
           var dstr = soon.d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
           rEl.innerHTML = '<span class="rm-ic">✦</span>' +
             '<span class="rm-tx"><b>' + esc(soon.c.title) + '</b>' +
@@ -1561,18 +1562,73 @@
   }
 
   /* ---------- story timeline ---------- */
+  var tlPath = null;
   function loadStory() {
-    sb.from('story').select('id,at,title,note,sort').order('sort', { ascending: true }).then(function (r) {
+    sb.from('story').select('id,at,title,note,sort,img').order('sort', { ascending: true }).then(function (r) {
       if (!r.data) return;
       var html = '';
       r.data.forEach(function (s) {
         var when = s.at ? new Date(s.at + 'T00:00:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) : 'قبل كل حاجة';
         html += '<div class="tl"><div class="when">' + esc(when) + '</div><div class="what">' + esc(s.title) + '</div>' +
-          (s.note ? '<div class="sub2">' + esc(s.note) + '</div>' : '') + '</div>';
+          (s.note ? '<div class="sub2">' + esc(s.note) + '</div>' : '') +
+          (s.img ? '<img class="tl-photo" loading="lazy" decoding="async" alt="" data-tl="' + esc(s.img) + '">' : '') +
+          '<button class="tl-rm" data-tlrm="' + s.id + '" aria-label="شيل المحطة">\u00d7</button></div>';
       });
-      $('#timeline').innerHTML = html;
+      var box = $('#timeline');
+      box.innerHTML = html || '<div class="gear-empty">لسه مفيش محطات — ابدأ من أول يوم ليكم</div>';
+      Array.prototype.forEach.call(box.querySelectorAll('[data-tl]'), function (im) {
+        signedUrl(im.getAttribute('data-tl')).then(function (u) { if (u) im.src = u; });
+      });
+      Array.prototype.forEach.call(box.querySelectorAll('[data-tlrm]'), function (b) {
+        b.addEventListener('click', function () {
+          sb.from('story').delete().eq('id', Number(b.getAttribute('data-tlrm'))).then(loadStory);
+        });
+      });
       $('#storycount').textContent = arCount(r.data.length, 'محطة واحدة', 'محطتين', 'محطات', 'محطة');
     });
+  }
+  function tlHint() {
+    var h = $('#tldhint'), d = (($('#tldate') || {}).value || '').trim();
+    if (!h) return;
+    if (!d) { h.textContent = ''; return; }
+    h.textContent = new Date(d + 'T00:00:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function tlAdd() {
+    var t = ($('#tltitle').value || '').trim();
+    if (!t) { toast('اكتب اسم المحطة'); return; }
+    var d = ($('#tldate').value || '').trim();
+    var note = ($('#tlnote').value || '').trim();
+    var row = { title: t, note: note || null, at: d || null, sort: d ? Number(d.replace(/-/g, '')) : 99999999, img: tlPath || null };
+    sb.from('story').insert(row).then(function (r) {
+      if (r.error) { toast('المحطة مازادتش'); return; }
+      $('#tltitle').value = ''; $('#tlnote').value = ''; $('#tldate').value = '';
+      $('#tlfile').value = ''; tlPath = null;
+      var pb = $('#tlpick'); if (pb) { pb.classList.remove('ok'); pb.textContent = '+ صورة'; }
+      loadStory(); toast('زادت في حكايتنا');
+    });
+  }
+  function wireTimeline() {
+    var pb = $('#tlpick'), fi = $('#tlfile');
+    var dt = $('#tldate');
+    if (dt && !dt.value) { var n = new Date(); dt.value = n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2); }
+    if (dt) { dt.addEventListener('input', tlHint); dt.addEventListener('change', tlHint); tlHint(); }
+    if (pb && fi) {
+      pb.addEventListener('click', function () { fi.click(); });
+      fi.addEventListener('change', function () {
+        var f = fi.files && fi.files[0];
+        if (!f) return;
+        pb.textContent = 'بيرفع…';
+        compress(f, 1400).then(function (b) {
+          if (!b) { pb.textContent = '+ صورة'; toast('الصورة مش راضية تترفع'); return; }
+          var path = me.who + '/tl-' + Date.now() + '.jpg';
+          return sb.storage.from('media').upload(path, b, { contentType: 'image/jpeg', upsert: false }).then(function (r) {
+            if (r.error) { pb.textContent = '+ صورة'; toast('الصورة مبعتتش'); return; }
+            tlPath = path; pb.textContent = '\u2713 الصورة جاهزة'; pb.classList.add('ok');
+          });
+        });
+      });
+    }
+    var sv = $('#tlsave'); if (sv) sv.addEventListener('click', tlAdd);
   }
 
   /* ---------- voice notes ---------- */
@@ -1960,7 +2016,7 @@
     } else if (st === 'waiting') {
       var days = Math.ceil((new Date(L.opens_at).getTime() - Date.now()) / 86400000);
       body.classList.remove('hidden');
-      body.textContent = 'مقفولة لحد ما يحين وقتها. فاضل ' + ar(days) + ' يوم.';
+      body.textContent = 'مقفولة لحد ما يحين وقتها. فاضل ' + arCount(days, '', 'يومين', 'أيام', 'يوم') + '.';
     } else {
       body.classList.remove('hidden');
       body.textContent = L.body || '';
