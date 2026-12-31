@@ -14,9 +14,9 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./styles.css">
-<link rel="stylesheet" id="dayss" href="./styles-day.css?v=4" disabled>
-<link rel="stylesheet" href="./paper.css?v=4">
-<script src="./paper.js?v=4"></script>
+<link rel="stylesheet" id="dayss" href="./styles-day.css?v=5" disabled>
+<link rel="stylesheet" href="./paper.css?v=5">
+<script src="./paper.js?v=5"></script>
 </head>
 <body>
 
@@ -100,6 +100,7 @@
       <p class="sqstreak" id="sqstreak"></p>
     </div>
 
+    <div class="remind hidden" id="remind"></div>
     <div class="cdhead">
       <span>المناسبات</span>
       <button id="cdadd">+ مناسبة</button>
@@ -166,6 +167,13 @@
       <button class="ba" id="installbtn">ثبتيه</button>
       <button class="blink" id="installhelp">إزاي؟</button>
       <button class="bx" data-close="installbanner">×</button>
+    </div>
+
+
+    <div class="card backupcard">
+      <div class="bk-h"><b>ذكرياتنا في ملف</b><i>نسخة كاملة تقدر تحتفظ بيها بره التطبيق</i></div>
+      <button class="bkbtn" id="exportbtn">نزّل نسخة احتياطية</button>
+      <div class="bk-st" id="exportst"></div>
     </div>
 
     <footer>
