@@ -671,3 +671,14 @@ html[data-paper] .gst-add input{background:#fffdf7!important;border-color:rgba(7
 html[data-paper] .gst-add .gside{border-color:rgba(70,42,22,.24)!important;color:#7a6349!important}
 html[data-paper] .gst-add .gside.on{background:#6d1f30!important;border-color:#6d1f30!important;color:#fdf1dd!important}
 html[data-paper] .gst-add .gstadd{background:#6d1f30!important;border-color:#6d1f30!important;color:#fdf1dd!important}
+
+/* أسئلة قبل الجواز */
+html[data-paper] .qcard{background:#fdf7ea!important;border-color:rgba(70,42,22,.2)!important}
+html[data-paper] .q-h b{color:#2a1d12!important}
+html[data-paper] .q-h span,html[data-paper] .q-other{color:#7a6349!important}
+html[data-paper] .qtab{border-color:rgba(70,42,22,.22)!important;color:#7a6349!important}
+html[data-paper] .qtab.on{background:#6d1f30!important;border-color:#6d1f30!important;color:#fdf1dd!important}
+html[data-paper] .q-item{background:#faf1e0!important;border-color:rgba(70,42,22,.2)!important}
+html[data-paper] .q-t{color:#2a1d12!important}
+html[data-paper] .q-a{background:#fffdf7!important;border-color:rgba(70,42,22,.22)!important;color:#2a1d12!important}
+html[data-paper] .q-other i{color:#6d1f30!important}
