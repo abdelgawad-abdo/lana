@@ -341,6 +341,34 @@ footer button,footer a{font-size:11px;color:var(--dim);text-decoration:underline
 .qz-yes{border:1px solid rgba(109,180,120,.55);background:rgba(109,180,120,.14);color:#9fd8ab}
 .qz-no{border:1px solid rgba(201,87,107,.5);background:rgba(201,87,107,.12);color:#e0899b}
 .qz-wait{font-size:12.5px;color:var(--dim);line-height:1.9;text-align:center;padding:6px 0}
+/* ---------- بيتنا ---------- */
+.hmcard{padding:15px 15px 14px;margin-top:14px}
+.hm-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.hm-h b{font-size:14px;color:var(--cream);font-weight:700}
+.hm-h span{font-size:11.5px;color:var(--dim)}
+.hm-tabs{display:flex;gap:6px;margin-bottom:11px}
+.hmtab{flex:1 1 0;border:1px solid var(--line);border-radius:10px;padding:7px 3px;font-size:11px;color:var(--dim);background:rgba(255,255,255,.03)}
+.hmtab.on{color:#2a1a1f;background:var(--gold);border-color:var(--gold);font-weight:700}
+.hm-list{display:flex;flex-direction:column;gap:7px}
+.hm-r{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:rgba(255,255,255,.03)}
+.hm-ck{flex:0 0 auto;width:21px;height:21px;border-radius:50%;border:1.5px solid rgba(226,196,139,.5);display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent}
+.hm-r.done .hm-ck{background:var(--gold);border-color:var(--gold);color:#2a1a1f}
+.hm-t{flex:1 1 auto;min-width:0;font-size:12.5px;color:var(--cream);line-height:1.6}
+.hm-r.done .hm-t{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(226,196,139,.35)}
+.hm-who{flex:0 0 auto;font-size:9.5px;color:rgba(226,196,139,.8);border:1px solid rgba(226,196,139,.3);border-radius:6px;padding:2px 6px}
+.hm-amt{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--gold)}
+.hm-due{flex:0 0 auto;font-size:9.5px;color:var(--dim)}
+.hm-due.soon{color:#e2a0ab}
+.hm-add{display:flex;gap:7px;margin-top:10px}
+.hm-in{flex:1 1 auto;min-width:0;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.18);color:var(--cream);font-size:11.5px;padding:8px 11px}
+.hm-send{flex:0 0 auto;border:1px solid #6d1f30;border-radius:9px;padding:8px 14px;font-size:11.5px;font-weight:700;color:#fdf7ea;background:#6d1f30}
+.hm-r.del{border-color:rgba(201,87,107,.5);background:rgba(201,87,107,.07)}
+.hm-delbar{display:flex;align-items:center;gap:6px;margin-right:auto}
+.hm-delbar b{font-size:10px;color:#e2a0ab;font-weight:600}
+.hm-yes,.hm-no{font-size:10px;border-radius:7px;padding:4px 8px;border:1px solid rgba(226,196,139,.35);color:var(--cream);background:rgba(0,0,0,.2)}
+.hm-yes{border-color:rgba(201,87,107,.6);color:#e8a7b2;background:rgba(201,87,107,.15)}
+.hm-empty{font-size:11.5px;color:var(--dim);text-align:center;padding:12px 6px}
+
 /* ---------- هدنة ---------- */
 .trcard{padding:15px 15px 14px;margin-top:14px}
 .tr-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
