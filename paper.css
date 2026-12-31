@@ -865,3 +865,24 @@ html[data-paper] .tr-note p{color:#2a1d12!important}
 html[data-paper] .tr-wait{color:#7a6349!important}
 html[data-paper] .tr-close{color:#fdf7ea!important;border-color:#6d1f30!important;background:#6d1f30!important}
 html[data-paper] .tr-edit,html[data-paper] .tr-cancel{color:#6d1f30!important;border-color:rgba(109,31,48,.28)!important;background:#fffdf7!important}
+html[data-paper] .hmcard{background:#fdf7ea!important;border-color:rgba(70,42,22,.2)!important}
+html[data-paper] .hm-h b{color:#2a1d12!important}
+html[data-paper] .hm-h span{color:#7a6349!important}
+html[data-paper] .hmtab{color:#7a6349!important;border-color:rgba(70,42,22,.2)!important;background:#fffdf7!important}
+html[data-paper] .hmtab.on{color:#fdf7ea!important;background:#6d1f30!important;border-color:#6d1f30!important}
+html[data-paper] .hm-r{background:#fffdf7!important;border-color:rgba(70,42,22,.18)!important}
+html[data-paper] .hm-ck{border-color:rgba(109,31,48,.45)!important;color:transparent!important}
+html[data-paper] .hm-r.done .hm-ck{background:#6d1f30!important;border-color:#6d1f30!important;color:#fdf7ea!important}
+html[data-paper] .hm-t{color:#2a1d12!important}
+html[data-paper] .hm-r.done .hm-t{color:#9c8a70!important}
+html[data-paper] .hm-who{color:#6d1f30!important;border-color:rgba(109,31,48,.28)!important}
+html[data-paper] .hm-amt{color:#6d1f30!important}
+html[data-paper] .hm-due{color:#9c8a70!important}
+html[data-paper] .hm-due.soon{color:#8e2f3e!important}
+html[data-paper] .hm-in{color:#2a1d12!important;border-color:rgba(70,42,22,.25)!important;background:#fdf7ea!important}
+html[data-paper] .hm-send{color:#fdf7ea!important;background:#6d1f30!important;border-color:#6d1f30!important}
+html[data-paper] .hm-r.del{border-color:rgba(150,52,68,.5)!important;background:#fbeee9!important}
+html[data-paper] .hm-delbar b{color:#8e2f3e!important}
+html[data-paper] .hm-yes,html[data-paper] .hm-no{color:#6d1f30!important;border-color:rgba(109,31,48,.3)!important;background:#fffdf7!important}
+html[data-paper] .hm-yes{color:#8e2f3e!important;border-color:rgba(150,52,68,.55)!important;background:#fbeee9!important}
+html[data-paper] .hm-empty{color:#7a6349!important}
