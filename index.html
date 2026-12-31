@@ -251,6 +251,26 @@
       <input type="file" id="tlfile" accept="image/*" hidden>
     </div>
     <div class="timeline" id="timeline"></div>
+    <div class="card jarcard" id="sweetjar">
+      <div class="jar-h"><b>برطمان المواقف الحلوة</b><span id="jarmomcount"></span></div>
+      <div class="jar-body">
+        <svg class="jar-svg" id="jarsvg" viewBox="0 0 100 118" aria-label="برطمان">
+          <rect class="jar-lid" x="20" y="5" width="60" height="14" rx="3"/>
+          <rect class="jar-neck" x="25" y="19" width="50" height="7" rx="2"/>
+          <path class="jar-glass" d="M20,26 h60 a5,5 0 0 1 5,5 v70 a10,10 0 0 1 -10,10 h-50 a10,10 0 0 1 -10,-10 v-70 a5,5 0 0 1 5,-5 z"/>
+          <g id="jarslips"></g>
+          <path class="jar-shine" d="M29,36 v60"/>
+        </svg>
+        <div class="jar-side">
+          <p class="jar-state" id="jarmomstate">…</p>
+        </div>
+      </div>
+      <div class="jar-add">
+        <input id="jarmomin" placeholder="اكتب موقف حلو حصل بينا…" maxlength="120">
+        <button class="jar-save" id="jarmomsave" type="button">حطها في البرطمان</button>
+      </div>
+      <div class="jar-list" id="jarmomlist"></div>
+    </div>
     <h2 class="sec">أغنيتنا</h2>
     <div class="song">
       <div class="disc" id="disc"></div>
