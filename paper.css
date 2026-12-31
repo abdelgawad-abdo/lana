@@ -765,3 +765,24 @@ html[data-paper] .qz-ans i{color:#6a5540!important}
 html[data-paper] .qz-yes{border-color:rgba(60,120,70,.45)!important;background:rgba(60,120,70,.1)!important;color:#2f6b3a!important}
 html[data-paper] .qz-no{border-color:rgba(109,31,48,.4)!important;background:rgba(109,31,48,.08)!important;color:#8d2b3c!important}
 html[data-paper] .qz-wait{color:#6a5540!important}
+html[data-paper] .cpcard{background:#fdf7ea!important;border-color:rgba(70,42,22,.2)!important}
+html[data-paper] .cp-h b{color:#2a1d12!important}
+html[data-paper] .cp-h span{color:#7a6349!important}
+html[data-paper] .cp-t{background:#fffdf7!important;border-color:rgba(70,42,22,.18)!important}
+html[data-paper] .cp-main b{color:#2a1d12!important}
+html[data-paper] .cp-main i{color:#7a6349!important}
+html[data-paper] .cp-side{border-right-color:rgba(70,42,22,.25)!important}
+html[data-paper] .cp-use{color:#6d1f30!important;border-color:rgba(109,31,48,.35)!important;background:#fdf7ea!important}
+html[data-paper] .cp-t.used{background:#f6efdf!important;border-color:rgba(70,42,22,.1)!important}
+html[data-paper] .cp-t.used .cp-main b{color:#9c8a70!important}
+html[data-paper] .cp-wait2{color:rgba(109,31,48,.5)!important;border-color:rgba(109,31,48,.25)!important}
+html[data-paper] .cp-stamp{color:rgba(109,31,48,.45)!important;border-color:rgba(109,31,48,.25)!important}
+html[data-paper] .cp-new{color:#6d1f30!important;border-color:rgba(109,31,48,.35)!important;background:#fffdf7!important}
+html[data-paper] .cp-idea{color:#2a1d12!important;border-color:rgba(70,42,22,.28)!important;background:#fffdf7!important}
+html[data-paper] .cp-idea.on{background:#6d1f30!important;border-color:#6d1f30!important;color:#fdf7ea!important}
+html[data-paper] .cp-pickwrap{background:#fffdf7!important;border-color:rgba(70,42,22,.2)!important}
+html[data-paper] .cp-pickh b{color:#2a1d12!important}
+html[data-paper] .cp-x{color:#6d1f30!important;border-color:rgba(109,31,48,.3)!important}
+html[data-paper] .cp-own input{color:#2a1d12!important;border-color:rgba(70,42,22,.25)!important;background:#fdf7ea!important}
+html[data-paper] .cp-send{color:#6d1f30!important;border-color:rgba(109,31,48,.35)!important;background:#fdf7ea!important}
+html[data-paper] .cp-empty{color:#7a6349!important}
