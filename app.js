@@ -255,6 +255,14 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function ard(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
   function ar(n) { return Number(n).toLocaleString('ar-EG'); }
+  /* عدّاد عربي صح: ١ / ٢ / ٣-١٠ / ١١+ */
+  function arCount(n, one, two, few, many) {
+    n = Number(n) || 0;
+    if (n === 1) return one;
+    if (n === 2) return two;
+    var m = n % 100;
+    return ar(n) + ' ' + ((m >= 3 && m <= 10) ? few : many);
+  }
   function toast(t) {
     var el = $('#toast'); el.textContent = t; el.classList.add('on');
     clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 2400);
@@ -1319,19 +1327,42 @@
 
   /* ---------- أماكننا ---------- */
   var plKind = 'been', plPick = null, plMode = false;
+  /* إسقاط: ١° طول = 8 وحدات، ١° عرض = 8.96 وحدة (نسبة حقيقية) */
+  var PL = { x0: 24.6, y0: 32.9, kx: 8.0, ky: 8.96 };
   function plXY(lat, lng) {
-    return { x: (Number(lng) - 24.5) / 12.5 * 100, y: (31.8 - Number(lat)) / 9.8 * 100 };
+    return { x: (Number(lng) - PL.x0) * PL.kx, y: (PL.y0 - Number(lat)) * PL.ky };
+  }
+  function plLL(x, y) {
+    return { lng: PL.x0 + x / PL.kx, lat: PL.y0 - y / PL.ky };
   }
   function loadPlaces() {
     if (!$('#places')) return;
     sb.from('places').select('id,name,kind,lat,lng,created_at').order('created_at', { ascending: true }).then(function (r) {
       var rows = (r && r.data) || [];
-      var pc = $('#plcount'); if (pc) pc.textContent = ar(rows.length) + ' مكان';
+      var pc = $('#plcount'); if (pc) pc.textContent = arCount(rows.length, 'مكان واحد', 'مكانين', 'أماكن', 'مكان');
       var dots = $('#pldots');
       if (dots) {
-        dots.innerHTML = rows.filter(function (p) { return p.lat != null && p.lng != null; }).map(function (p) {
+        var pts = rows.filter(function (p) { return p.lat != null && p.lng != null; }).map(function (p) {
           var c = plXY(p.lat, p.lng);
-          return '<circle class="pl-dot ' + (p.kind === 'wish' ? 'wish' : 'been') + '" cx="' + c.x.toFixed(2) + '" cy="' + c.y.toFixed(2) + '" r="2.2"/>';
+          return { x: c.x, y: c.y, kind: p.kind };
+        });
+        /* لو نقطتين فوق بعض، فرّقهم شوية */
+        for (var pass = 0; pass < 8; pass++) {
+          var moved = false;
+          for (var i = 0; i < pts.length; i++) for (var j = i + 1; j < pts.length; j++) {
+            var dx = pts[j].x - pts[i].x, dy = pts[j].y - pts[i].y;
+            var d = Math.sqrt(dx * dx + dy * dy) || 0.01;
+            if (d < 4.3) {
+              var push = (4.3 - d) / 2 + 0.04, ux = dx / d, uy = dy / d;
+              pts[i].x -= ux * push; pts[i].y -= uy * push;
+              pts[j].x += ux * push; pts[j].y += uy * push;
+              moved = true;
+            }
+          }
+          if (!moved) break;
+        }
+        dots.innerHTML = pts.map(function (p) {
+          return '<circle class="pl-dot ' + (p.kind === 'wish' ? 'wish' : 'been') + '" cx="' + p.x.toFixed(2) + '" cy="' + p.y.toFixed(2) + '" r="1.95"/>';
         }).join('');
       }
       var box = $('#pllist'); if (!box) return;
@@ -1381,9 +1412,9 @@
     var map = $('#plmap');
     if (map) map.addEventListener('click', function (e) {
       if (!plMode) return;
-      var r = map.getBoundingClientRect();
-      var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      var lng = 24.5 + px * 12.5, lat = 31.8 - py * 9.8;
+      var sv = map.createSVGPoint(); sv.x = e.clientX; sv.y = e.clientY;
+      var q = sv.matrixTransform(map.getScreenCTM().inverse());
+      var ll = plLL(q.x, q.y), lng = ll.lng, lat = ll.lat;
       plPick = { lat: Math.round(lat * 1000) / 1000, lng: Math.round(lng * 1000) / 1000 };
       var hint = $('#plhint'); if (hint) hint.textContent = 'اتحدد ✓ (' + plPick.lat + ', ' + plPick.lng + ')';
       var dots = $('#pldots');
@@ -1540,7 +1571,7 @@
           (s.note ? '<div class="sub2">' + esc(s.note) + '</div>' : '') + '</div>';
       });
       $('#timeline').innerHTML = html;
-      $('#storycount').textContent = ar(r.data.length) + ' محطة';
+      $('#storycount').textContent = arCount(r.data.length, 'محطة واحدة', 'محطتين', 'محطات', 'محطة');
     });
   }
 
@@ -2064,7 +2095,7 @@
       wallSrc[n++] = './media/photos/' + nm + '.jpg';
     });
     wall.innerHTML = html;
-    $('#photocount').textContent = ar(photoRows.length + PHOTOS.length) + ' صورة';
+    $('#photocount').textContent = arCount(photoRows.length + PHOTOS.length, 'صورة واحدة', 'صورتين', 'صور', 'صورة');
     Array.prototype.forEach.call(wall.querySelectorAll('img'), function (img) {
       img.addEventListener('click', function () {
         var i = Number(img.getAttribute('data-i') || img.getAttribute('data-seed-i') || -1);
@@ -2362,7 +2393,7 @@
       }
     });
     box.innerHTML = html;
-    var c = $('#spcount'); if (c) c.textContent = ar(SP_TRACKS.length) + ' أغنية';
+    var c = $('#spcount'); if (c) c.textContent = arCount(SP_TRACKS.length, 'أغنية واحدة', 'أغنيتين', 'أغاني', 'أغنية');
     var au = $('#spaudio');
     function mark() {
       Array.prototype.forEach.call(box.querySelectorAll('li.local'), function (li) {
