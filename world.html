@@ -90,6 +90,7 @@
 
     <!-- نقاط التفاعل -->
 
+
     <div class="fx" id="fx"></div>
     <div class="night" id="night"></div>
   </main>
@@ -131,6 +132,39 @@
   </div>
   <div class="game-stage" id="gameStage"></div>
   <div class="game-foot" id="gameFoot"></div>
+</div>
+
+<!-- ===== مشهد الحمام ===== -->
+<div class="scene-wrap" id="sceneWrap">
+  <div class="scene" id="sceneBath">
+    <img class="scene-bg" src="./media/w-room-bath.webp" alt="" decoding="async">
+    <div class="scene-shade"></div>
+    <button class="scene-back" id="sceneBack" type="button" aria-label="رجوع">
+      <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <div class="scene-top">
+      <div class="scene-ttl"><b>سنان كوكو</b><span id="sceneHint">اسحب الفرشة على سنانه</span></div>
+      <div class="scene-bar"><i id="brushBar"></i></div>
+    </div>
+    <img class="scene-koko" id="sceneKoko" src="./media/w-koko-sit.webp" alt="كوكو">
+    <div class="foam" id="foam"></div>
+    <button class="tapzone" id="tapZone" type="button" aria-label="الحنفية"><span>اشطف</span></button>
+    <div class="brush" id="brush" aria-hidden="true">
+      <svg viewBox="0 0 140 40">
+        <rect x="4" y="15" width="96" height="12" rx="6" fill="#f0d9ad"/>
+        <rect x="88" y="13" width="10" height="16" rx="3" fill="#cfa76b"/>
+        <rect x="98" y="12" width="34" height="18" rx="8" fill="#f6ecdd"/>
+        <g fill="#ffffff" opacity=".95">
+          <rect x="102" y="4" width="3.4" height="9" rx="1.6"/>
+          <rect x="108" y="3" width="3.4" height="10" rx="1.6"/>
+          <rect x="114" y="3" width="3.4" height="10" rx="1.6"/>
+          <rect x="120" y="4" width="3.4" height="9" rx="1.6"/>
+          <rect x="126" y="5" width="3.4" height="8" rx="1.6"/>
+        </g>
+      </svg>
+    </div>
+    <div class="scene-note" id="sceneNote"></div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
