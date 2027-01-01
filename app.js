@@ -429,6 +429,7 @@ function timeOf(iso) {
         wireAlbum();
         wireVoice();
         wireMap();
+        wireYear();
         live();
         touchSeen();
         initPush();
@@ -2436,6 +2437,97 @@ function timeOf(iso) {
       if (!p) return;
       MAPX.map.setView([Number(p.lat), Number(p.lng)], 14, { animate: true });
     });
+  }
+
+  /* ---------- حصاد السنة ---------- */
+  var YR = { year: new Date().getFullYear(), rows: null };
+  var MONTHS_AR2 = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function yRange(y) { return { from: y + '-01-01', to: y + '-12-31T23:59:59' }; }
+  function inYear(d, y) { var s = String(d || ''); return s.slice(0, 4) === String(y); }
+  function openYear() {
+    $('#yearWrap').classList.add('on');
+    loadYear();
+  }
+  function closeYear() { $('#yearWrap').classList.remove('on'); }
+  function loadYear() {
+    var y = YR.year, r = yRange(y), body = $('#yearBody');
+    $('#yearNum').textContent = ard(y);
+    $('#yearSub').textContent = '';
+    body.innerHTML = '<div class="album-empty">بنجمع السنة…</div>';
+    Promise.all([
+      sb.from('messages').select('kind,created_at').gte('created_at', r.from).lte('created_at', r.to).limit(5000),
+      sb.from('diary').select('uid,day,mood,best,did,hardest').gte('day', r.from).lte('day', r.to).limit(1000),
+      sb.from('memories').select('id,at,title,place').gte('at', r.from).lte('at', r.to).limit(500),
+      sb.from('photos').select('id,created_at').gte('created_at', r.from).lte('created_at', r.to).limit(1000),
+      sb.from('moments').select('id,created_at').gte('created_at', r.from).lte('created_at', r.to).limit(1000),
+      sb.from('story').select('id,at,title').limit(200)
+    ]).then(function (res) {
+      var msgs = ((res[0] && res[0].data) || []).filter(function (m) { return inYear(m.created_at, y); });
+      var diary = ((res[1] && res[1].data) || []).filter(function (d) { return inYear(d.day, y); });
+      var mems = ((res[2] && res[2].data) || []).filter(function (m) { return inYear(m.at, y); });
+      var ph = ((res[3] && res[3].data) || []).filter(function (m) { return inYear(m.created_at, y); });
+      var mo = ((res[4] && res[4].data) || []).filter(function (m) { return inYear(m.created_at, y); });
+      var st = ((res[5] && res[5].data) || []).filter(function (m) { return inYear(m.at, y); });
+      YR.rows = { msgs: msgs, diary: diary, mems: mems, ph: ph, mo: mo, st: st };
+      drawYear();
+    }).catch(function () {
+      body.innerHTML = '<div class="album-empty">مش قادرين نجمع السنة دلوقتي</div>';
+    });
+  }
+  function drawYear() {
+    var y = YR.year, R = YR.rows, body = $('#yearBody');
+    var miss = R.msgs.filter(function (m) { return m.kind === 'miss'; }).length;
+    var squeeze = R.msgs.filter(function (m) { return m.kind === 'squeeze'; }).length;
+    var days = {};
+    R.diary.forEach(function (d) { days[d.day] = true; });
+    var dayCount = Object.keys(days).length;
+    var byMonth = [0,0,0,0,0,0,0,0,0,0,0,0];
+    R.msgs.forEach(function (m) { var mi = Number(String(m.created_at).slice(5, 7)) - 1; if (mi >= 0 && mi < 12) byMonth[mi]++; });
+    var top = 0;
+    byMonth.forEach(function (v, i) { if (v > byMonth[top]) top = i; });
+    var maxM = Math.max.apply(null, byMonth) || 1;
+    var total = R.msgs.length + R.diary.length + R.mems.length + R.ph.length + R.mo.length + R.st.length;
+    if (!total) {
+      body.innerHTML = '<div class="album-empty">سنة ' + ard(y) + ' لسه فاضية.<br>كل حاجة بتكتبوها هنا هتتجمع لوحدها في آخر السنة.</div>';
+      return;
+    }
+    var bars = byMonth.map(function (v, i) {
+      var h = Math.round((v / maxM) * 54) + 3;
+      return '<div class="yb-col' + (i === top && v ? ' top' : '') + '"><i style="height:' + h + 'px"></i><span>' + MONTHS_AR2[i].slice(0, 3) + '</span></div>';
+    }).join('');
+    var stations = R.st.slice(0, 6).map(function (s2) {
+      return '<div class="ys-row"><span class="ys-d">' + albDate(s2.at) + '</span><b>' + esc(s2.title || 'محطة في حكايتنا') + '</b></div>';
+    }).join('');
+    var memList = R.mems.slice(0, 5).map(function (m) {
+      return '<div class="ys-row"><span class="ys-d">' + albDate(m.at) + '</span><b>' + esc(m.title || 'ذكرى') + '</b>' +
+        (m.place ? '<i>' + esc(m.place) + '</i>' : '') + '</div>';
+    }).join('');
+    var best = R.diary.filter(function (d) { return d.best; }).slice(-1)[0];
+
+    body.innerHTML =
+      '<div class="year-hero"><span class="yh-k">سنة ' + ard(y) + ' بينا</span>' +
+        '<b class="yh-n">' + ard(total) + '</b><span class="yh-s">حاجة اتسجلت بينكوا</span></div>' +
+      '<div class="year-grid">' +
+        '<div class="yg"><b>' + ard(R.msgs.length) + '</b><span>رسالة</span></div>' +
+        '<div class="yg"><b>' + ard(dayCount) + '</b><span>يوم كتبتوا فيه</span></div>' +
+        '<div class="yg"><b>' + ard(R.mems.length) + '</b><span>ذكرى</span></div>' +
+        '<div class="yg"><b>' + ard(R.ph.length) + '</b><span>صورة</span></div>' +
+        '<div class="yg"><b>' + ard(R.mo.length) + '</b><span>موقف حلو</span></div>' +
+        '<div class="yg"><b>' + ard(miss) + '</b><span>وحشتيني</span></div>' +
+      '</div>' +
+      '<div class="year-sec"><h3>شهور السنة</h3><div class="ybars">' + bars + '</div>' +
+        '<p class="ycap">أكتر شهر كان فيه كلام: <b>' + MONTHS_AR2[top] + '</b> — ' + ard(byMonth[top]) + ' رسالة</p></div>' +
+      (stations ? '<div class="year-sec"><h3>محطات في حكايتنا</h3>' + stations + '</div>' : '') +
+      (memList ? '<div class="year-sec"><h3>ذكريات السنة</h3>' + memList + '</div>' : '') +
+      (best && best.best ? '<div class="year-quote">«' + esc(best.best) + '»</div>' : '') +
+      '<div class="year-foot">العام الجاي كمان مع بعض.</div>';
+  }
+  function wireYear() {
+    var w = $('#yearWrap'); if (!w) return;
+    var en = $('#yearentry'); if (en) en.addEventListener('click', openYear);
+    $('#yearX').addEventListener('click', closeYear);
+    $('#yearPrev').addEventListener('click', function () { YR.year--; loadYear(); });
+    $('#yearNext').addEventListener('click', function () { YR.year++; loadYear(); });
   }
 
   /* ---------- أرشيف الصوتيات ---------- */
