@@ -839,7 +839,7 @@
   var WORLDS = [
     { k: 'teeth', n: 'الحمام', d: 'سنان ورغاوي', img: 'w-room-bath.webp', open: function () { openBath(); } },
     { k: 'eat', n: 'المطبخ', d: 'أكل وحاجة سخنة', img: 'w-kitchen.webp', open: function () { openEat(); } },
-    { k: 'sleep', n: 'أوضة النوم', d: 'نوم وتغطية', soon: true },
+    { k: 'sleep', n: 'أوضة النوم', d: 'نوم وتغطية', img: 'w-room-night.webp', open: function () { openSleep(); } },
     { k: 'play', n: 'الجنينة', d: 'لعب وجري', soon: true },
     { k: 'groom', n: 'التسريح', d: 'تمشيط الفرو', soon: true },
     { k: 'dress', n: 'الدولاب', d: 'لبس وطوق', soon: true }
@@ -1060,6 +1060,73 @@
     });
   }
 
+  /* ================= مشهد النوم ================= */
+  var SLP = { on: false, tucked: false, dark: false };
+  function openSleep() {
+    SLP.on = true; SLP.tucked = false; SLP.dark = false;
+    var k = $('#sleepKoko'); if (k) { k.src = './media/w-koko-sit.webp'; k.classList.remove('lie'); }
+    var bl = $('#blanket'); if (bl) bl.classList.remove('on');
+    var nd = $('#nightDim'); if (nd) nd.classList.remove('on');
+    var lp = $('#lampBtn'); if (lp) lp.classList.remove('on');
+    var zz = $('#zzz'); if (zz) zz.innerHTML = '';
+    var h = $('#sleepHint'); if (h) h.textContent = 'دوس على السرير عشان ينام';
+    var n = $('#sleepNote'); if (n) n.textContent = '';
+    $('#sleepWrap').classList.add('on');
+    $('#world').classList.add('in-scene');
+    say('أنا تعبان… يلا ننام 🌙', 4000);
+    sfx.pop();
+  }
+  function closeSleep() {
+    SLP.on = false;
+    $('#sleepWrap').classList.remove('on');
+    $('#world').classList.remove('in-scene');
+    if (MAP.back) { MAP.back = false; openMap(); }
+  }
+  function sleepTuck() {
+    if (!SLP.on || SLP.tucked) return;
+    SLP.tucked = true;
+    var k = $('#sleepKoko'); if (k) { k.src = './media/w-koko-sleep.webp'; k.classList.add('lie'); }
+    var bl = $('#blanket'); if (bl) bl.classList.add('on');
+    var lp = $('#lampBtn'); if (lp) lp.classList.add('on');
+    var h = $('#sleepHint'); if (h) h.textContent = 'غطّيناه… دوس على اللمبة';
+    var n = $('#sleepNote'); if (n) n.textContent = 'طاقة +٢٠ · مزاج +٤';
+    sfx.purr();
+    S.sleeping = true;
+    S.energy = clamp((S.energy || 0) + 20, 0, 100);
+    S.mood = clamp(S.mood + 4, 0, 100);
+    S.sleeps = (S.sleeps || 0) + 1;
+    addXP(8); save(); render(); syncPush('sleep');
+  }
+  function sleepLights() {
+    if (!SLP.on || SLP.dark) return;
+    SLP.dark = true;
+    var nd = $('#nightDim'); if (nd) nd.classList.add('on');
+    var lp = $('#lampBtn'); if (lp) lp.classList.remove('on');
+    var zz = $('#zzz');
+    if (zz) {
+      var html = '';
+      for (var i = 0; i < 3; i++) html += '<i style="left:' + (i * 26) + 'px;animation-delay:' + (i * 0.9) + 's">z</i>';
+      zz.innerHTML = html;
+    }
+    var h = $('#sleepHint'); if (h) h.textContent = 'نوركوكو… تصبح على خير';
+    var n = $('#sleepNote'); if (n) n.textContent = 'كوكو نايم. اقفل من السهم وهو صاحي بكرة';
+    sfx.chime();
+    toast('نوركوكو… تصبح على خير');
+  }
+  function wireSleep() {
+    var wrap = $('#sleepWrap'); if (!wrap) return;
+    var back = $('#sleepBack'), sc = $('#sceneSleep'), lamp = $('#lampBtn');
+    if (back) back.addEventListener('click', function (e) { e.stopPropagation(); closeSleep(); });
+    if (lamp) lamp.addEventListener('click', function (e) { e.stopPropagation(); sleepLights(); });
+    if (sc) sc.addEventListener('click', function (e) {
+      if (!SLP.on) return;
+      var lp = $('#lampBtn');
+      if (lp && lp.classList.contains('on')) return;
+      if (e.cancelable) e.preventDefault();
+      sleepTuck();
+    });
+  }
+
   /* ================= مشهد الأكل ================= */
   var EAT = { on: false, drag: null, busy: false };
   function openEat() {
@@ -1265,6 +1332,7 @@
     wireBath();
     wireMap();
     wireEat();
+    wireSleep();
     // مزامنة
     petGet().then(function (row) {
       if (!row) return;
