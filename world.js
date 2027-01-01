@@ -842,7 +842,7 @@
     { k: 'sleep', n: 'أوضة النوم', d: 'نوم وتغطية', img: 'w-room-night.webp', open: function () { openSleep(); } },
     { k: 'play', n: 'الجنينة', d: 'لعب وجري', img: 'w-room-garden.webp', open: function () { openPlay(); } },
     { k: 'groom', n: 'التسريح', d: 'تمشيط الفرو', img: 'w-room-groom.webp', open: function () { openGroom(); } },
-    { k: 'dress', n: 'الدولاب', d: 'لبس وطوق', soon: true }
+    { k: 'dress', n: 'الدولاب', d: 'لبس وطوق', img: 'w-room-dress.webp', open: function () { openDress(); } },
   ];
   function renderMap() {
     var box = $('#mapDoors'); if (!box) return;
@@ -1057,6 +1057,55 @@
     sc.addEventListener('pointermove', move);
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
       sc.addEventListener(ev, function () { BATH.drag = false; });
+    });
+  }
+
+  /* ================= مشهد الدولاب ================= */
+  var DRS = { on: false, busy: false, count: 0 };
+  function openDress() {
+    DRS.on = true; DRS.busy = false; DRS.count = 0;
+    var k = $('#dressKoko'); if (k) { k.src = './media/w-koko-dress.webp'; k.classList.remove('pop'); }
+    var h = $('#dressHint'); if (h) h.textContent = 'دوس عشان يتبختر قدام المراية';
+    var n = $('#dressNote'); if (n) n.textContent = '';
+    $('#dressWrap').classList.add('on');
+    $('#world').classList.add('in-scene');
+    say('الدولاب! هلبس الفيونكة دي 🎀', 3800);
+    sfx.pop();
+  }
+  function closeDress() {
+    DRS.on = false;
+    $('#dressWrap').classList.remove('on');
+    $('#world').classList.remove('in-scene');
+    if (MAP.back) { MAP.back = false; openMap(); }
+  }
+  function dressRound() {
+    if (!DRS.on || DRS.busy) return;
+    DRS.busy = true;
+    var k = $('#dressKoko'); if (k) k.classList.add('pop');
+    var sp = $('#dressSpark');
+    if (sp) {
+      sp.innerHTML = '';
+      for (var i = 0; i < 6; i++) sp.innerHTML += '<i style="left:' + (30 + Math.random() * 40) + '%;bottom:' + (22 + Math.random() * 20) + '%;animation-delay:' + (i * 0.1) + 's"></i>';
+    }
+    sfx.pop();
+    setTimeout(function () { if (k) k.classList.remove('pop'); DRS.busy = false; }, 700);
+    DRS.count++;
+    S.mood = clamp(S.mood + 7, 0, 100);
+    S.dresses = (S.dresses || 0) + 1;
+    addXP(4);
+    var h = $('#dressHint');
+    if (h) h.textContent = DRS.count > 2 ? 'قمر والله — كفاية دلع' : 'تاني تاني!';
+    var n = $('#dressNote'); if (n) n.textContent = 'مزاج +٧';
+    if (DRS.count === 2) say('شكلي حلو؟ 🎀', 3000);
+    save(); render(); syncPush('dress');
+  }
+  function wireDress() {
+    var wrap = $('#dressWrap'); if (!wrap) return;
+    $('#dressBack').addEventListener('click', closeDress);
+    var sc = $('#sceneDress');
+    if (sc) sc.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.scene-back')) return;
+      dressRound();
     });
   }
 
@@ -1433,6 +1482,7 @@
     wireSleep();
     wirePlay();
     wireGroom();
+    wireDress();
     // مزامنة
     petGet().then(function (row) {
       if (!row) return;
