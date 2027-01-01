@@ -604,3 +604,11 @@ svg{display:block}
 @keyframes brushSweep{
   0%{transform:translateX(-16px) rotate(-12deg)}
   100%{transform:translateX(16px) rotate(12deg)}}
+
+/* ================= مشهد الدولاب ================= */
+.scene-koko.dressk{bottom:16%;width:42%;max-width:250px;margin-left:-21%}
+.scene-koko.dressk.pop{animation:kokoPop .62s cubic-bezier(.2,0,0,1)}
+@keyframes kokoPop{
+  0%{transform:scale(1)}
+  45%{transform:scale(1.06) rotate(-3deg)}
+  100%{transform:scale(1)}}
