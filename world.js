@@ -1065,7 +1065,6 @@
   function openSleep() {
     SLP.on = true; SLP.tucked = false; SLP.dark = false;
     var k = $('#sleepKoko'); if (k) { k.src = './media/w-koko-sit.webp'; k.classList.remove('lie'); }
-    var bl = $('#blanket'); if (bl) bl.classList.remove('on');
     var nd = $('#nightDim'); if (nd) nd.classList.remove('on');
     var lp = $('#lampBtn'); if (lp) lp.classList.remove('on');
     var zz = $('#zzz'); if (zz) zz.innerHTML = '';
@@ -1086,9 +1085,8 @@
     if (!SLP.on || SLP.tucked) return;
     SLP.tucked = true;
     var k = $('#sleepKoko'); if (k) { k.src = './media/w-koko-sleep.webp'; k.classList.add('lie'); }
-    var bl = $('#blanket'); if (bl) bl.classList.add('on');
     var lp = $('#lampBtn'); if (lp) lp.classList.add('on');
-    var h = $('#sleepHint'); if (h) h.textContent = 'غطّيناه… دوس على اللمبة';
+    var h = $('#sleepHint'); if (h) h.textContent = 'خلاص نام… دوس على اللمبة';
     var n = $('#sleepNote'); if (n) n.textContent = 'طاقة +٢٠ · مزاج +٤';
     sfx.purr();
     S.sleeping = true;
