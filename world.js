@@ -840,7 +840,7 @@
     { k: 'teeth', n: 'الحمام', d: 'سنان ورغاوي', img: 'w-room-bath.webp', open: function () { openBath(); } },
     { k: 'eat', n: 'المطبخ', d: 'أكل وحاجة سخنة', img: 'w-kitchen.webp', open: function () { openEat(); } },
     { k: 'sleep', n: 'أوضة النوم', d: 'نوم وتغطية', img: 'w-room-night.webp', open: function () { openSleep(); } },
-    { k: 'play', n: 'الجنينة', d: 'لعب وجري', soon: true },
+    { k: 'play', n: 'الجنينة', d: 'لعب وجري', img: 'w-room-garden.webp', open: function () { openPlay(); } },
     { k: 'groom', n: 'التسريح', d: 'تمشيط الفرو', soon: true },
     { k: 'dress', n: 'الدولاب', d: 'لبس وطوق', soon: true }
   ];
@@ -1057,6 +1057,57 @@
     sc.addEventListener('pointermove', move);
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
       sc.addEventListener(ev, function () { BATH.drag = false; });
+    });
+  }
+
+  /* ================= مشهد الجنينة ================= */
+  var PLY = { on: false, rounds: 0, busy: false };
+  function openPlay() {
+    PLY.on = true; PLY.rounds = 0; PLY.busy = false;
+    var k = $('#playKoko'); if (k) { k.src = './media/w-koko-play.webp'; k.classList.remove('hop'); }
+    var h = $('#playHint'); if (h) h.textContent = 'دوس على العشب يلعب';
+    var n = $('#playNote'); if (n) n.textContent = '';
+    $('#playWrap').classList.add('on');
+    $('#world').classList.add('in-scene');
+    say('جنينة! يلا نجري 🎾', 3800);
+    sfx.pop();
+  }
+  function closePlay() {
+    PLY.on = false;
+    $('#playWrap').classList.remove('on');
+    $('#world').classList.remove('in-scene');
+    if (MAP.back) { MAP.back = false; openMap(); }
+  }
+  function playRound() {
+    if (!PLY.on || PLY.busy) return;
+    PLY.busy = true;
+    var k = $('#playKoko'); if (k) { k.classList.add('hop'); }
+    var sp = $('#playSpark');
+    if (sp) {
+      sp.innerHTML = '';
+      for (var i = 0; i < 5; i++) sp.innerHTML += '<i style="left:' + (30 + Math.random() * 40) + '%;bottom:' + (14 + Math.random() * 12) + '%;animation-delay:' + (i * 0.12) + 's"></i>';
+    }
+    sfx.pop();
+    setTimeout(function () { if (k) k.classList.remove('hop'); PLY.busy = false; }, 620);
+    PLY.rounds++;
+    S.energy = clamp((S.energy || 0) - 6, 0, 100);
+    S.mood = clamp(S.mood + 8, 0, 100);
+    S.plays = (S.plays || 0) + 1;
+    addXP(5);
+    var h = $('#playHint');
+    if (h) h.textContent = PLY.rounds > 2 ? 'كوكو مبسوط — دوس تاني لو عايز' : 'يلا تاني!';
+    var n = $('#playNote');
+    if (n) n.textContent = 'طاقة −٦ · مزاج +٨';
+    if (S.mood > 88 && PLY.rounds === 2) say('أنا أسعد قطة في العالم ✨', 3200);
+    save(); render(); syncPush('play');
+  }
+  function wirePlay() {
+    var wrap = $('#playWrap'); if (!wrap) return;
+    $('#playBack').addEventListener('click', closePlay);
+    var sc = $('#scenePlay');
+    if (sc) sc.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.scene-back')) return;
+      playRound();
     });
   }
 
@@ -1331,6 +1382,7 @@
     wireMap();
     wireEat();
     wireSleep();
+    wirePlay();
     // مزامنة
     petGet().then(function (row) {
       if (!row) return;
