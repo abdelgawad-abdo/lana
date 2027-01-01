@@ -274,6 +274,10 @@
       <span class="alb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
       <span class="alb-tx"><b>خريطة ذكرياتنا</b><i>أماكننا كلها على الخريطة، وكل مكان بحكايته</i></span>
       <span class="alb-ar">‹</span>
+    </button></button><button class="card albumentry" id="yearentry" type="button">
+      <span class="alb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="M7 8h10"/><path d="M4 12c0 4.4 3.6 8 8 8s8-3.6 8-8"/><path d="M4 12l3-3M4 12l3 3M20 12l-3-3M20 12l-3 3"/></svg></span>
+      <span class="alb-tx"><b>حصاد السنة</b><i>سنتكوا في أرقام وحكايات — كل حاجة اتجمعت لوحدها</i></span>
+      <span class="alb-ar">‹</span>
     </button><div class="card recapcard" id="recapcard">
       <div class="dqlock" style="margin:0 0 10px;text-align:right;color:var(--gold);opacity:.9;font-size:11px;letter-spacing:.18em">آخر ٣٠ يوم</div>
       <div class="rg" id="recapgrid"></div>
@@ -754,6 +758,20 @@
       <div class="mem-f"><span id="placeMsg"></span><button class="mem-save" id="placeSave" type="button">احفظ المكان</button></div>
     </div>
   </div>
+</div>
+
+<!-- ===== حصاد السنة ===== -->
+<div class="album-wrap yearwrap" id="yearWrap">
+  <div class="album-top">
+    <button class="album-x" id="yearX" type="button" aria-label="اقفل">✕</button>
+    <div class="album-ttl"><b>حصاد السنة</b><span id="yearSub"></span></div>
+  </div>
+  <div class="year-nav">
+    <button class="ynav" id="yearPrev" type="button" aria-label="السنة اللي فاتت">›</button>
+    <b id="yearNum"></b>
+    <button class="ynav" id="yearNext" type="button" aria-label="السنة اللي جاية">‹</button>
+  </div>
+  <div class="year-body" id="yearBody"></div>
 </div>
 
 <div id="lb"><div class="x" id="lbx">×</div><div class="nav prev" id="lbprev">›</div><img id="lbimg" alt=""><div class="nav next" id="lbnext">‹</div></div>
