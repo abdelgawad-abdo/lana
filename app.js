@@ -426,6 +426,7 @@ function timeOf(iso) {
         trLoad();
         hmLoad();
         loadStory(); loadMoments(); loadOnThisDay();
+        wireAlbum();
         live();
         touchSeen();
         initPush();
@@ -2174,6 +2175,125 @@ function timeOf(iso) {
     }).catch(function () {
       var card2 = $('#onthisday'); if (card2) card2.classList.add('hidden');
       box.innerHTML = '<div class="gear-empty">مش قادرين نجيب ذكريات النهاردة دلوقتي</div>';
+    });
+  }
+
+  /* ---------- ألبوم الذكريات ---------- */
+  var ALBUM = { open: false, filter: 'all', items: [] };
+  var MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  function albDate(iso) {
+    var d = new Date(String(iso || '') + 'T12:00:00');
+    if (isNaN(d.getTime())) return String(iso || '');
+    return ard(d.getDate()) + ' ' + MONTHS_AR[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function openAlbum() { ALBUM.open = true; $('#albumWrap').classList.add('on'); loadAlbum(); }
+  function closeAlbum() {
+    ALBUM.open = false;
+    $('#albumWrap').classList.remove('on');
+    $('#memSheet').classList.remove('on');
+  }
+  function loadAlbum() {
+    var list = $('#albumList'); if (!list) return;
+    list.innerHTML = '<div class="album-empty">بنجيب ذكرياتك…</div>';
+    Promise.all([
+      sb.from('memories').select('*').order('at', { ascending: false }).limit(200),
+      sb.from('story').select('*'),
+      sb.from('photos').select('id,path,who,created_at').order('created_at', { ascending: false }).limit(120),
+      sb.from('moments').select('id,text,who,created_at').order('created_at', { ascending: false }).limit(120),
+      sb.from('diary').select('*').order('day', { ascending: false }).limit(120)
+    ]).then(function (res) {
+      var items = [];
+      ((res[0] && res[0].data) || []).forEach(function (m) {
+        items.push({ kind: 'memories', at: m.at, title: m.title || '', note: m.note || '', place: m.place || '', photo: m.photo || '', who: m.who || '' });
+      });
+      ((res[1] && res[1].data) || []).forEach(function (s2) {
+        if (!s2.at) return;
+        items.push({ kind: 'story', at: s2.at, title: s2.title || 'محطة في حكايتنا', note: '', place: '', photo: s2.img || '', who: '' });
+      });
+      ((res[2] && res[2].data) || []).forEach(function (p) {
+        items.push({ kind: 'photos', at: String(p.created_at || '').slice(0, 10), title: '', note: '', place: '', photo: p.path || '', who: p.who || '' });
+      });
+      ((res[3] && res[3].data) || []).forEach(function (m2) {
+        items.push({ kind: 'moments', at: String(m2.created_at || '').slice(0, 10), title: m2.text || '', note: '', place: '', photo: '', who: m2.who || '' });
+      });
+      ((res[4] && res[4].data) || []).forEach(function (e) {
+        var line = e.best || e.did || e.hardest; if (!line) return;
+        items.push({ kind: 'diary', at: e.day, title: line, note: '', place: '', photo: '', who: UID_SLUG[e.uid] || '' });
+      });
+      items.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+      ALBUM.items = items;
+      drawAlbum();
+    }).catch(function () {
+      list.innerHTML = '<div class="album-empty">مش قادرين نجيب الذكريات دلوقتي</div>';
+    });
+  }
+  function drawAlbum() {
+    var list = $('#albumList'); if (!list) return;
+    var f = ALBUM.filter;
+    var items = ALBUM.items.filter(function (i) { return f === 'all' || i.kind === f; });
+    var c = $('#albumCount');
+    if (c) c.textContent = items.length ? arCount(items.length, 'ذكرى واحدة', 'ذكرتين', 'ذكريات', 'ذكرى') : '';
+    if (!items.length) {
+      list.innerHTML = '<div class="album-empty">لسه مفيش ذكريات هنا. دوس «ضيف ذكرى» وابدأ بأول واحدة — هتظهر على طول.</div>';
+      return;
+    }
+    var html = '';
+    items.forEach(function (i) {
+      html += '<div class="mem">' +
+        (i.photo ? '<img class="mem-ph" loading="lazy" alt="" data-alb="' + esc(i.photo) + '">' : '') +
+        '<div class="mem-tx"><div class="mem-d">' + albDate(i.at) + (i.who ? ' · ' + esc(whoIs(i.who)) : '') + '</div>' +
+        (i.title ? '<b>' + esc(i.title) + '</b>' : '') +
+        (i.note ? '<p>' + esc(i.note) + '</p>' : '') +
+        (i.place ? '<span class="mem-place">' + esc(i.place) + '</span>' : '') +
+        '</div></div>';
+    });
+    list.innerHTML = html;
+    Array.prototype.forEach.call(list.querySelectorAll('[data-alb]'), function (im) {
+      signedUrl(im.getAttribute('data-alb')).then(function (u) { if (u) im.src = u; });
+    });
+  }
+  function saveMemory() {
+    var at = $('#memAt').value || new Date().toISOString().slice(0, 10);
+    var title = ($('#memTitle').value || '').trim();
+    var note = ($('#memNote').value || '').trim();
+    var place = ($('#memPlace').value || '').trim();
+    var file = ($('#memPhoto').files || [])[0];
+    if (!title && !note && !file) { $('#memMsg').textContent = 'اكتب حاجة أو حط صورة'; return; }
+    $('#memSave').disabled = true; $('#memMsg').textContent = 'بنحفظ…';
+    var upload = file
+      ? sb.storage.from('media').upload('mem/' + Date.now() + '.jpg', file, { contentType: file.type || 'image/jpeg', upsert: false })
+          .then(function (r) { if (r.error) throw r.error; return r.data.path; })
+      : Promise.resolve('');
+    upload.then(function (path) {
+      return sb.from('memories').insert({ at: at, title: title, note: note, place: place, photo: path, who: me.who });
+    }).then(function (r) {
+      if (r && r.error) throw r.error;
+      $('#memSave').disabled = false; $('#memMsg').textContent = '';
+      $('#memTitle').value = ''; $('#memNote').value = ''; $('#memPlace').value = ''; $('#memPhoto').value = '';
+      $('#memSheet').classList.remove('on');
+      toast('الذكرى اتحفظت');
+      loadAlbum();
+    }).catch(function () {
+      $('#memSave').disabled = false;
+      $('#memMsg').textContent = 'مش قادرين نحفظ، جرب تاني';
+    });
+  }
+  function wireAlbum() {
+    var w = $('#albumWrap'); if (!w) return;
+    var en = $('#albumentry'); if (en) en.addEventListener('click', openAlbum);
+    $('#albumX').addEventListener('click', closeAlbum);
+    $('#albumAdd').addEventListener('click', function () {
+      $('#memAt').value = new Date().toISOString().slice(0, 10);
+      $('#memMsg').textContent = '';
+      $('#memSheet').classList.add('on');
+    });
+    $('#memX').addEventListener('click', function () { $('#memSheet').classList.remove('on'); });
+    $('#memSave').addEventListener('click', saveMemory);
+    $('#albumChips').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.achip') : null; if (!b) return;
+      Array.prototype.forEach.call(document.querySelectorAll('.achip'), function (x) { x.classList.toggle('on', x === b); });
+      ALBUM.filter = b.getAttribute('data-f');
+      drawAlbum();
     });
   }
 

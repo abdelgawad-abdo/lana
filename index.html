@@ -251,8 +251,12 @@
       <button class="bk-open" id="bookopen">افتح الكتاب</button>
     </div>
     <div class="grp" data-grp="memories">
-      <button class="grp-h" type="button"><span class="grp-n">الذكريات</span><span class="grp-s">آخر ٣٠ يوم، في اليوم ده، برطمان المواقف، وأماكننا</span><span class="grp-c">4</span></button>
-      <div class="grp-b"><div class="card recapcard" id="recapcard">
+      <button class="grp-h" type="button"><span class="grp-n">الذكريات</span><span class="grp-s">ألبوم الذكريات، آخر ٣٠ يوم، برطمان المواقف، وأماكننا</span><span class="grp-c">5</span></button>
+      <div class="grp-b"><button class="card albumentry" id="albumentry" type="button">
+      <span class="alb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/><path d="M12 8h4M12 12h4"/></svg></span>
+      <span class="alb-tx"><b>ألبوم الذكريات</b><i>كل حاجة حصلت، بتاريخها ومكانها وصورها</i></span>
+      <span class="alb-ar">‹</span>
+    </button><div class="card recapcard" id="recapcard">
       <div class="dqlock" style="margin:0 0 10px;text-align:right;color:var(--gold);opacity:.9;font-size:11px;letter-spacing:.18em">آخر ٣٠ يوم</div>
       <div class="rg" id="recapgrid"></div>
     </div><div class="card jarcard" id="sweetjar">
@@ -665,6 +669,35 @@
       <button id="booknext">‹</button>
     </div>
     <button class="bookx" id="bookclose">اقفل الكتاب</button>
+  </div>
+</div>
+
+<!-- ===== ألبوم الذكريات ===== -->
+<div class="album-wrap" id="albumWrap">
+  <div class="album-top">
+    <button class="album-x" id="albumX" type="button" aria-label="اقفل">✕</button>
+    <div class="album-ttl"><b>ألبوم الذكريات</b><span id="albumCount"></span></div>
+  </div>
+  <div class="album-chips" id="albumChips">
+    <button class="achip on" data-f="all" type="button">الكل</button>
+    <button class="achip" data-f="photos" type="button">صور</button>
+    <button class="achip" data-f="moments" type="button">مواقف</button>
+    <button class="achip" data-f="story" type="button">محطات</button>
+    <button class="achip" data-f="diary" type="button">سطور</button>
+  </div>
+  <div class="album-list" id="albumList"></div>
+  <button class="album-add" id="albumAdd" type="button">+ ضيف ذكرى</button>
+
+  <div class="mem-sheet" id="memSheet">
+    <div class="mem-card">
+      <div class="mem-h"><b>ذكرى جديدة</b><button class="mem-x" id="memX" type="button" aria-label="اقفل">✕</button></div>
+      <label class="mem-l">صورة (اختياري)<input type="file" id="memPhoto" accept="image/*"></label>
+      <label class="mem-l">التاريخ<input type="date" id="memAt"></label>
+      <label class="mem-l">عنوان<input type="text" id="memTitle" placeholder="إيه اللي حصل؟"></label>
+      <label class="mem-l">حكاية الذكرى<textarea id="memNote" rows="3" placeholder="اكتب اللي فاكره…"></textarea></label>
+      <label class="mem-l">المكان<input type="text" id="memPlace" placeholder="فين؟"></label>
+      <div class="mem-f"><span id="memMsg"></span><button class="mem-save" id="memSave" type="button">احفظ الذكرى</button></div>
+    </div>
   </div>
 </div>
 
