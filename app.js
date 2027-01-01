@@ -1496,13 +1496,19 @@ function timeOf(iso) {
     var btn = $('#exportbtn'), st = $('#exportst');
     if (btn) { btn.disabled = true; }
     if (st) st.textContent = 'بجمع الحاجات…';
-    var tables = ['messages', 'photos', 'letters', 'dayline', 'dq', 'jar', 'jar_answers', 'lists', 'countdowns', 'story', 'profiles'];
+    var tables = ['messages', 'photos', 'letters', 'dayline', 'dq', 'jar', 'jar_answers', 'lists',
+      'countdowns', 'story', 'profiles', 'diary', 'quiz', 'answers', 'truce', 'watch', 'places',
+      'moments', 'media', 'gear', 'budget', 'strokes', 'home', 'guests', 'pins', 'pet', 'outings',
+      'memories', 'firsts', 'coupons', 'challenge', 'radio', 'needs'];
     var out = { app: 'ما بينّا', exported_at: new Date().toISOString(), who: me && me.who, data: {} };
     var jobs = tables.map(function (t) {
       return sb.from(t).select('*').then(function (r) { out.data[t] = (r && r.data) || []; })
         .catch(function () { out.data[t] = null; });
     });
     Promise.all(jobs).then(function () {
+      var rows = 0, got = 0;
+      tables.forEach(function (t) { if (out.data[t]) { got++; rows += out.data[t].length; } });
+      out.counts = { tables: got, rows: rows };
       var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
@@ -1511,7 +1517,7 @@ function timeOf(iso) {
       a.download = 'mabayna-' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '.json';
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      if (st) st.textContent = 'نزلت. الصور نفسها في التخزين الخاص، ومساراتها جوه الملف.';
+      if (st) st.textContent = 'نزلت: ' + ar(rows) + ' سطر من ' + ar(got) + ' جدول. الصور نفسها في التخزين الخاص، ومساراتها جوه الملف.';
       if (btn) btn.disabled = false;
     }).catch(function () {
       if (st) st.textContent = 'مش عارف أعمل النسخة دلوقتي';

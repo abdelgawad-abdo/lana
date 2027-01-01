@@ -196,6 +196,17 @@
       <div class="tick" id="tick"></div>
       <div class="presence" id="presence"><i class="pd"></i><span id="ptext">بنتأكد…</span></div>
     </div></div>
+    <script>
+    /* الرقم يبان صح حتى لو app.js اتأخر أو النسخة القديمة متخزنة على الجهاز */
+    (function () {
+      try {
+        var s = new Date('2026-07-01T00:00:00'), ms = Date.now() - s.getTime();
+        if (ms < 0) ms = 0;
+        var d = Math.floor(ms / 86400000), el = document.getElementById('days');
+        if (el) el.textContent = String(d).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; });
+      } catch (e) {}
+    })();
+    </script>
     </div>
     <div class="banner hidden" id="notifbanner">
       <div class="bt" id="notiftext">فعّلي الإشعارات عشان «وحشتيني» وكلامي يوصلك على طول.</div>
