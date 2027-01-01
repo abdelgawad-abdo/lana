@@ -834,6 +834,63 @@
   }
   function closeSheet() { $('#sheetWrap').classList.remove('on'); }
 
+  /* ================= عالم كوكو: الخريطة والأبواب ================= */
+  var MAP = { on: false, back: false };
+  var WORLDS = [
+    { k: 'teeth', n: 'الحمام', d: 'سنان ورغاوي', img: 'w-room-bath.webp', open: function () { openBath(); } },
+    { k: 'eat', n: 'المطبخ', d: 'أكل وحاجة سخنة', img: 'w-room-kitchen.webp', open: function () { openEat(); } },
+    { k: 'sleep', n: 'أوضة النوم', d: 'نوم وتغطية', img: 'w-room-bath.webp', soon: true },
+    { k: 'play', n: 'الجنينة', d: 'لعب وجري', img: 'w-room-kitchen.webp', soon: true },
+    { k: 'groom', n: 'التسريح', d: 'تمشيط الفرو', img: 'w-room-bath.webp', soon: true },
+    { k: 'dress', n: 'الدولاب', d: 'لبس وطوق', img: 'w-room-kitchen.webp', soon: true }
+  ];
+  function renderMap() {
+    var box = $('#mapDoors'); if (!box) return;
+    var html = '';
+    WORLDS.forEach(function (w) {
+      html += '<button class="door' + (w.soon ? ' locked' : '') + '" data-world="' + w.k + '" type="button">' +
+        '<img src="./media/' + w.img + '" alt="">' +
+        (w.soon ? '<span class="soon">قريب</span>' : '') +
+        '<span class="door-tx"><b>' + w.n + '</b><span>' + (w.soon ? 'لسه بتتبني' : w.d) + '</span></span>' +
+        '</button>';
+    });
+    box.innerHTML = html;
+  }
+  function openMap() {
+    MAP.on = true;
+    renderMap();
+    var sub = $('#mapSub');
+    if (sub) sub.textContent = 'اختار باب وادخل';
+    $('#mapWrap').classList.add('on');
+    $('#world').classList.add('in-map');
+    sfx.pop();
+  }
+  function closeMap() {
+    MAP.on = false;
+    $('#mapWrap').classList.remove('on');
+    $('#world').classList.remove('in-map');
+  }
+  function enterWorld(k) {
+    var w = null;
+    for (var i = 0; i < WORLDS.length; i++) if (WORLDS[i].k === k) w = WORLDS[i];
+    if (!w) return;
+    if (w.soon) { toast('الباب ده لسه بيتجدد… قريب'); return; }
+    closeMap();
+    MAP.back = true;
+    w.open();
+  }
+  function wireMap() {
+    var wrap = $('#mapWrap'); if (!wrap) return;
+    var back = $('#mapBack'), doors = $('#mapDoors');
+    if (back) back.addEventListener('click', function (e) { e.stopPropagation(); closeMap(); });
+    if (doors) doors.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.door') : null;
+      if (!b) return;
+      e.stopPropagation();
+      enterWorld(b.getAttribute('data-world'));
+    });
+  }
+
   /* ================= مشهد الحمام ================= */
   var BATH = { on: false, prog: 0, ready: false, drag: false, last: 0, strokes: 0, idle: null };
   var MOUTH = { x: 0.44, y: 0.41 };  /* فم كوكو في الفريم المفتوح */
@@ -868,6 +925,7 @@
     $('#world').classList.remove('in-scene');
     var k = $('#sceneKoko'); if (k) { k.classList.remove('scrub', 'shake'); }
     var st = $('#wStream'); if (st) st.classList.remove('on');
+    if (MAP.back) { MAP.back = false; openMap(); }
   }
   function bathFoam(x, y) {
     var layer = $('#foam'); if (!layer) return;
@@ -1030,6 +1088,7 @@
     $('#eatWrap').classList.remove('on');
     $('#world').classList.remove('in-scene');
     var d = $('#dragFood'); if (d) d.classList.remove('on');
+    if (MAP.back) { MAP.back = false; openMap(); }
   }
   function eatServe(k) {
     var f = FOODS.filter(function (x) { return x.k === k; })[0];
@@ -1106,7 +1165,8 @@
     if (S.sleeping && a !== 'sleep' && a !== 'album') { toast('كوكو نايم… صحّيه الأول'); return; }
     S.hot[a] = 1;
     var hb = $('.hotspot[data-act="' + a + '"]'); if (hb) hb.classList.add('used');
-    if (a === 'feed') feedSheet();
+    if (a === 'feed') openEat();
+    else if (a === 'map') openMap();
     else if (a === 'talk') talkSheet();
     else if (a === 'play') playSheet();
     else if (a === 'sleep') toggleSleep();
@@ -1200,6 +1260,7 @@
     applyTime(night);
     initScene();
     wireBath();
+    wireMap();
     wireEat();
     // مزامنة
     petGet().then(function (row) {
