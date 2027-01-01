@@ -603,7 +603,7 @@ function timeOf(iso) {
       ['needs', function (p) {
         ndLoad();
         if (p && p.eventType === 'INSERT' && p.new && p.new.by_who && p.new.by_who !== me.who) {
-          inotify({ ic: 'heart', t: whoIs(p.new.by_who) + ' ' + byActor(p.new.by_who, 'محتاج', 'محتاجة') + ' ' + (NEEDT[p.new.kind] || 'حاجة').replace('محتاج ', ''), b: 'دوس عليه من «لو محتاج حاجة»', view: 'home' });
+          inotify({ ic: 'heart', t: whoIs(p.new.by_who) + ' ' + byActor(p.new.by_who, 'محتاج', 'محتاجة') + ' ' + (NEEDT[p.new.kind] || 'حاجة').replace('محتاج ', ''), b: 'من «محتاجك دلوقتي»', view: 'home' });
         }
       }],
       ['strokes', function (p) {
@@ -823,6 +823,9 @@ function timeOf(iso) {
         html += '<div data-mid="' + m.id + '" class="bub ask">' + esc(m.body) + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
       } else if (m.kind === 'squeeze') {
         html += '<div data-mid="' + m.id + '" class="bub miss" style="border-color:rgba(226,196,139,.5);background:linear-gradient(180deg,rgba(226,196,139,.2),rgba(226,196,139,.06))">' +
+          esc(m.body) + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
+      } else if (m.kind === 'need_ok') {
+        html += '<div data-mid="' + m.id + '" class="bub miss" style="border-color:rgba(226,196,139,.55);background:linear-gradient(180deg,rgba(226,196,139,.22),rgba(226,196,139,.06))">' +
           esc(m.body) + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
       } else if (m.kind === 'miss') {
         html += '<div data-mid="' + m.id + '" class="bub miss">' + esc(m.body || '♥') + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
@@ -3050,7 +3053,7 @@ function timeOf(iso) {
     drSetTools();
   }
   /* ---------- محتاج حاجة ---------- */
-  var NEEDT = { hug: 'محتاج حضن', call: 'محتاج تكلمني', space: 'محتاج سيبني شوية' };
+  var NEEDT = { talk: 'محتاج أتكلم', support: 'محتاج دعم', sit: 'عايز أقعد معاك حتى لو ساكتين', hug: 'محتاج حضن', call: 'محتاج تكلمني', space: 'محتاج سيبني شوية' };
   var ndBusy = false, ndOn = '';
 
   function ndWhen(ts) {
@@ -3061,20 +3064,40 @@ function timeOf(iso) {
     return '';
   }
 
+  function ndHide() {
+    var bn = $('#needbanner'); if (bn) bn.style.display = 'none';
+  }
   function ndLoad() {
+    var bn = $('#needbanner'), tx = $('#needbantxt'), s2 = $('#needsent');
     sb.from('needs').select('id,kind,by_who,created_at').order('created_at', { ascending: false }).limit(1)
       .then(function (res) {
         var r = (res.data || [])[0] || null;
-        var s = $('#needsent'); if (!s) return;
-        if (r && r.by_who !== me.who && (Date.now() - new Date(r.created_at).getTime()) < 86400000) {
-          s.textContent = whoIs(r.by_who) + ' ' + (NEEDT[r.kind] || 'محتاج حاجة') + ' · ' + ndWhen(r.created_at);
-        } else {
-          s.textContent = '';
-        }
-      }).catch(function () {});
+        if (!r || r.by_who === me.who || (Date.now() - new Date(r.created_at).getTime()) > 43200000) { ndHide(); if (s2) s2.textContent = ''; return; }
+        /* فيه احتياج جديد من التاني — نشوف اتجاوبنا عليه ولا لأ */
+        return sb.from('messages').select('id,created_at').eq('kind', 'need_ok').gte('created_at', r.created_at).limit(1).then(function (ok) {
+          var answered = ((ok && ok.data) || []).length > 0;
+          if (s2) s2.textContent = '';
+          if (answered) { ndHide(); return; }
+          if (bn && tx) {
+            tx.textContent = whoIs(r.by_who) + ' ' + (NEEDT[r.kind] || 'محتاجك') + ' · ' + ndWhen(r.created_at);
+            bn.style.display = 'flex';
+            bn.setAttribute('data-need-id', r.id);
+          }
+        });
+      }).catch(function () { ndHide(); });
   }
 
   function wireNeeds() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-needok]'), function (b) {
+      b.onclick = function () {
+        var what = b.getAttribute('data-needok');
+        var txt = what === 'call' ? 'هكلمك دلوقتي' : 'أنا هنا معاك';
+        send(txt, 'need_ok');
+        ndHide();
+        toast('قولهالك');
+        if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+      };
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-need]'), function (b) {
       b.onclick = function () {
         if (ndBusy) return;
