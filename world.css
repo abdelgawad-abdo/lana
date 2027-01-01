@@ -468,7 +468,8 @@ svg{display:block}
 .scene-bar{margin-top:10px}
 
 /* مشهد الأكل */
-.scene-koko.eat{bottom:17%}
+.scene-koko.eat{bottom:17%;transition:bottom .32s cubic-bezier(.2,0,0,1)}
+.scene-koko.eat.eating{bottom:9%}
 .bowlzone{position:absolute;left:50%;bottom:15%;width:104px;height:52px;transform:translate(-50%,50%);
   border-radius:50%;border:2px dashed rgba(226,196,139,.55);z-index:5;display:grid;place-items:center;
   opacity:0;transition:opacity .16s,border-color .16s,background .16s}
@@ -478,6 +479,7 @@ svg{display:block}
 .bowlzone.placed{opacity:1;border-color:rgba(226,196,139,.9);background:rgba(226,196,139,.2)}
 #eatNote{bottom:calc(96px + env(safe-area-inset-bottom))}
 .tray{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:8;
+  transition:opacity .28s ease,transform .28s ease;
   display:flex;gap:9px;justify-content:center;padding:0 12px}
 .foodchip{width:62px;height:70px;border-radius:16px;border:1px solid rgba(226,196,139,.35);
   background:linear-gradient(180deg,rgba(226,196,139,.16),rgba(16,10,12,.55));display:grid;place-items:center;
@@ -544,3 +546,4 @@ svg{display:block}
   width:26%;max-width:120px;z-index:3;pointer-events:none;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6));
   animation:kokoBreathe 4.4s ease-in-out infinite;transform-origin:50% 100%}
 .world.in-map .gauges,.world.in-map .dock,.world.in-map .hud{opacity:0;pointer-events:none;transition:opacity .2s}
+.tray.gone{opacity:0;transform:translateY(24px);pointer-events:none}
