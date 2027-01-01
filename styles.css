@@ -1758,3 +1758,27 @@ footer button,footer a{font-size:11.5px!important;text-decoration:none!important
 .year-quote{margin:18px 0 0;padding:14px 16px;border-radius:16px;border:1px solid rgba(226,196,139,.3);
   background:rgba(226,196,139,.07);font-size:13.5px;line-height:1.9;color:var(--cream);text-align:center}
 .year-foot{margin:18px 0 0;text-align:center;font-size:11.5px;color:var(--dim)}
+
+/* ===== أرشيف أول مرة ===== */
+.fst{display:block;width:100%;text-align:right;padding:11px 13px;border-radius:15px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.fst.on{border-color:rgba(226,196,139,.42);background:rgba(226,196,139,.08)}
+.fst-k{display:block;font-size:12.5px;font-weight:600;color:var(--cream);line-height:1.5}
+.fst.on .fst-k{color:var(--gold)}
+.fst b{display:block;font-size:10.5px;color:var(--gold);font-weight:400;margin-top:2px;opacity:.9}
+.fst i{display:block;font-size:11.5px;color:var(--dim);font-style:normal;margin-top:3px;line-height:1.7}
+.fst.add{border-style:dashed;text-align:center}
+.fst.add .fst-k{color:var(--gold);opacity:.85;font-weight:400}
+
+/* ===== قائمة خروجاتنا ===== */
+.out-row{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:14px;
+  border:1px solid var(--line);background:rgba(255,255,255,.035)}
+.out-main{flex:1;text-align:right;min-width:0}
+.out-main b{display:block;font-size:13px;color:var(--cream);font-weight:600;line-height:1.5}
+.out-main i{display:block;font-size:11px;color:var(--dim);font-style:normal;margin-top:2px}
+.out-k{flex:none;font-size:10px;padding:4px 9px;border-radius:999px;color:var(--gold);
+  border:1px solid rgba(226,196,139,.35);background:rgba(226,196,139,.08)}
+.out-row.st-been .out-k{color:#9fc4a8;border-color:rgba(159,196,168,.4);background:rgba(159,196,168,.1)}
+.out-row.st-again .out-k{color:#e0a05e;border-color:rgba(224,160,94,.4);background:rgba(224,160,94,.1)}
+.out-row.st-been .out-main b{opacity:.82}
+.album-list{grid-auto-rows:min-content}

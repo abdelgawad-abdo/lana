@@ -430,6 +430,8 @@ function timeOf(iso) {
         wireVoice();
         wireMap();
         wireYear();
+        wireFirsts();
+        wireOutings();
         live();
         touchSeen();
         initPush();
@@ -2528,6 +2530,169 @@ function timeOf(iso) {
     $('#yearX').addEventListener('click', closeYear);
     $('#yearPrev').addEventListener('click', function () { YR.year--; loadYear(); });
     $('#yearNext').addEventListener('click', function () { YR.year++; loadYear(); });
+  }
+
+  /* ---------- أرشيف أول مرة ---------- */
+  var FIRST_DEF = [
+    { slug: 'date', t: 'أول خروجة' }, { slug: 'gift', t: 'أول هدية' },
+    { slug: 'call', t: 'أول مكالمة طويلة' }, { slug: 'photo', t: 'أول صورة مع بعض' },
+    { slug: 'love', t: 'أول «بحبك»' }, { slug: 'fight', t: 'أول خناقة' },
+    { slug: 'visit', t: 'أول مرة دخلت بيتنا' }, { slug: 'trip', t: 'أول سفر' },
+    { slug: 'cook', t: 'أول مرة طبخنا' }, { slug: 'movie', t: 'أول فيلم مع بعض' }
+  ];
+  var FST = { rows: [], slug: null, title: '', filter: 'all' };
+  function openFirsts() { $('#firstWrap').classList.add('on'); loadFirsts(); }
+  function closeFirsts() { $('#firstWrap').classList.remove('on'); $('#firstSheet').classList.remove('on'); }
+  function loadFirsts() {
+    var list = $('#firstList'); if (!list) return;
+    list.innerHTML = '<div class="album-empty">بنجيب أول مراتكوا…</div>';
+    sb.from('firsts').select('id,slug,title,at,note').order('at', { ascending: true }).limit(200)
+      .then(function (r) { FST.rows = (r && r.data) || []; drawFirsts(); })
+      .catch(function () { list.innerHTML = '<div class="album-empty">مش قادرين نجيب الأرشيف دلوقتي</div>'; });
+  }
+  function drawFirsts() {
+    var list = $('#firstList'); if (!list) return;
+    var bySlug = {};
+    FST.rows.forEach(function (r) { if (r.slug) bySlug[r.slug] = r; });
+    var done = FST.rows.filter(function (r) { return r.at || r.note; }).length;
+    var c = $('#firstCount');
+    if (c) c.textContent = done ? arCount(done, 'أول مرة واحدة', 'أول مرتين', 'أول مرات', 'أول مرة') + ' محفوظة' : '';
+    var html = FIRST_DEF.map(function (d) {
+      var r = bySlug[d.slug];
+      var filled = r && (r.at || r.note);
+      return '<button class="fst' + (filled ? ' on' : '') + '" type="button" data-slug="' + d.slug + '" data-title="' + esc(d.t) + '">' +
+        '<span class="fst-k">' + esc(d.t) + '</span>' +
+        (filled
+          ? '<b>' + (r.at ? albDate(r.at) : 'من غير تاريخ') + '</b>' + (r.note ? '<i>' + esc(r.note) + '</i>' : '')
+          : '<i>لسه محكيتوهاش — دوس تحكيها</i>') +
+        '</button>';
+    }).join('');
+    var custom = FST.rows.filter(function (r) { return !FIRST_DEF.some(function (d) { return d.slug === r.slug; }); });
+    custom.forEach(function (r) {
+      html += '<button class="fst on" type="button" data-slug="' + esc(r.slug || '') + '" data-title="' + esc(r.title || 'أول مرة') + '">' +
+        '<span class="fst-k">' + esc(r.title || 'أول مرة') + '</span>' +
+        '<b>' + (r.at ? albDate(r.at) : 'من غير تاريخ') + '</b>' + (r.note ? '<i>' + esc(r.note) + '</i>' : '') + '</button>';
+    });
+    html += '<button class="fst add" type="button" data-slug="__new"><span class="fst-k">+ أول مرة تانية</span><i>أي حاجة أول مرة بينكوا</i></button>';
+    list.innerHTML = html;
+  }
+  function firstOpenSheet(slug, title) {
+    var row = FST.rows.filter(function (r) { return r.slug === slug; })[0];
+    FST.slug = slug; FST.title = title;
+    $('#firstSheetTitle').textContent = title;
+    $('#firstAt').value = row && row.at ? String(row.at).slice(0, 10) : '';
+    $('#firstNote').value = row && row.note ? row.note : '';
+    $('#firstMsg').textContent = '';
+    $('#firstSheet').classList.add('on');
+  }
+  function saveFirst() {
+    var at = $('#firstAt').value || null;
+    var note = ($('#firstNote').value || '').trim();
+    if (!at && !note) { $('#firstMsg').textContent = 'حط تاريخ أو احكيها'; return; }
+    var row = FST.rows.filter(function (r) { return r.slug === FST.slug; })[0];
+    $('#firstSave').disabled = true; $('#firstMsg').textContent = 'بنحفظ…';
+    var q = row
+      ? sb.from('firsts').update({ at: at, note: note }).eq('id', row.id)
+      : sb.from('firsts').insert({ slug: FST.slug, title: FST.title, at: at, note: note });
+    q.then(function (r) {
+      if (r && r.error) throw r.error;
+      $('#firstSave').disabled = false; $('#firstMsg').textContent = '';
+      $('#firstSheet').classList.remove('on');
+      toast('اتحفظت');
+      loadFirsts();
+    }).catch(function () {
+      $('#firstSave').disabled = false;
+      $('#firstMsg').textContent = 'مش قادرين نحفظ، جرب تاني';
+    });
+  }
+  function wireFirsts() {
+    var w = $('#firstWrap'); if (!w) return;
+    var en = $('#firstentry'); if (en) en.addEventListener('click', openFirsts);
+    $('#firstX').addEventListener('click', closeFirsts);
+    $('#firstSheetX').addEventListener('click', function () { $('#firstSheet').classList.remove('on'); });
+    $('#firstSave').addEventListener('click', saveFirst);
+    $('#firstList').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.fst') : null; if (!b) return;
+      var slug = b.getAttribute('data-slug');
+      var title = b.getAttribute('data-title') || 'أول مرة';
+      if (slug === '__new') { firstOpenSheet('custom-' + Date.now(), 'أول مرة'); return; }
+      firstOpenSheet(slug, title);
+    });
+  }
+
+  /* ---------- قائمة خروجاتنا ---------- */
+  var OUT = { rows: [], filter: 'all', status: 'want' };
+  var OUT_LABEL = { want: 'عايزين نروح', been: 'روحنا', again: 'نكررها' };
+  function openOutings() { $('#outWrap').classList.add('on'); loadOutings(); }
+  function closeOutings() { $('#outWrap').classList.remove('on'); $('#outSheet').classList.remove('on'); }
+  function loadOutings() {
+    var list = $('#outList'); if (!list) return;
+    list.innerHTML = '<div class="album-empty">بنجيب الخروجات…</div>';
+    sb.from('outings').select('id,title,status,note,created_at').order('created_at', { ascending: false }).limit(300)
+      .then(function (r) { OUT.rows = (r && r.data) || []; drawOutings(); })
+      .catch(function () { list.innerHTML = '<div class="album-empty">مش قادرين نجيب الخروجات دلوقتي</div>'; });
+  }
+  function drawOutings() {
+    var list = $('#outList'); if (!list) return;
+    var rows = OUT.rows.filter(function (r) { return OUT.filter === 'all' || r.status === OUT.filter; });
+    var c = $('#outCount');
+    if (c) c.textContent = OUT.rows.length ? arCount(OUT.rows.length, 'خروجة واحدة', 'خروجة', 'خروجات', 'خروجة') : '';
+    if (!rows.length) {
+      list.innerHTML = '<div class="album-empty">لسه مفيش خروجات هنا.<br>اكتب أي مكان نفسكوا فيه — ولو روحته دوس عليه وحوّله لـ«روحنا».</div>';
+      return;
+    }
+    list.innerHTML = rows.map(function (r) {
+      var next = r.status === 'want' ? 'been' : (r.status === 'been' ? 'again' : 'want');
+      return '<div class="out-row st-' + esc(r.status || 'want') + '">' +
+        '<button class="out-main" type="button" data-id="' + esc(r.id) + '" data-next="' + next + '">' +
+        '<b>' + esc(r.title) + '</b>' + (r.note ? '<i>' + esc(r.note) + '</i>' : '') + '</button>' +
+        '<span class="out-k">' + esc(OUT_LABEL[r.status] || 'عايزين نروح') + '</span></div>';
+    }).join('');
+  }
+  function saveOuting() {
+    var title = ($('#outTitle').value || '').trim();
+    var note = ($('#outNote').value || '').trim();
+    if (!title) { $('#outMsg').textContent = 'اكتب اسم المكان'; return; }
+    $('#outSave').disabled = true; $('#outMsg').textContent = 'بنحفظ…';
+    sb.from('outings').insert({ title: title, note: note, status: OUT.status }).then(function (r) {
+      if (r && r.error) throw r.error;
+      $('#outSave').disabled = false; $('#outMsg').textContent = '';
+      $('#outTitle').value = ''; $('#outNote').value = '';
+      $('#outSheet').classList.remove('on');
+      toast('اتضافت');
+      loadOutings();
+    }).catch(function () {
+      $('#outSave').disabled = false;
+      $('#outMsg').textContent = 'مش قادرين نحفظ، جرب تاني';
+    });
+  }
+  function wireOutings() {
+    var w = $('#outWrap'); if (!w) return;
+    var en = $('#outentry'); if (en) en.addEventListener('click', openOutings);
+    $('#outX').addEventListener('click', closeOutings);
+    $('#outSheetX').addEventListener('click', function () { $('#outSheet').classList.remove('on'); });
+    $('#outAdd').addEventListener('click', function () {
+      OUT.status = 'want';
+      Array.prototype.forEach.call(document.querySelectorAll('#outKinds .mk'), function (b) { b.classList.toggle('on', b.getAttribute('data-s') === 'want'); });
+      $('#outMsg').textContent = ''; $('#outTitle').value = ''; $('#outNote').value = '';
+      $('#outSheet').classList.add('on');
+    });
+    $('#outKinds').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.mk') : null; if (!b) return;
+      Array.prototype.forEach.call(document.querySelectorAll('#outKinds .mk'), function (x) { x.classList.toggle('on', x === b); });
+      OUT.status = b.getAttribute('data-s');
+    });
+    $('#outSave').addEventListener('click', saveOuting);
+    $('#outChips').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.achip') : null; if (!b) return;
+      Array.prototype.forEach.call(document.querySelectorAll('#outChips .achip'), function (x) { x.classList.toggle('on', x === b); });
+      OUT.filter = b.getAttribute('data-s'); drawOutings();
+    });
+    $('#outList').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.out-main') : null; if (!b) return;
+      var id = b.getAttribute('data-id'), next = b.getAttribute('data-next');
+      sb.from('outings').update({ status: next }).eq('id', id).then(function () { loadOutings(); }).catch(function () { toast('مش قادرين نغيّرها دلوقتي'); });
+    });
   }
 
   /* ---------- أرشيف الصوتيات ---------- */
