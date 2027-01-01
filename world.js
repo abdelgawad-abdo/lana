@@ -61,7 +61,9 @@
     yum: function () { tone(300, 520, 0.12, 'triangle', 0.24); setTimeout(function () { tone(420, 620, 0.12, 'triangle', 0.2); }, 120); },
     brush: function () { noise(0.14, 0.14, 2400); },
     snore: function () { noise(0.5, 0.08, 300); },
-    coin: function () { tone(1200, 1200, 0.08, 'square', 0.12); setTimeout(function () { tone(1800, 1800, 0.12, 'square', 0.1); }, 70); }
+    coin: function () { tone(1200, 1200, 0.08, 'square', 0.12); setTimeout(function () { tone(1800, 1800, 0.12, 'square', 0.1); }, 70); },
+    scrub: function () { noise(0.16, 0.13, 3200); },
+    water: function () { noise(0.9, 0.2, 900); setTimeout(function () { noise(0.7, 0.14, 1400); }, 260); }
   };
 
   /* ================= الحالة ================= */
@@ -832,6 +834,118 @@
   }
   function closeSheet() { $('#sheetWrap').classList.remove('on'); }
 
+  /* ================= مشهد الحمام ================= */
+  var BATH = { on: false, prog: 0, ready: false, drag: false, last: 0 };
+  function bathBar(v) {
+    var b = $('#brushBar'); if (b) b.style.width = Math.max(0, Math.min(100, v)) + '%';
+  }
+  function bathHint(t) { var h = $('#sceneHint'); if (h) h.textContent = t; }
+  function openBath() {
+    if (S.sleeping) { toast('كوكو نايم… صحّيه الأول'); return; }
+    BATH.on = true; BATH.prog = 0; BATH.ready = false; BATH.drag = false;
+    bathBar(0);
+    var f = $('#foam'); if (f) f.innerHTML = '';
+    var k = $('#sceneKoko'); if (k) { k.src = './media/w-koko-sit.webp'; k.classList.remove('scrub'); }
+    var tz = $('#tapZone'); if (tz) tz.classList.remove('on');
+    var br = $('#brush'); if (br) { br.classList.remove('hidden'); br.style.display = ''; }
+    bathHint('امسك الفرشة واسحب على سنانه');
+    var n = $('#sceneNote'); if (n) n.textContent = 'كل ما تدعك أكتر، الفرشة بتعمل رغاوي';
+    $('#sceneWrap').classList.add('on');
+    $('#world').classList.add('in-scene');
+    say('يلا نغسل سناني 🪥', 4200);
+    sfx.pop();
+  }
+  function closeBath() {
+    BATH.on = false; BATH.drag = false;
+    $('#sceneWrap').classList.remove('on');
+    $('#world').classList.remove('in-scene');
+    var k = $('#sceneKoko'); if (k) k.classList.remove('scrub');
+  }
+  function bathFoam(x, y) {
+    var layer = $('#foam'); if (!layer) return;
+    var sr = $('#sceneBath').getBoundingClientRect();
+    if (layer.children.length > 26) layer.removeChild(layer.firstChild);
+    var d = document.createElement('i');
+    d.style.left = (x - sr.left + rnd(-20, 20)) + 'px';
+    d.style.top = (y - sr.top + rnd(-13, 13)) + 'px';
+    d.style.width = rnd(9, 17).toFixed(1) + 'px';
+    d.style.height = d.style.width;
+    layer.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 950);
+  }
+  function bathScrub(e) {
+    if (!BATH.on || BATH.ready) return;
+    var now = Date.now();
+    if (now - BATH.last < 55) return;
+    var k = $('#sceneKoko'); if (!k) return;
+    var r = k.getBoundingClientRect();
+    /* فم كوكو: نص العرض، حوالي ٤٢٪ من ارتفاع الصورة */
+    var mx = r.left + r.width * 0.5, my = r.top + r.height * 0.40;
+    var dx = e.clientX - mx, dy = e.clientY - my;
+    var inside = Math.abs(dx) < r.width * 0.34 && Math.abs(dy) < r.height * 0.17;
+    if (!inside) { bathHint('قرّب الفرشة من بقّه'); return; }
+    BATH.last = now;
+    BATH.prog = Math.min(100, BATH.prog + 3.2);
+    bathBar(BATH.prog);
+    bathFoam(e.clientX, e.clientY);
+    sfx.scrub();
+    k.classList.add('scrub');
+    clearTimeout(BATH._st);
+    BATH._st = setTimeout(function () { if (k) k.classList.remove('scrub'); }, 420);
+    if (BATH.prog >= 100) {
+      BATH.ready = true;
+      bathHint('برّاف! دوس على الحنفية واشطف');
+      var tz = $('#tapZone'); if (tz) tz.classList.add('on');
+      var br = $('#brush'); if (br) { br.classList.add('hidden'); br.style.display = 'none'; }
+      var n = $('#sceneNote'); if (n) n.textContent = 'دوس على الحنفية عشان تشطف';
+      say('سناني بقت بتلمع! ✨', 4000);
+      sfx.chime();
+    }
+  }
+  function bathRinse() {
+    if (!BATH.ready) return;
+    sfx.water();
+    var f = $('#foam'); if (f) f.innerHTML = '';
+    var tz = $('#tapZone'); if (tz) tz.classList.remove('on');
+    var k = $('#sceneKoko'); if (k) { k.src = './media/w-koko-happy.webp'; k.classList.remove('scrub'); }
+    bathHint('خلصنا! سنان كوكو بقت لامعة');
+    var n = $('#sceneNote'); if (n) n.textContent = 'نضافة +٢٥ · طاقة +٥';
+    S.clean = clamp(S.clean + 25, 0, 100);
+    S.mood = clamp(S.mood + 6, 0, 100);
+    S.teeth++; S.hot.teeth = 1;
+    addXP(10); save(); render(); syncPush('care'); checkAch();
+    fx('✨', 50, 52, 5);
+    setTimeout(function () { toast('سنان كوكو بقت لامعة ✨'); }, 500);
+    setTimeout(function () { closeBath(); render(); }, 1700);
+  }
+  function wireBath() {
+    var wrap = $('#sceneWrap');
+    if (!wrap) return;
+    var back = $('#sceneBack'), tz = $('#tapZone'), br = $('#brush'), sc = $('#sceneBath');
+    if (back) back.addEventListener('click', function (e) { e.stopPropagation(); closeBath(); });
+    if (tz) tz.addEventListener('click', function (e) { e.stopPropagation(); bathRinse(); });
+    var move = function (e) {
+      if (!BATH.on) return;
+      if (br && !BATH.ready) {
+        var r = sc.getBoundingClientRect();
+        br.style.left = (e.clientX - r.left) + 'px';
+        br.style.top = (e.clientY - r.top - 22) + 'px';
+      }
+      if (BATH.drag) bathScrub(e);
+    };
+    sc.addEventListener('pointerdown', function (e) {
+      if (!BATH.on) return;
+      if (e.cancelable) e.preventDefault();
+      BATH.drag = true;
+      if (br && !BATH.ready) { br.classList.remove('hidden'); }
+      move(e);
+    });
+    sc.addEventListener('pointermove', move);
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+      sc.addEventListener(ev, function () { BATH.drag = false; });
+    });
+  }
+
   /* ================= الأفعال ================= */
   function act(a) {
     audio();
@@ -844,7 +958,7 @@
     else if (a === 'play') playSheet();
     else if (a === 'sleep') toggleSleep();
     else if (a === 'brush') startMode('brush');
-    else if (a === 'teeth') startMode('teeth');
+    else if (a === 'teeth') openBath();
     else if (a === 'dress') dressSheet();
     else if (a === 'album') albumSheet();
     else if (a === 'shop') shopSheet();
@@ -932,6 +1046,7 @@
     var night = hr >= 18 || hr < 6;
     applyTime(night);
     initScene();
+    wireBath();
     // مزامنة
     petGet().then(function (row) {
       if (!row) return;
