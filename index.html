@@ -15,6 +15,7 @@
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./styles.css">
 <link rel="stylesheet" href="./system.css">
+<link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
 </head>
 <body>
 
@@ -268,6 +269,10 @@
     </button><button class="card albumentry" id="albumentry" type="button">
       <span class="alb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/><path d="M12 8h4M12 12h4"/></svg></span>
       <span class="alb-tx"><b>ألبوم الذكريات</b><i>كل حاجة حصلت، بتاريخها ومكانها وصورها</i></span>
+      <span class="alb-ar">‹</span>
+    </button></button><button class="card albumentry" id="mapentry" type="button">
+      <span class="alb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
+      <span class="alb-tx"><b>خريطة ذكرياتنا</b><i>أماكننا كلها على الخريطة، وكل مكان بحكايته</i></span>
       <span class="alb-ar">‹</span>
     </button><div class="card recapcard" id="recapcard">
       <div class="dqlock" style="margin:0 0 10px;text-align:right;color:var(--gold);opacity:.9;font-size:11px;letter-spacing:.18em">آخر ٣٠ يوم</div>
@@ -723,6 +728,34 @@
   <div class="album-list" id="voiceList"></div>
 </div>
 
+<!-- ===== خريطة الذكريات ===== -->
+<div class="album-wrap mapwrap" id="mapWrap">
+  <div class="album-top">
+    <button class="album-x" id="mapX" type="button" aria-label="اقفل">✕</button>
+    <div class="album-ttl"><b>خريطة ذكرياتنا</b><span id="mapCount"></span></div>
+  </div>
+  <div class="map-canvas" id="mapCanvas"></div>
+  <div class="map-hint" id="mapHint"></div>
+  <div class="map-list" id="mapList"></div>
+  <button class="album-add" id="mapAdd" type="button">+ ضيف مكان</button>
+  <div class="mem-sheet" id="placeSheet">
+    <div class="mem-card">
+      <div class="mem-h"><b>مكان جديد</b><button class="mem-x" id="placeX" type="button" aria-label="اقفل">✕</button></div>
+      <label class="mem-l">اسم المكان<input type="text" id="placeName" placeholder="قهوة التحرير، بيت جدو…" maxlength="40"></label>
+      <div class="map-kinds" id="placeKinds">
+        <button class="mk on" data-k="been" type="button">روحنا</button>
+        <button class="mk" data-k="food" type="button">أكل</button>
+        <button class="mk" data-k="home" type="button">بيتنا</button>
+        <button class="mk" data-k="trip" type="button">سفر</button>
+        <button class="mk" data-k="other" type="button">حاجة تانية</button>
+      </div>
+      <label class="mem-l">حكاية قصيرة (اختياري)<input type="text" id="placeNote" placeholder="إيه اللي حصل هنا؟" maxlength="80"></label>
+      <div class="map-picked" id="placePicked">دوس على الخريطة فوق تحدد المكان</div>
+      <div class="mem-f"><span id="placeMsg"></span><button class="mem-save" id="placeSave" type="button">احفظ المكان</button></div>
+    </div>
+  </div>
+</div>
+
 <div id="lb"><div class="x" id="lbx">×</div><div class="nav prev" id="lbprev">›</div><img id="lbimg" alt=""><div class="nav next" id="lbnext">‹</div></div>
 <div id="inot"></div>
 <div class="toast" id="toast"></div>
@@ -735,6 +768,7 @@
     start: '2026-07-01T00:00:00'
   };
 </script>
+<script src="./vendor/leaflet/leaflet.js"></script>
 <script src="./vendor/supabase.js"></script>
 <script src="./worlds.js"></script>
 <script src="./app.js"></script>
