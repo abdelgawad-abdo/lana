@@ -427,6 +427,7 @@ function timeOf(iso) {
         hmLoad();
         loadStory(); loadMoments(); loadOnThisDay();
         wireAlbum();
+        wireVoice();
         live();
         touchSeen();
         initPush();
@@ -2295,6 +2296,83 @@ function timeOf(iso) {
       ALBUM.filter = b.getAttribute('data-f');
       drawAlbum();
     });
+  }
+
+  /* ---------- أرشيف الصوتيات ---------- */
+  var VOICE = { rows: [], audio: null, playing: null };
+  function openVoice() { $('#voiceWrap').classList.add('on'); loadVoice(); }
+  function closeVoice() {
+    $('#voiceWrap').classList.remove('on');
+    if (VOICE.audio) { try { VOICE.audio.pause(); } catch (e) {} }
+    VOICE.playing = null;
+  }
+  function vTime(s) {
+    s = Math.max(0, Math.round(Number(s) || 0));
+    var m = Math.floor(s / 60), r = s % 60;
+    return ard(m) + ':' + (r < 10 ? '٠' : '') + ard(r);
+  }
+  function loadVoice() {
+    var list = $('#voiceList'); if (!list) return;
+    list.innerHTML = '<div class="vempty">بنجيب الصوتيات…</div>';
+    sb.from('messages').select('id,author_slug,kind,body,media_path,dur,created_at')
+      .eq('kind', 'voice').order('created_at', { ascending: false }).limit(200)
+      .then(function (r) {
+        VOICE.rows = (r && r.data) || [];
+        paintVoice();
+      }).catch(function () {
+        list.innerHTML = '<div class="vempty">مش قادرين نجيب الصوتيات دلوقتي</div>';
+      });
+  }
+  function paintVoice() {
+    var list = $('#voiceList'); if (!list) return;
+    var c = $('#voiceCount');
+    if (c) c.textContent = VOICE.rows.length ? arCount(VOICE.rows.length, 'رسالة صوتية', 'رسالتين', 'رسايل صوتية', 'رسالة صوتية') : '';
+    if (!VOICE.rows.length) {
+      list.innerHTML = '<div class="vempty">لسه مفيش رسايل صوتية بينكوا.<br>أول ما تسجّلوا واحدة هتظهر هنا بوقتها.' +
+        '<br><button id="voiceGoChat" type="button">سجّل من «كلامنا»</button></div>';
+      var g = $('#voiceGoChat');
+      if (g) g.addEventListener('click', function () { closeVoice(); go('chat'); });
+      return;
+    }
+    var html = '', lastDay = '';
+    VOICE.rows.forEach(function (m) {
+      var day = String(m.created_at || '').slice(0, 10);
+      if (day !== lastDay) { html += '<div class="voice-day">' + albDate(day) + '</div>'; lastDay = day; }
+      var bars = '';
+      for (var i = 0; i < 22; i++) {
+        var h = 5 + ((i * 7 + (m.id ? String(m.id).length : 3) * 3) % 16);
+        bars += '<i style="height:' + h + 'px"></i>';
+      }
+      html += '<div class="vrow" data-vid="' + esc(m.id) + '">' +
+        '<button class="vplay" data-vplay="' + esc(m.id) + '" type="button" aria-label="شغّل">' +
+        '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>' +
+        '<span class="vbars">' + bars + '</span>' +
+        '<span class="vmeta"><b>' + esc(whoIs(m.author_slug)) + '</b>' + vTime(m.dur) + '</span>' +
+        '</div>';
+    });
+    list.innerHTML = html;
+    Array.prototype.forEach.call(list.querySelectorAll('[data-vplay]'), function (b) {
+      b.addEventListener('click', function () { playVoice(b.getAttribute('data-vplay'), b); });
+    });
+  }
+  function playVoice(id, btn) {
+    var m = VOICE.rows.filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!m || !m.media_path) return;
+    if (VOICE.audio) { try { VOICE.audio.pause(); } catch (e) {} }
+    Array.prototype.forEach.call(document.querySelectorAll('.vplay.playing'), function (x) { x.classList.remove('playing'); });
+    var a = new Audio();
+    VOICE.audio = a;
+    signedUrl(m.media_path).then(function (u) {
+      if (!u) { toast('مش قادرين نفتح التسجيل'); return; }
+      a.src = u;
+      a.play().then(function () { btn.classList.add('playing'); }).catch(function () { toast('دوس تشغيل تاني'); });
+      a.onended = function () { btn.classList.remove('playing'); };
+    });
+  }
+  function wireVoice() {
+    var w = $('#voiceWrap'); if (!w) return;
+    var en = $('#voiceentry'); if (en) en.addEventListener('click', openVoice);
+    $('#voiceX').addEventListener('click', closeVoice);
   }
 
   /* ---------- تعرفني قد إيه؟ ---------- */
