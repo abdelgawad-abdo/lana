@@ -841,7 +841,7 @@
     { k: 'eat', n: 'المطبخ', d: 'أكل وحاجة سخنة', img: 'w-kitchen.webp', open: function () { openEat(); } },
     { k: 'sleep', n: 'أوضة النوم', d: 'نوم وتغطية', img: 'w-room-night.webp', open: function () { openSleep(); } },
     { k: 'play', n: 'الجنينة', d: 'لعب وجري', img: 'w-room-garden.webp', open: function () { openPlay(); } },
-    { k: 'groom', n: 'التسريح', d: 'تمشيط الفرو', soon: true },
+    { k: 'groom', n: 'التسريح', d: 'تمشيط الفرو', img: 'w-room-groom.webp', open: function () { openGroom(); } },
     { k: 'dress', n: 'الدولاب', d: 'لبس وطوق', soon: true }
   ];
   function renderMap() {
@@ -1057,6 +1057,55 @@
     sc.addEventListener('pointermove', move);
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
       sc.addEventListener(ev, function () { BATH.drag = false; });
+    });
+  }
+
+  /* ================= مشهد التسريح ================= */
+  var GRM = { on: false, busy: false, count: 0 };
+  function openGroom() {
+    GRM.on = true; GRM.busy = false; GRM.count = 0;
+    var k = $('#groomKoko'); if (k) { k.src = './media/w-koko-groom.webp'; k.classList.remove('shine'); }
+    var h = $('#groomHint'); if (h) h.textContent = 'دوس على الفرو عشان يتمشط';
+    var n = $('#groomNote'); if (n) n.textContent = '';
+    $('#groomWrap').classList.add('on');
+    $('#world').classList.add('in-scene');
+    say('وقت التسريح… هطلع أحلى قطة 💫', 3800);
+    sfx.pop();
+  }
+  function closeGroom() {
+    GRM.on = false;
+    $('#groomWrap').classList.remove('on');
+    $('#world').classList.remove('in-scene');
+    if (MAP.back) { MAP.back = false; openMap(); }
+  }
+  function groomRound() {
+    if (!GRM.on || GRM.busy) return;
+    GRM.busy = true;
+    var k = $('#groomKoko'); if (k) k.classList.add('shine');
+    var sp = $('#groomSpark');
+    if (sp) {
+      sp.innerHTML = '';
+      for (var i = 0; i < 6; i++) sp.innerHTML += '<i style="left:' + (32 + Math.random() * 36) + '%;bottom:' + (20 + Math.random() * 18) + '%;animation-delay:' + (i * 0.1) + 's"></i>';
+    }
+    sfx.purr();
+    setTimeout(function () { if (k) k.classList.remove('shine'); GRM.busy = false; }, 900);
+    GRM.count++;
+    S.mood = clamp(S.mood + 6, 0, 100);
+    S.grooms = (S.grooms || 0) + 1;
+    addXP(4);
+    var h = $('#groomHint');
+    if (h) h.textContent = GRM.count > 2 ? 'الفرو بيلمع — كفاية كده' : 'كمّل… ناعم أوي';
+    var n = $('#groomNote'); if (n) n.textContent = 'مزاج +٦';
+    if (GRM.count === 3) say('شكلي حلو كده؟ ✨', 3000);
+    save(); render(); syncPush('groom');
+  }
+  function wireGroom() {
+    var wrap = $('#groomWrap'); if (!wrap) return;
+    $('#groomBack').addEventListener('click', closeGroom);
+    var sc = $('#sceneGroom');
+    if (sc) sc.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.scene-back')) return;
+      groomRound();
     });
   }
 
@@ -1383,6 +1432,7 @@
     wireEat();
     wireSleep();
     wirePlay();
+    wireGroom();
     // مزامنة
     petGet().then(function (row) {
       if (!row) return;
