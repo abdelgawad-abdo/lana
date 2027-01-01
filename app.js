@@ -425,6 +425,7 @@ function timeOf(iso) {
         wireNeeds();
         trLoad();
         hmLoad();
+        loadStory(); loadMoments(); loadOnThisDay();
         live();
         touchSeen();
         initPush();
@@ -2089,46 +2090,86 @@ function timeOf(iso) {
     var s = y + '-' + p2(m) + '-' + p2(d) + 'T00:00:00';
     return { from: s, to: s.slice(0, 10) + 'T23:59:59' };
   }
+  var UID_SLUG = { '56d56d06-6f05-444c-833f-c7e06f96a67d': 'shosho', '398f92bd-e722-4e4c-92a9-504ac2c8f7ab': 'abouda' };
+  function otdMonthRange(y, m) {
+    var p2 = function (v) { return ('0' + v).slice(-2); };
+    var last = new Date(y, m, 0).getDate();
+    return { from: y + '-' + p2(m) + '-01T00:00:00', to: y + '-' + p2(m) + '-' + p2(last) + 'T23:59:59',
+             dfrom: y + '-' + p2(m) + '-01', dto: y + '-' + p2(m) + '-' + p2(last) };
+  }
+  function otdJobs(y, m, d, monthMode) {
+    var r = monthMode ? otdMonthRange(y, m) : (function () {
+      var e = otdRange(y, m, d); e.dfrom = e.from.slice(0, 10); e.dto = e.from.slice(0, 10); return e;
+    })();
+    var lim = monthMode ? 2 : 3;
+    return [
+      sb.from('photos').select('id,path,who,created_at').gte('created_at', r.from).lte('created_at', r.to).limit(lim),
+      sb.from('story').select('*').gte('at', r.dfrom).lte('at', r.dto),
+      sb.from('moments').select('id,text,who,created_at').gte('created_at', r.from).lte('created_at', r.to).limit(lim),
+      sb.from('diary').select('*').gte('day', r.dfrom).lte('day', r.dto).limit(lim)
+    ];
+  }
+  function otdCollect(res, y, monthMode) {
+    var ph = (res[0] && res[0].data) || [], st = (res[1] && res[1].data) || [];
+    var mo = (res[2] && res[2].data) || [], dy = (res[3] && res[3].data) || [];
+    var items = [], photos = [];
+    st.forEach(function (s) {
+      items.push({ t: s.title || 'محطة في حكايتنا', s: 'محطة في حكايتنا', d: s.at });
+      if (s.img) photos.push({ path: s.img });
+    });
+    mo.forEach(function (m2) { items.push({ t: m2.text, s: whoIs(m2.who), d: (m2.created_at || '').slice(0, 10) }); });
+    dy.forEach(function (e) {
+      var who = whoIs(UID_SLUG[e.uid] || 'shosho');
+      var line = e.best || e.did || e.hardest;
+      if (line) items.push({ t: line, s: 'سطر النهاردة · ' + who, d: e.day });
+    });
+    ph.forEach(function (p) { photos.push({ path: p.path }); });
+    return { y: y, items: items, photos: photos, n: items.length + photos.length, monthMode: monthMode };
+  }
+  function otdDraw(groups) {
+    var box = $('#otdbody'); if (!box) return;
+    var total = 0, html = '';
+    groups.forEach(function (g) {
+      if (!g.n) return;
+      total += g.n;
+      html += '<div class="otd-year"><span class="otd-y">' + ar(g.y) + '</span><div class="otd-items">';
+      g.items.forEach(function (it) {
+        html += '<div class="otd-it"><b>' + esc(it.t) + '</b><i>' + esc(it.s) + (g.monthMode ? ' · نفس الشهر' : '') + '</i></div>';
+      });
+      html += '</div></div>';
+      g.photos.forEach(function (p) {
+        html += '<div class="otd-year"><span class="otd-y">' + ar(g.y) + '</span><div class="otd-items">' +
+          '<img class="otd-ph" loading="lazy" decoding="async" alt="" data-otd="' + esc(p.path) + '"></div></div>';
+      });
+    });
+    var c = $('#otdcount'); if (c) c.textContent = total ? arCount(total, 'ذكرى واحدة', 'ذكرتين', 'ذكريات', 'ذكرى') : '';
+    var ti = $('#otdtitle');
+    if (ti) ti.textContent = groups[0] && groups[0].monthMode ? 'في الشهر ده من سنة' : 'في اليوم ده من سنة';
+    var card = $('#onthisday');
+    if (card) card.classList.toggle('hidden', !total);
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-otd]'), function (im) {
+      signedUrl(im.getAttribute('data-otd')).then(function (u) { if (u) im.src = u; });
+    });
+  }
   function loadOnThisDay() {
     var box = $('#otdbody'); if (!box) return;
     var now = new Date(), m = now.getMonth() + 1, d = now.getDate();
     var years = otdYears(3), jobs = [];
-    years.forEach(function (y) {
-      var r = otdRange(y, m, d);
-      jobs.push(sb.from('photos').select('id,path,who,created_at').gte('created_at', r.from).lte('created_at', r.to).limit(3));
-      jobs.push(sb.from('story').select('id,title,img,at').eq('at', r.from.slice(0, 10)));
-      jobs.push(sb.from('moments').select('id,text,who,created_at').gte('created_at', r.from).lte('created_at', r.to).limit(3));
-    });
+    years.forEach(function (y) { jobs = jobs.concat(otdJobs(y, m, d, false)); });
     Promise.all(jobs).then(function (res) {
-      var total = 0, html = '';
-      years.forEach(function (y, i) {
-        var ph = (res[i * 3] && res[i * 3].data) || [];
-        var st = (res[i * 3 + 1] && res[i * 3 + 1].data) || [];
-        var mo = (res[i * 3 + 2] && res[i * 3 + 2].data) || [];
-        var n = ph.length + st.length + mo.length;
-        if (!n) return;
-        total += n;
-        var rowOpen = '<div class="otd-year"><span class="otd-y">' + ar(y) + '</span><div class="otd-items">';
-        if (st.length || mo.length) {
-          html += rowOpen;
-          st.forEach(function (s) {
-            html += '<div class="otd-it"><b>' + esc(s.title) + '</b><i>محطة في حكايتنا</i></div>';
-          });
-          mo.forEach(function (m2) {
-            html += '<div class="otd-it"><b>' + esc(m2.text) + '</b><i>' + esc(whoIs(m2.who)) + '</i></div>';
-          });
-          html += '</div></div>';
-        }
-        ph.forEach(function (p) {
-          html += rowOpen + '<img class="otd-ph" loading="lazy" decoding="async" alt="" data-otd="' + esc(p.path) + '"></div></div>';
-        });
-      });
-      var c = $('#otdcount'); if (c) c.textContent = total ? arCount(total, 'ذكرى واحدة', 'ذكرتين', 'ذكريات', 'ذكرى') : '';
-      var card = $('#onthisday');
-      if (card) card.classList.toggle('hidden', !total);
-      box.innerHTML = html || '<div class="gear-empty">لسه مفيش حاجة حصلت النهاردة في سنة فاتت — أول ذكرى هتجيلك السنة الجاية</div>';
-      Array.prototype.forEach.call(box.querySelectorAll('[data-otd]'), function (im) {
-        signedUrl(im.getAttribute('data-otd')).then(function (u) { if (u) im.src = u; });
+      var groups = years.map(function (y, i) { return otdCollect(res.slice(i * 4, i * 4 + 4), y, false); });
+      var total = groups.reduce(function (a, g) { return a + g.n; }, 0);
+      if (total) { otdDraw(groups); return; }
+      /* مفيش حاجة في نفس اليوم؟ نجيب نفس الشهر من السنين اللي فاتت */
+      var jobs2 = [];
+      years.forEach(function (y) { jobs2 = jobs2.concat(otdJobs(y, m, d, true)); });
+      return Promise.all(jobs2).then(function (res2) {
+        var g2 = years.map(function (y, i) { return otdCollect(res2.slice(i * 4, i * 4 + 4), y, true); });
+        var tot2 = g2.reduce(function (a, g) { return a + g.n; }, 0);
+        if (tot2) { otdDraw(g2); return; }
+        var card = $('#onthisday'); if (card) card.classList.add('hidden');
+        box.innerHTML = '<div class="gear-empty">لسه مفيش حاجة محفوظة من الشهر ده في سنة فاتت</div>';
       });
     }).catch(function () {
       var card2 = $('#onthisday'); if (card2) card2.classList.add('hidden');
