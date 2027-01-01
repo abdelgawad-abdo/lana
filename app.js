@@ -987,6 +987,7 @@ function timeOf(iso) {
       r.data.forEach(function (p) { if (p.id === me.id) myProfile = p; else otherProfile = p; });
       paintSlots();
       loadDiary();
+      loadMoods();
       loadPins();
       repairPush();
       nativeRegister();
@@ -1146,7 +1147,60 @@ function timeOf(iso) {
       if (r.error) { toast('اليومية مبعتتش، جرّب تاني'); return; }
       toast('يومك اتسجل ✦');
       loadDiary();
+      loadMoods();
     });
+  }
+
+  /* ---------- سجل المشاعر ---------- */
+  var MO_ROWS = [];
+  function moMonth() {
+    var d = new Date();
+    return { y: d.getFullYear(), m: d.getMonth(), days: new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() };
+  }
+  function moKey(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+  function loadMoods() {
+    if (!me) return;
+    var mm = moMonth();
+    sb.from('diary').select('uid,day,mood').gte('day', moKey(mm.y, mm.m, 1)).lte('day', moKey(mm.y, mm.m, mm.days))
+      .then(function (r) {
+        if (r.error) return;
+        MO_ROWS = r.data || [];
+        paintMoodsLog();
+      });
+  }
+  function moGrid(mine, label) {
+    var mm = moMonth(), map = {}, filled = 0, d;
+    for (var i = 0; i < MO_ROWS.length; i++) {
+      var row = MO_ROWS[i];
+      var isMine = row.uid === me.id;
+      if (isMine !== mine) continue;
+      var key = String(row.day).slice(0, 10);
+      if (key.indexOf(moKey(mm.y, mm.m, 1).slice(0, 7)) !== 0) continue;
+      if (row.mood) { map[key] = row.mood; filled++; }
+    }
+    var today = new Date(), todayKey = moKey(today.getFullYear(), today.getMonth(), today.getDate());
+    var firstDow = new Date(mm.y, mm.m, 1).getDay();
+    var h = '<div class="mo-p"><div class="mo-n">' + label + '</div><div class="mo-g">';
+    for (var p = 0; p < firstDow; p++) h += '<div class="mo-c pad"></div>';
+    for (d = 1; d <= mm.days; d++) {
+      var k = moKey(mm.y, mm.m, d), mv = map[k] || 0;
+      h += '<div class="mo-c' + (mv ? ' m' + mv : '') + (k === todayKey ? ' today' : '') + '">' + ard(d) + '</div>';
+    }
+    h += '</div></div>';
+    return { html: h, filled: filled };
+  }
+  function paintMoodsLog() {
+    var host = $('#mogrids'); if (!host) return;
+    var mm = moMonth();
+    var dl = $('#moday');
+    if (dl) dl.textContent = new Date(mm.y, mm.m, 1).toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+    var a = moGrid(true, 'إنت'), b = moGrid(false, NAMES[other] || 'شوشو');
+    host.innerHTML = a.html + b.html;
+    var note = $('#monote');
+    if (note) {
+      note.textContent = (a.filled ? 'سجلت ' + ar(a.filled) + ' يوم الشهر ده' : 'لسه مسجلتش ولا يوم الشهر ده') +
+        ' · ' + (NAMES[other] || 'شوشو') + ': ' + (b.filled ? ar(b.filled) + ' يوم' : 'لسه');
+    }
   }
 
   /* ---------- pet ---------- */
