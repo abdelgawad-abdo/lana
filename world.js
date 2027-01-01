@@ -838,18 +838,18 @@
   var MAP = { on: false, back: false };
   var WORLDS = [
     { k: 'teeth', n: 'الحمام', d: 'سنان ورغاوي', img: 'w-room-bath.webp', open: function () { openBath(); } },
-    { k: 'eat', n: 'المطبخ', d: 'أكل وحاجة سخنة', img: 'w-room-kitchen.webp', open: function () { openEat(); } },
-    { k: 'sleep', n: 'أوضة النوم', d: 'نوم وتغطية', img: 'w-room-bath.webp', soon: true },
-    { k: 'play', n: 'الجنينة', d: 'لعب وجري', img: 'w-room-kitchen.webp', soon: true },
-    { k: 'groom', n: 'التسريح', d: 'تمشيط الفرو', img: 'w-room-bath.webp', soon: true },
-    { k: 'dress', n: 'الدولاب', d: 'لبس وطوق', img: 'w-room-kitchen.webp', soon: true }
+    { k: 'eat', n: 'المطبخ', d: 'أكل وحاجة سخنة', img: 'w-kitchen.webp', open: function () { openEat(); } },
+    { k: 'sleep', n: 'أوضة النوم', d: 'نوم وتغطية', soon: true },
+    { k: 'play', n: 'الجنينة', d: 'لعب وجري', soon: true },
+    { k: 'groom', n: 'التسريح', d: 'تمشيط الفرو', soon: true },
+    { k: 'dress', n: 'الدولاب', d: 'لبس وطوق', soon: true }
   ];
   function renderMap() {
     var box = $('#mapDoors'); if (!box) return;
     var html = '';
     WORLDS.forEach(function (w) {
       html += '<button class="door' + (w.soon ? ' locked' : '') + '" data-world="' + w.k + '" type="button">' +
-        '<img src="./media/' + w.img + '" alt="">' +
+        (w.soon ? '' : '<img src="./media/' + w.img + '" alt="">') +
         (w.soon ? '<span class="soon">قريب</span>' : '') +
         '<span class="door-tx"><b>' + w.n + '</b><span>' + (w.soon ? 'لسه بتتبني' : w.d) + '</span></span>' +
         '</button>';
