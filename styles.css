@@ -1679,7 +1679,7 @@ footer button,footer a{font-size:11.5px!important;text-decoration:none!important
 /* ===== خريطة ذكرياتنا ===== */
 .mapwrap .album-top{margin-bottom:8px}
 .map-canvas{flex:1;min-height:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);
-  background:#140d11;position:relative}
+  background:#140d11;position:relative;z-index:0}
 .mapwrap .leaflet-container{background:#140d11;font-family:inherit}
 .mapwrap .leaflet-control-attribution{background:rgba(16,10,12,.7);color:#8a7a80;font-size:9px}
 .mapwrap .leaflet-control-attribution a{color:#b79a76}
@@ -1719,3 +1719,8 @@ footer button,footer a{font-size:11.5px!important;text-decoration:none!important
 .mpop b{display:block;font-size:13px;color:var(--gold)}
 .mpop span{display:block;font-size:10.5px;color:var(--dim)}
 .mpop-n{margin-top:4px;color:var(--cream)}
+/* الشيت فوق طبقات Leaflet، والخريطة تفضل مكشوفة وقابلة للدوس فوق الشيت */
+.mapwrap .mem-sheet{z-index:900;background:transparent;backdrop-filter:none;pointer-events:none}
+.mapwrap .mem-card{pointer-events:auto;border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.55)}
+.mapwrap .mem-card{max-height:64%}
+.mapwrap .mem-h{margin-bottom:8px}

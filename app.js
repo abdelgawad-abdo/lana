@@ -2387,6 +2387,8 @@ function timeOf(iso) {
     $('#placeName').value = ''; $('#placeNote').value = ''; $('#placeMsg').textContent = '';
     var pk = $('#placePicked'); pk.textContent = 'دوس على الخريطة فوق تحدد المكان'; pk.classList.remove('ok');
     Array.prototype.forEach.call(document.querySelectorAll('#placeKinds .mk'), function (b) { b.classList.toggle('on', b.getAttribute('data-k') === 'been'); });
+    var hint = $('#mapHint');
+    if (hint) { hint.textContent = 'دوس على الخريطة تحدد المكان'; hint.classList.add('on'); }
     $('#placeSheet').classList.add('on');
   }
   function savePlace() {
@@ -2400,6 +2402,7 @@ function timeOf(iso) {
         if (r && r.error) throw r.error;
         $('#placeSave').disabled = false; $('#placeMsg').textContent = '';
         $('#placeSheet').classList.remove('on');
+        var h2 = $('#mapHint'); if (h2) h2.classList.remove('on');
         MAPX.picking = false;
         if (MAPX.temp && MAPX.map) { MAPX.map.removeLayer(MAPX.temp); MAPX.temp = null; }
         toast('المكان اتحفظ');
@@ -2415,7 +2418,9 @@ function timeOf(iso) {
     $('#mapX').addEventListener('click', closeMap);
     $('#mapAdd').addEventListener('click', startPlace);
     $('#placeX').addEventListener('click', function () {
-      $('#placeSheet').classList.remove('on'); MAPX.picking = false;
+      $('#placeSheet').classList.remove('on');
+      var h3 = $('#mapHint'); if (h3) h3.classList.remove('on');
+      MAPX.picking = false;
       if (MAPX.temp && MAPX.map) { MAPX.map.removeLayer(MAPX.temp); MAPX.temp = null; }
     });
     $('#placeSave').addEventListener('click', savePlace);
