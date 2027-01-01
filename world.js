@@ -835,18 +835,24 @@
   function closeSheet() { $('#sheetWrap').classList.remove('on'); }
 
   /* ================= مشهد الحمام ================= */
-  var BATH = { on: false, prog: 0, ready: false, drag: false, last: 0 };
+  var BATH = { on: false, prog: 0, ready: false, drag: false, last: 0, strokes: 0, idle: null };
+  var MOUTH = { x: 0.44, y: 0.41 };  /* فم كوكو في الفريم المفتوح */
+  var PAW = { x: 0.265, y: 0.552 };  /* الإيد اللي ماسكة الفرشة */
   function bathBar(v) {
     var b = $('#brushBar'); if (b) b.style.width = Math.max(0, Math.min(100, v)) + '%';
   }
   function bathHint(t) { var h = $('#sceneHint'); if (h) h.textContent = t; }
+  function kokoSrc(src) { var k = $('#sceneKoko'); if (k && k.src.indexOf(src) === -1) k.src = './media/' + src; }
+  function bathTilt(deg) { var k = $('#sceneKoko'); if (k) k.style.setProperty('--tilt', deg.toFixed(2) + 'deg'); }
   function openBath() {
     if (S.sleeping) { toast('كوكو نايم… صحّيه الأول'); return; }
-    BATH.on = true; BATH.prog = 0; BATH.ready = false; BATH.drag = false;
-    bathBar(0);
+    BATH.on = true; BATH.prog = 0; BATH.ready = false; BATH.drag = false; BATH.strokes = 0;
+    bathBar(0); bathTilt(0);
     var f = $('#foam'); if (f) f.innerHTML = '';
-    var k = $('#sceneKoko'); if (k) { k.src = './media/w-koko-sit.webp'; k.classList.remove('scrub'); }
+    kokoSrc('w-koko-sit.webp');
+    var k = $('#sceneKoko'); if (k) k.classList.remove('scrub', 'shake');
     var tz = $('#tapZone'); if (tz) tz.classList.remove('on');
+    var st = $('#wStream'); if (st) st.classList.remove('on');
     var br = $('#brush'); if (br) { br.classList.remove('hidden'); br.style.display = ''; }
     bathHint('امسك الفرشة واسحب على سنانه');
     var n = $('#sceneNote'); if (n) n.textContent = 'كل ما تدعك أكتر، الفرشة بتعمل رغاوي';
@@ -857,18 +863,20 @@
   }
   function closeBath() {
     BATH.on = false; BATH.drag = false;
+    clearTimeout(BATH.idle);
     $('#sceneWrap').classList.remove('on');
     $('#world').classList.remove('in-scene');
-    var k = $('#sceneKoko'); if (k) k.classList.remove('scrub');
+    var k = $('#sceneKoko'); if (k) { k.classList.remove('scrub', 'shake'); }
+    var st = $('#wStream'); if (st) st.classList.remove('on');
   }
   function bathFoam(x, y) {
     var layer = $('#foam'); if (!layer) return;
     var sr = $('#sceneBath').getBoundingClientRect();
-    if (layer.children.length > 26) layer.removeChild(layer.firstChild);
+    if (layer.children.length > 30) layer.removeChild(layer.firstChild);
     var d = document.createElement('i');
-    d.style.left = (x - sr.left + rnd(-20, 20)) + 'px';
-    d.style.top = (y - sr.top + rnd(-13, 13)) + 'px';
-    d.style.width = rnd(9, 17).toFixed(1) + 'px';
+    d.style.left = (x - sr.left + rnd(-13, 13)) + 'px';
+    d.style.top = (y - sr.top + rnd(-10, 10)) + 'px';
+    d.style.width = rnd(8, 16).toFixed(1) + 'px';
     d.style.height = d.style.width;
     layer.appendChild(d);
     setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 950);
@@ -876,24 +884,45 @@
   function bathScrub(e) {
     if (!BATH.on || BATH.ready) return;
     var now = Date.now();
-    if (now - BATH.last < 55) return;
     var k = $('#sceneKoko'); if (!k) return;
     var r = k.getBoundingClientRect();
-    /* فم كوكو: نص العرض، حوالي ٤٢٪ من ارتفاع الصورة */
-    var mx = r.left + r.width * 0.5, my = r.top + r.height * 0.40;
+    var mx = r.left + r.width * MOUTH.x, my = r.top + r.height * MOUTH.y;
     var dx = e.clientX - mx, dy = e.clientY - my;
-    var inside = Math.abs(dx) < r.width * 0.34 && Math.abs(dy) < r.height * 0.17;
+    var inside = Math.abs(dx) < r.width * 0.32 && Math.abs(dy) < r.height * 0.24;
     if (!inside) { bathHint('قرّب الفرشة من بقّه'); return; }
+    if (now - BATH.last < 55) return;
     BATH.last = now;
     BATH.prog = Math.min(100, BATH.prog + 3.2);
     bathBar(BATH.prog);
-    bathFoam(e.clientX, e.clientY);
-    sfx.scrub();
+    BATH.strokes++;
+    /* بقّه مفتوح والفرشة جواه */
+    kokoSrc('w-koko-open.webp');
     k.classList.add('scrub');
-    clearTimeout(BATH._st);
-    BATH._st = setTimeout(function () { if (k) k.classList.remove('scrub'); }, 420);
+    bathTilt(Math.max(-3.2, Math.min(3.2, (dx / (r.width * 0.32)) * 3.2)));
+    bathFoam(mx, my);
+    bathFoam(mx, my);
+    sfx.scrub();
+    if (BATH.strokes % 9 === 0) {
+      k.classList.add('shake');
+      kokoSrc('w-koko-squint.webp');
+      setTimeout(function () {
+        if (!BATH.on) return;
+        k.classList.remove('shake');
+        if (!BATH.ready) kokoSrc('w-koko-open.webp');
+      }, 560);
+    }
+    clearTimeout(BATH.idle);
+    BATH.idle = setTimeout(function () {
+      if (!BATH.on || BATH.ready) return;
+      k.classList.remove('scrub');
+      bathTilt(0);
+      kokoSrc('w-koko-sit.webp');
+    }, 900);
     if (BATH.prog >= 100) {
       BATH.ready = true;
+      clearTimeout(BATH.idle);
+      k.classList.remove('scrub');
+      bathTilt(0);
       bathHint('برّاف! دوس على الحنفية واشطف');
       var tz = $('#tapZone'); if (tz) tz.classList.add('on');
       var br = $('#brush'); if (br) { br.classList.add('hidden'); br.style.display = 'none'; }
@@ -902,21 +931,41 @@
       sfx.chime();
     }
   }
+  function bathSplash() {
+    var sp = $('#splash'); if (!sp) return;
+    sp.innerHTML = '';
+    for (var i = 0; i < 10; i++) {
+      var d = document.createElement('i');
+      d.style.setProperty('--dx', rnd(-26, 26).toFixed(0) + 'px');
+      d.style.setProperty('--dy', rnd(-22, 10).toFixed(0) + 'px');
+      d.style.animationDelay = (i * 40) + 'ms';
+      sp.appendChild(d);
+    }
+    setTimeout(function () { if (sp) sp.innerHTML = ''; }, 900);
+  }
   function bathRinse() {
     if (!BATH.ready) return;
+    BATH.ready = false;
+    var st = $('#wStream'); if (st) st.classList.add('on');
     sfx.water();
+    setTimeout(function () { sfx.water(); }, 380);
+    bathSplash();
+    var sp2 = setInterval(bathSplash, 340);
     var f = $('#foam'); if (f) f.innerHTML = '';
     var tz = $('#tapZone'); if (tz) tz.classList.remove('on');
-    var k = $('#sceneKoko'); if (k) { k.src = './media/w-koko-happy.webp'; k.classList.remove('scrub'); }
-    bathHint('خلصنا! سنان كوكو بقت لامعة');
+    kokoSrc('w-koko-squint.webp');
+    bathHint('مية بتجري… بشطف بقّه');
+    setTimeout(function () { kokoSrc('w-koko-happy.webp'); }, 700);
+    setTimeout(function () { clearInterval(sp2); var s2 = $('#wStream'); if (s2) s2.classList.remove('on'); }, 1500);
     var n = $('#sceneNote'); if (n) n.textContent = 'نضافة +٢٥ · طاقة +٥';
+    bathHint('خلصنا! سنان كوكو بقت لامعة');
     S.clean = clamp(S.clean + 25, 0, 100);
     S.mood = clamp(S.mood + 6, 0, 100);
     S.teeth++; S.hot.teeth = 1;
     addXP(10); save(); render(); syncPush('care'); checkAch();
     fx('✨', 50, 52, 5);
-    setTimeout(function () { toast('سنان كوكو بقت لامعة ✨'); }, 500);
-    setTimeout(function () { closeBath(); render(); }, 1700);
+    setTimeout(function () { toast('سنان كوكو بقت لامعة ✨'); }, 700);
+    setTimeout(function () { closeBath(); render(); }, 2100);
   }
   function wireBath() {
     var wrap = $('#sceneWrap');
@@ -926,10 +975,17 @@
     if (tz) tz.addEventListener('click', function (e) { e.stopPropagation(); bathRinse(); });
     var move = function (e) {
       if (!BATH.on) return;
-      if (br && !BATH.ready) {
+      var k = $('#sceneKoko');
+      if (br && k && !BATH.ready) {
         var r = sc.getBoundingClientRect();
-        br.style.left = (e.clientX - r.left) + 'px';
-        br.style.top = (e.clientY - r.top - 22) + 'px';
+        var kr = k.getBoundingClientRect();
+        var px = kr.left + kr.width * PAW.x, py = kr.top + kr.height * PAW.y;
+        var ang = Math.atan2(e.clientY - py, e.clientX - px) * 180 / Math.PI;
+        var dist = Math.max(58, Math.min(150, Math.hypot(e.clientX - px, e.clientY - py)));
+        br.style.left = (px - r.left) + 'px';
+        br.style.top = (py - r.top) + 'px';
+        br.style.width = dist + 'px';
+        br.style.transform = 'translateY(-50%) rotate(' + ang.toFixed(1) + 'deg)';
       }
       if (BATH.drag) bathScrub(e);
     };
@@ -943,6 +999,103 @@
     sc.addEventListener('pointermove', move);
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
       sc.addEventListener(ev, function () { BATH.drag = false; });
+    });
+  }
+
+  /* ================= مشهد الأكل ================= */
+  var EAT = { on: false, drag: null, busy: false };
+  function openEat() {
+    if (S.sleeping) { toast('كوكو نايم… صحّيه الأول'); return; }
+    EAT.on = true; EAT.busy = false;
+    var k = $('#eatKoko'); if (k) k.src = './media/w-koko-sit.webp';
+    var b = $('#eatBowl'); if (b) { b.classList.remove('placed', 'hot'); b.innerHTML = '<span>الطبق</span>'; }
+    var h = $('#eatHint'); if (h) h.textContent = 'اسحب حاجة من الصينية وحطها في الطبق';
+    var n = $('#eatNote'); if (n) n.textContent = 'كل حاجة ليها سعرها… السردين ببلاش';
+    var tray = $('#eatTray');
+    if (tray) {
+      var html = '';
+      FOODS.slice(0, 5).forEach(function (f) {
+        html += '<button class="foodchip' + (f.p > S.coins ? ' poor' : '') + '" data-k="' + f.k + '" type="button">' +
+          '<img src="./media/w-i-' + f.k + '.webp" alt=""><span>' + f.n + '</span></button>';
+      });
+      tray.innerHTML = html;
+    }
+    $('#eatWrap').classList.add('on');
+    $('#world').classList.add('in-scene');
+    say('جوعان! إيه الأكلة النهاردة؟ 🍽', 4000);
+    sfx.pop();
+  }
+  function closeEat() {
+    EAT.on = false;
+    $('#eatWrap').classList.remove('on');
+    $('#world').classList.remove('in-scene');
+    var d = $('#dragFood'); if (d) d.classList.remove('on');
+  }
+  function eatServe(k) {
+    var f = FOODS.filter(function (x) { return x.k === k; })[0];
+    if (!f) return;
+    if (f.p > S.coins) { toast('مفيش دراهم كفاية'); return; }
+    EAT.busy = true;
+    S.coins -= f.p;
+    var b = $('#eatBowl');
+    if (b) { b.classList.add('placed'); b.innerHTML = '<span>حط هنا</span>'; }
+    var kk = $('#eatKoko'); if (kk) kk.src = './media/w-koko-eat.webp';
+    var h = $('#eatHint'); if (h) h.textContent = 'كوكو بياكل… استنى شوية';
+    var n = $('#eatNote'); if (n) n.textContent = f.n + ' · شبع +' + f.h + ' · مزاج +' + f.m;
+    sfx.yum();
+    say(pick(['ممم… ' + f.n + '!', 'جوعت والله', 'حاجة حلوة يا ' + f.n]));
+    S.hunger = clamp(S.hunger + f.h, 0, 100);
+    S.mood = clamp(S.mood + f.m, 0, 100);
+    S.feeds++; S.hot.feed = 1;
+    addXP(6); save(); render(); syncPush('eat');
+    fx('💛', 50, 62, 4);
+    setTimeout(function () {
+      if (kk) kk.src = './media/w-koko-happy.webp';
+      if (h) h.textContent = 'شبع! دوس على السهم ترجع للبيت';
+      if (b) { b.classList.remove('placed'); b.innerHTML = '<span>حط هنا</span>'; }
+      EAT.busy = false;
+      toast('كوكو شبع 🍽');
+    }, 2600);
+  }
+  function wireEat() {
+    var wrap = $('#eatWrap');
+    if (!wrap) return;
+    var sc = $('#eatScene'), tray = $('#eatTray'), back = $('#eatBack'), df = $('#dragFood'), bowl = $('#eatBowl');
+    if (back) back.addEventListener('click', function (e) { e.stopPropagation(); closeEat(); });
+    var chip = null;
+    tray.addEventListener('pointerdown', function (e) {
+      var b = e.target.closest ? e.target.closest('.foodchip') : null;
+      if (!b || EAT.busy) return;
+      if (e.cancelable) e.preventDefault();
+      chip = b.getAttribute('data-k');
+      if (df) {
+        df.src = './media/w-i-' + chip + '.webp';
+        df.classList.add('on');
+        df.style.left = e.clientX + 'px';
+        df.style.top = e.clientY + 'px';
+      }
+    });
+    sc.addEventListener('pointermove', function (e) {
+      if (!chip) return;
+      if (df) { df.style.left = e.clientX + 'px'; df.style.top = e.clientY + 'px'; }
+      var br = bowl.getBoundingClientRect();
+      var over = e.clientX > br.left - 30 && e.clientX < br.right + 30 && e.clientY > br.top - 30 && e.clientY < br.bottom + 30;
+      bowl.classList.toggle('hot', over);
+    });
+    sc.addEventListener('pointerup', function (e) {
+      if (!chip) return;
+      var br = bowl.getBoundingClientRect();
+      var over = e.clientX > br.left - 30 && e.clientX < br.right + 30 && e.clientY > br.top - 30 && e.clientY < br.bottom + 30;
+      var k = chip;
+      chip = null;
+      if (df) df.classList.remove('on');
+      bowl.classList.remove('hot');
+      if (over) eatServe(k);
+    });
+    sc.addEventListener('pointercancel', function () {
+      chip = null;
+      if (df) df.classList.remove('on');
+      bowl.classList.remove('hot');
     });
   }
 
@@ -1047,6 +1200,7 @@
     applyTime(night);
     initScene();
     wireBath();
+    wireEat();
     // مزامنة
     petGet().then(function (row) {
       if (!row) return;
