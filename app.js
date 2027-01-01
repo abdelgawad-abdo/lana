@@ -428,6 +428,7 @@ function timeOf(iso) {
         loadStory(); loadMoments(); loadOnThisDay();
         wireAlbum();
         wireVoice();
+        wireMap();
         live();
         touchSeen();
         initPush();
@@ -2298,6 +2299,137 @@ function timeOf(iso) {
       Array.prototype.forEach.call(document.querySelectorAll('.achip'), function (x) { x.classList.toggle('on', x === b); });
       ALBUM.filter = b.getAttribute('data-f');
       drawAlbum();
+    });
+  }
+
+  /* ---------- خريطة ذكرياتنا ---------- */
+  var MAPX = { map: null, layer: null, rows: [], picking: false, lat: null, lng: null, kind: 'been', temp: null };
+  var PKINDS = { been: 'روحنا', food: 'أكل', home: 'بيتنا', trip: 'سفر', other: 'حاجة تانية' };
+  function pinIcon(kind) {
+    return L.divIcon({ className: 'mpin mpin-' + (kind || 'other'), html: '<i></i>', iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -12] });
+  }
+  function mapInit() {
+    if (MAPX.map || typeof L === 'undefined') return;
+    MAPX.map = L.map('mapCanvas', { zoomControl: false, attributionControl: true, minZoom: 3, maxZoom: 18 })
+      .setView([26.9, 30.6], 6);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 16, attribution: 'Esri · OpenStreetMap'
+    }).addTo(MAPX.map);
+    MAPX.layer = L.layerGroup().addTo(MAPX.map);
+    MAPX.map.on('click', function (e) {
+      if (!MAPX.picking) return;
+      MAPX.lat = e.latlng.lat; MAPX.lng = e.latlng.lng;
+      var pk = $('#placePicked');
+      if (pk) { pk.textContent = 'اتحدد ✓'; pk.classList.add('ok'); }
+      if (MAPX.temp) MAPX.map.removeLayer(MAPX.temp);
+      MAPX.temp = L.marker([MAPX.lat, MAPX.lng], { icon: pinIcon(MAPX.kind) }).addTo(MAPX.map);
+    });
+  }
+  function fitPlaces() {
+    if (!MAPX.map || !MAPX.rows.length) return;
+    var pts = MAPX.rows.map(function (p) { return [Number(p.lat), Number(p.lng)]; })
+      .filter(function (q) { return isFinite(q[0]) && isFinite(q[1]); });
+    if (!pts.length) return;
+    if (pts.length === 1) MAPX.map.setView(pts[0], 13);
+    else MAPX.map.fitBounds(pts, { padding: [46, 46], maxZoom: 13 });
+  }
+  function openMap() {
+    $('#mapWrap').classList.add('on');
+    mapInit();
+    setTimeout(function () { if (MAPX.map) { MAPX.map.invalidateSize(); fitPlaces(); } }, 260);
+    loadPlaces();
+  }
+  function closeMap() {
+    $('#mapWrap').classList.remove('on');
+    $('#placeSheet').classList.remove('on');
+    MAPX.picking = false;
+  }
+  function loadPlaces() {
+    var list = $('#mapList'); if (!list) return;
+    if (!list.innerHTML) list.innerHTML = '<div class="album-empty">بنجيب الأماكن…</div>';
+    sb.from('places').select('id,name,kind,lat,lng,note,created_at')
+      .order('created_at', { ascending: false }).limit(200)
+      .then(function (r) {
+        MAPX.rows = (r && r.data) || [];
+        drawPlaces();
+      }).catch(function () {
+        list.innerHTML = '<div class="album-empty">مش قادرين نجيب الأماكن دلوقتي</div>';
+      });
+  }
+  function drawPlaces() {
+    var list = $('#mapList'); if (!list) return;
+    var c = $('#mapCount');
+    if (c) c.textContent = MAPX.rows.length ? arCount(MAPX.rows.length, 'مكان واحد', 'مكانين', 'أماكن', 'مكان') : '';
+    if (MAPX.layer) MAPX.layer.clearLayers();
+    MAPX.rows.forEach(function (p) {
+      var la = Number(p.lat), ln = Number(p.lng);
+      if (!isFinite(la) || !isFinite(ln)) return;
+      var note = p.note ? '<div class="mpop-n">' + esc(p.note) + '</div>' : '';
+      L.marker([la, ln], { icon: pinIcon(p.kind) }).addTo(MAPX.layer)
+        .bindPopup('<div class="mpop"><b>' + esc(p.name) + '</b><span>' + esc(PKINDS[p.kind] || 'مكان') + '</span>' + note + '</div>');
+    });
+    fitPlaces();
+    if (!MAPX.rows.length) {
+      list.innerHTML = '<div class="album-empty">لسه مفيش أماكن على الخريطة.<br>دوس «ضيف مكان» وحدد أول مكان بينكوا — يفضل بينكوا وبس.</div>';
+      return;
+    }
+    list.innerHTML = MAPX.rows.map(function (p) {
+      return '<button class="mp-row" type="button" data-id="' + esc(p.id) + '">' +
+        '<span class="mp-dot mp-dot-' + esc(p.kind || 'other') + '"></span>' +
+        '<span class="mp-tx"><b>' + esc(p.name) + '</b>' +
+        (p.note ? '<i>' + esc(p.note) + '</i>' : '') + '</span>' +
+        '<span class="mp-k">' + esc(PKINDS[p.kind] || 'مكان') + '</span></button>';
+    }).join('');
+  }
+  function startPlace() {
+    MAPX.picking = true; MAPX.lat = null; MAPX.lng = null; MAPX.kind = 'been';
+    if (MAPX.temp && MAPX.map) { MAPX.map.removeLayer(MAPX.temp); MAPX.temp = null; }
+    $('#placeName').value = ''; $('#placeNote').value = ''; $('#placeMsg').textContent = '';
+    var pk = $('#placePicked'); pk.textContent = 'دوس على الخريطة فوق تحدد المكان'; pk.classList.remove('ok');
+    Array.prototype.forEach.call(document.querySelectorAll('#placeKinds .mk'), function (b) { b.classList.toggle('on', b.getAttribute('data-k') === 'been'); });
+    $('#placeSheet').classList.add('on');
+  }
+  function savePlace() {
+    var name = ($('#placeName').value || '').trim();
+    var note = ($('#placeNote').value || '').trim();
+    if (!name) { $('#placeMsg').textContent = 'اكتب اسم المكان'; return; }
+    if (MAPX.lat === null) { $('#placeMsg').textContent = 'حدد المكان على الخريطة الأول'; return; }
+    $('#placeSave').disabled = true; $('#placeMsg').textContent = 'بنحفظ…';
+    sb.from('places').insert({ name: name, kind: MAPX.kind, lat: MAPX.lat, lng: MAPX.lng, note: note })
+      .then(function (r) {
+        if (r && r.error) throw r.error;
+        $('#placeSave').disabled = false; $('#placeMsg').textContent = '';
+        $('#placeSheet').classList.remove('on');
+        MAPX.picking = false;
+        if (MAPX.temp && MAPX.map) { MAPX.map.removeLayer(MAPX.temp); MAPX.temp = null; }
+        toast('المكان اتحفظ');
+        loadPlaces();
+      }).catch(function () {
+        $('#placeSave').disabled = false;
+        $('#placeMsg').textContent = 'مش قادرين نحفظ، جرب تاني';
+      });
+  }
+  function wireMap() {
+    var w = $('#mapWrap'); if (!w) return;
+    var en = $('#mapentry'); if (en) en.addEventListener('click', openMap);
+    $('#mapX').addEventListener('click', closeMap);
+    $('#mapAdd').addEventListener('click', startPlace);
+    $('#placeX').addEventListener('click', function () {
+      $('#placeSheet').classList.remove('on'); MAPX.picking = false;
+      if (MAPX.temp && MAPX.map) { MAPX.map.removeLayer(MAPX.temp); MAPX.temp = null; }
+    });
+    $('#placeSave').addEventListener('click', savePlace);
+    $('#placeKinds').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.mk') : null; if (!b) return;
+      Array.prototype.forEach.call(document.querySelectorAll('#placeKinds .mk'), function (x) { x.classList.toggle('on', x === b); });
+      MAPX.kind = b.getAttribute('data-k');
+    });
+    $('#mapList').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.mp-row') : null; if (!b || !MAPX.map) return;
+      var id = b.getAttribute('data-id');
+      var p = MAPX.rows.filter(function (r) { return String(r.id) === String(id); })[0];
+      if (!p) return;
+      MAPX.map.setView([Number(p.lat), Number(p.lng)], 14, { animate: true });
     });
   }
 
