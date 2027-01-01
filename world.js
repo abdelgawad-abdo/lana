@@ -1084,7 +1084,7 @@
   function sleepTuck() {
     if (!SLP.on || SLP.tucked) return;
     SLP.tucked = true;
-    var k = $('#sleepKoko'); if (k) { k.src = './media/w-koko-sleep.webp'; k.classList.add('lie'); }
+    var k = $('#sleepKoko'); if (k) { k.src = './media/w-koko-sleep-blanket.webp'; k.classList.add('lie'); }
     var lp = $('#lampBtn'); if (lp) lp.classList.add('on');
     var h = $('#sleepHint'); if (h) h.textContent = 'خلاص نام… دوس على اللمبة';
     var n = $('#sleepNote'); if (n) n.textContent = 'طاقة +٢٠ · مزاج +٤';

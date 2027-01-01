@@ -549,7 +549,8 @@ svg{display:block}
 .tray.gone{opacity:0;transform:translateY(24px);pointer-events:none}
 
 /* ================= مشهد النوم ================= */
-.scene-koko.sleepk{bottom:18%;transition:transform .4s ease,opacity .3s}
+.scene-koko.sleepk{bottom:17%;transition:transform .4s ease,opacity .3s}
+.scene-koko.sleepk.lie{width:56%;max-width:330px;margin-left:-28%}
 .scene-koko.sleepk.lie{transform:rotate(-6deg) translateY(8%);}
 .night-dim{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;
   background:radial-gradient(60% 40% at 50% 46%,rgba(8,4,10,.28),rgba(4,2,6,.86) 75%);
