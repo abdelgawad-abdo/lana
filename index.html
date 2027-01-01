@@ -252,7 +252,11 @@
     </div>
     <div class="grp" data-grp="memories">
       <button class="grp-h" type="button"><span class="grp-n">الذكريات</span><span class="grp-s">ألبوم الذكريات، آخر ٣٠ يوم، برطمان المواقف، وأماكننا</span><span class="grp-c">5</span></button>
-      <div class="grp-b"><button class="card albumentry" id="albumentry" type="button">
+      <div class="grp-b"><button class="card albumentry" id="voiceentry" type="button">
+      <span class="alb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></span>
+      <span class="alb-tx"><b>أرشيف الصوتيات</b><i>كل الرسايل الصوتية بينكوا، بترتيب وقتها</i></span>
+      <span class="alb-ar">‹</span>
+    </button><button class="card albumentry" id="albumentry" type="button">
       <span class="alb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/><path d="M12 8h4M12 12h4"/></svg></span>
       <span class="alb-tx"><b>ألبوم الذكريات</b><i>كل حاجة حصلت، بتاريخها ومكانها وصورها</i></span>
       <span class="alb-ar">‹</span>
@@ -699,6 +703,15 @@
       <div class="mem-f"><span id="memMsg"></span><button class="mem-save" id="memSave" type="button">احفظ الذكرى</button></div>
     </div>
   </div>
+</div>
+
+<!-- ===== أرشيف الصوتيات ===== -->
+<div class="album-wrap" id="voiceWrap">
+  <div class="album-top">
+    <button class="album-x" id="voiceX" type="button" aria-label="اقفل">✕</button>
+    <div class="album-ttl"><b>أرشيف الصوتيات</b><span id="voiceCount"></span></div>
+  </div>
+  <div class="album-list" id="voiceList"></div>
 </div>
 
 <div id="lb"><div class="x" id="lbx">×</div><div class="nav prev" id="lbprev">›</div><img id="lbimg" alt=""><div class="nav next" id="lbnext">‹</div></div>
