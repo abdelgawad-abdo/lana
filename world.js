@@ -1065,7 +1065,8 @@
   function openEat() {
     if (S.sleeping) { toast('كوكو نايم… صحّيه الأول'); return; }
     EAT.on = true; EAT.busy = false;
-    var k = $('#eatKoko'); if (k) k.src = './media/w-koko-sit.webp';
+    var k = $('#eatKoko'); if (k) { k.src = './media/w-koko-sit.webp'; k.classList.remove('eating'); }
+    var tr0 = $('#eatTray'); if (tr0) tr0.classList.remove('gone');
     var b = $('#eatBowl'); if (b) { b.classList.remove('placed', 'hot'); b.innerHTML = '<span>الطبق</span>'; }
     var h = $('#eatHint'); if (h) h.textContent = 'اسحب حاجة من الصينية وحطها في الطبق';
     var n = $('#eatNote'); if (n) n.textContent = 'كل حاجة ليها سعرها… السردين ببلاش';
@@ -1098,7 +1099,8 @@
     S.coins -= f.p;
     var b = $('#eatBowl');
     if (b) { b.classList.add('placed'); b.innerHTML = '<span>حط هنا</span>'; }
-    var kk = $('#eatKoko'); if (kk) kk.src = './media/w-koko-eat.webp';
+    var kk = $('#eatKoko'); if (kk) { kk.src = './media/w-koko-eat.webp'; kk.classList.add('eating'); }
+    var tr = $('#eatTray'); if (tr) tr.classList.add('gone');
     var h = $('#eatHint'); if (h) h.textContent = 'كوكو بياكل… استنى شوية';
     var n = $('#eatNote'); if (n) n.textContent = f.n + ' · شبع +' + f.h + ' · مزاج +' + f.m;
     sfx.yum();
@@ -1109,7 +1111,8 @@
     addXP(6); save(); render(); syncPush('eat');
     fx('💛', 50, 62, 4);
     setTimeout(function () {
-      if (kk) kk.src = './media/w-koko-happy.webp';
+      if (kk) { kk.src = './media/w-koko-happy.webp'; kk.classList.remove('eating'); }
+      var tr2 = $('#eatTray'); if (tr2) tr2.classList.remove('gone');
       if (h) h.textContent = 'شبع! دوس على السهم ترجع للبيت';
       if (b) { b.classList.remove('placed'); b.innerHTML = '<span>حط هنا</span>'; }
       EAT.busy = false;
