@@ -3331,7 +3331,14 @@ function timeOf(iso) {
     if (inc.length && f === 'all' && !q && !day) {
       html += '<div class="mem-inc"><span>' + arCount(inc.length, 'ذكرى ناقصة واحدة', 'ذكرتين ناقصين', 'ذكريات ناقصة', 'ذكرى ناقصة') + ' — عنوان من غير حكاية ولا مكان</span><button type="button" data-inc="1">كمّلها</button></div>';
     }
+    var lastMon = '';
     items.forEach(function (i) {
+      var dstr = String(i.at || '').slice(0, 7);
+      if (dstr && dstr !== lastMon) {
+        lastMon = dstr;
+        var mp = dstr.split('-');
+        html += '<div class="mem-month">' + MONTHS_AR[(+mp[1] || 1) - 1] + ' ' + String(mp[0]).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; }) + '</div>';
+      }
       html += '<div class="mem' + (ALBUM.rand && i === ALBUM.rand ? ' rand' : '') + '">' +
         (i.kind === 'memories' && i.id ? '<button class="mem-edit" type="button" data-edit="' + esc(i.id) + '" aria-label="عدّل الذكرى">✎</button>' : '') +
         (i.photo ? '<img class="mem-ph" loading="lazy" alt="" data-alb="' + esc(i.photo) + '">' : '') +

@@ -1356,6 +1356,7 @@ body.petlive .petimgwrap img{opacity:0!important}
 #giftbtn.done{opacity:.62;color:#f1e2ce}
 .ptask-bonus{margin-top:6px;font-size:var(--tx-11_5);color:var(--gold)}
 .mem.rand{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 24px rgba(0,0,0,.35)}
+.mem-month{font-size:var(--tx-11_5);color:var(--dim);letter-spacing:.04em;margin:var(--sp-10) 2px var(--sp-6)}
 .mem-top{display:flex;align-items:center;gap:var(--sp-8);flex-wrap:wrap;margin:0 0 var(--sp-10);font-size:var(--tx-12);color:var(--dim)}
 .mem-top b{color:var(--cream);font-size:var(--tx-13_5)}
 .mem-top i{font-style:normal;color:var(--gold);font-size:var(--tx-11_5)}
