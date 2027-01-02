@@ -169,19 +169,20 @@ input,textarea{font-family:inherit}
 #gate{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
   padding:22px;padding-top:calc(22px + var(--safe-t));
   background:radial-gradient(120% 80% at 50% 0%,#3a1620 0%,#1b0c11 55%,#100a0c 100%)}
-#gate .box{width:100%;max-width:360px;text-align:center;border:1px solid var(--line);border-radius:26px;
-  padding:28px 20px 24px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.012));
-  box-shadow:0 30px 70px rgba(0,0,0,.55)}
-.orn{font-size:15px;color:var(--gold);letter-spacing:.55em;opacity:.8;margin-bottom:12px}
+#gate .box{width:100%;max-width:360px;text-align:center}
+.orn{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--gold);opacity:.8;margin-bottom:14px}
+.orn i{font-style:normal;font-size:14px;line-height:1;width:14px;text-align:center}
 .gate-title{font-family:"Aref";font-size:32px;color:var(--gold);margin:0 0 4px;font-weight:400}
 .gate-sub{font-size:13.5px;color:var(--dim);margin:0 0 20px;line-height:1.95}
 .who{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-.who button{border:1px solid var(--line);border-radius:18px;padding:16px 8px 14px;background:rgba(0,0,0,.22);
-  transition:.18s;color:var(--dim);font-size:15px}
-.who button .dot{display:block;width:34px;height:34px;margin:0 auto 8px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,var(--cream2),#b98a52);opacity:.55;transition:.18s}
+.who button{border:1px solid rgba(226,196,139,.26);border-radius:20px;padding:18px 10px 15px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  box-shadow:0 10px 24px rgba(0,0,0,.3);transition:.18s;color:var(--cream);font-size:15px}
+.who button .dot{display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin:0 auto 10px;
+  border-radius:50%;border:1px solid rgba(226,196,139,.5);background:radial-gradient(circle at 38% 32%,rgba(226,196,139,.22),rgba(58,22,32,.5));
+  font-family:"Cairo",sans-serif;font-size:19px;font-weight:600;color:var(--gold);transition:.18s}
 .who button.on{border-color:rgba(226,196,139,.7);background:rgba(226,196,139,.10);color:var(--cream)}
-.who button.on .dot{opacity:1;box-shadow:0 0 0 4px rgba(226,196,139,.13)}
+.who button.on .dot{box-shadow:0 0 0 4px rgba(226,196,139,.16)}
 .pw{display:flex;gap:8px}
 .pw input{flex:1;min-width:0;background:rgba(0,0,0,.38);border:1px solid var(--line);border-radius:14px;
   color:var(--cream);font-size:16px;padding:13px 14px;text-align:center}
