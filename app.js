@@ -3120,7 +3120,7 @@ function timeOf(iso) {
     ]).then(function (res) {
       var items = [];
       ((res[0] && res[0].data) || []).forEach(function (m) {
-        items.push({ kind: 'memories', at: m.at, title: m.title || '', note: m.note || '', place: m.place || '', photo: m.photo || '', who: m.who || '' });
+        items.push({ id: m.id, kind: 'memories', at: m.at, title: m.title || '', note: m.note || '', place: m.place || '', photo: m.photo || '', who: m.who || '' });
       });
       ((res[1] && res[1].data) || []).forEach(function (s2) {
         if (!s2.at) return;
@@ -3155,6 +3155,10 @@ function timeOf(iso) {
     });
     var c = $('#albumCount');
     if (c) c.textContent = items.length ? arCount(items.length, 'ذكرى واحدة', 'ذكرتين', 'ذكريات', 'ذكرى') : '';
+    var inc = items.filter(function (i) {
+      return i.kind === 'memories' && i.id && String(i.title || '').trim() && !String(i.note || '').trim() && !String(i.place || '').trim();
+    });
+    ALBUM.inc = inc;
     if (!items.length) {
       list.innerHTML = q
         ? '<div class="album-empty-q">مفيش ذكرى فيها «' + esc(q) + '» — جرّب كلمة تانية</div>'
@@ -3162,8 +3166,12 @@ function timeOf(iso) {
       return;
     }
     var html = '';
+    if (inc.length && f === 'all' && !q) {
+      html += '<div class="mem-inc"><span>' + arCount(inc.length, 'ذكرى ناقصة واحدة', 'ذكرتين ناقصين', 'ذكريات ناقصة', 'ذكرى ناقصة') + ' — عنوان من غير حكاية ولا مكان</span><button type="button" data-inc="1">كمّلها</button></div>';
+    }
     items.forEach(function (i) {
       html += '<div class="mem">' +
+        (i.kind === 'memories' && i.id ? '<button class="mem-edit" type="button" data-edit="' + esc(i.id) + '" aria-label="عدّل الذكرى">✎</button>' : '') +
         (i.photo ? '<img class="mem-ph" loading="lazy" alt="" data-alb="' + esc(i.photo) + '">' : '') +
         '<div class="mem-tx"><div class="mem-d">' + albDate(i.at) + (i.who ? ' · ' + esc(whoIs(i.who)) : '') + '</div>' +
         (i.title ? '<b>' + esc(i.title) + '</b>' : '') +
@@ -3223,6 +3231,27 @@ function timeOf(iso) {
     });
   }
 
+  var EDIT_ID = '';
+  function openMemEdit(id) {
+    var it = null;
+    (ALBUM.items || []).forEach(function (i) { if (String(i.id) === String(id)) it = i; });
+    if (!it) return;
+    EDIT_ID = String(id);
+    $('#memAt').value = String(it.at || '').slice(0, 10);
+    $('#memTitle').value = it.title || '';
+    $('#memNote').value = it.note || '';
+    $('#memPlace').value = it.place || '';
+    $('#memMsg').textContent = '';
+    var h = $('#memSheetTitle'); if (h) h.textContent = 'عدّل الذكرى';
+    var sv = $('#memSave'); if (sv) sv.textContent = 'احفظ التعديل';
+    $('#memSheet').classList.add('on');
+  }
+  function resetMemSheet() {
+    EDIT_ID = '';
+    var h = $('#memSheetTitle'); if (h) h.textContent = 'ذكرى جديدة';
+    var sv = $('#memSave'); if (sv) sv.textContent = 'احفظ الذكرى';
+    $('#memMsg').textContent = '';
+  }
   function saveMemory() {
     var at = $('#memAt').value || new Date().toISOString().slice(0, 10);
     var title = ($('#memTitle').value || '').trim();
@@ -3231,6 +3260,21 @@ function timeOf(iso) {
     var file = ($('#memPhoto').files || [])[0];
     if (!title && !note && !file) { $('#memMsg').textContent = 'اكتب حاجة أو حط صورة'; return; }
     $('#memSave').disabled = true; $('#memMsg').textContent = 'بنحفظ…';
+    if (EDIT_ID) {
+      sb.from('memories').update({ at: at, title: title, note: note, place: place }).eq('id', EDIT_ID).then(function (r) {
+        if (r && r.error) throw r.error;
+        logAct('edit', 'memories', 'تعديل ذكرى: ' + title);
+        $('#memSave').disabled = false;
+        $('#memSheet').classList.remove('on');
+        resetMemSheet();
+        toast('التعديل اتحفظ');
+        loadAlbum();
+      }).catch(function () {
+        $('#memSave').disabled = false;
+        $('#memMsg').textContent = 'مش قادرين نحفظ، جرب تاني';
+      });
+      return;
+    }
     var upload = file
       ? sb.storage.from('media').upload('mem/' + Date.now() + '.jpg', file, { contentType: file.type || 'image/jpeg', upsert: false })
           .then(function (r) { if (r.error) throw r.error; return r.data.path; })
@@ -3268,12 +3312,20 @@ function timeOf(iso) {
       if (q) q.value = '';
       ALBUM.q = ''; qx.classList.add('hidden'); drawAlbum();
     });
+    var alist = $('#albumList');
+    if (alist) alist.addEventListener('click', function (e) {
+      var eb = e.target.closest ? e.target.closest('[data-edit]') : null;
+      if (eb) { openMemEdit(eb.getAttribute('data-edit')); return; }
+      var ib = e.target.closest ? e.target.closest('[data-inc]') : null;
+      if (ib && ALBUM.inc && ALBUM.inc.length) { openMemEdit(ALBUM.inc[0].id); return; }
+    });
     $('#albumAdd').addEventListener('click', function () {
+      resetMemSheet();
       $('#memAt').value = new Date().toISOString().slice(0, 10);
       $('#memMsg').textContent = '';
       $('#memSheet').classList.add('on');
     });
-    $('#memX').addEventListener('click', function () { $('#memSheet').classList.remove('on'); });
+    $('#memX').addEventListener('click', function () { $('#memSheet').classList.remove('on'); resetMemSheet(); });
     $('#memSave').addEventListener('click', saveMemory);
     $('#albumChips').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.achip') : null; if (!b) return;
