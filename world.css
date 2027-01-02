@@ -719,3 +719,12 @@ svg{display:block}
 .up.soon{opacity:.62}
 .up.soon .upr{color:#c9b08c}
 .upsec{margin:16px 0 6px;font-size:12.5px;color:#e2c48b;font-weight:700}
+
+/* أصدقاء كوكو في العوالم */
+.map-friend{position:absolute;z-index:5;border:0;background:none;padding:0;width:74px;height:84px}
+.map-friend img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5));animation:friendBob 3.2s ease-in-out infinite}
+.map-friend:active img{transform:scale(.95)}
+.mf-dog{left:3.5%;bottom:22%}
+.mf-rabbit{right:3.5%;bottom:25%}
+.mf-rabbit img{animation-delay:.9s}
+@keyframes friendBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
