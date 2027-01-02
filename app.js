@@ -940,6 +940,40 @@ function timeOf(iso) {
     paintNotifToggles();
   }
 
+  function logErr(msg, where) {
+    try {
+      var arr = JSON.parse(store('mb-errs') || '[]') || [];
+      arr.unshift({ m: String(msg).slice(0, 160), w: String(where || '').slice(0, 120), t: Date.now() });
+      store('mb-errs', JSON.stringify(arr.slice(0, 20)));
+    } catch (e) {}
+  }
+
+  function paintErrs() {
+    var el = $('#errlist'); if (!el) return;
+    var arr = [];
+    try { arr = JSON.parse(store('mb-errs') || '[]') || []; } catch (e) { arr = []; }
+    if (!arr.length) { el.innerHTML = '<div class="err-empty">مفيش أخطاء — تمام</div>'; return; }
+    el.innerHTML = arr.slice(0, 8).map(function (e) {
+      var d = new Date(e.t);
+      return '<div class="err-row"><b>' + esc(e.m) + '</b><span>' + esc(e.w) + ' · ' + d.getDate() + '/' + (d.getMonth() + 1) + ' ' + timeOf(d) + '</span></div>';
+    }).join('');
+  }
+
+  function wireErrs() {
+    window.addEventListener('error', function (e) {
+      logErr((e && e.message) || 'error', (e && e.filename ? e.filename.split('/').pop() : '') + ':' + (e && e.lineno || ''));
+      paintErrs();
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      var r = e && e.reason;
+      logErr((r && (r.message || r)) || 'promise rejection', 'promise');
+      paintErrs();
+    });
+    var c = $('#errclear');
+    if (c) c.addEventListener('click', function () { store('mb-errs', '[]'); paintErrs(); });
+    paintErrs();
+  }
+
   function paintNotifCenter() {
     var list = $('#nclist'); if (!list) return;
     var evs = [];
@@ -5628,6 +5662,7 @@ function timeOf(iso) {
     wireGroups();
     wireChatBg();
     wireNotifToggles();
+    wireErrs();
     moveBanners();
     paintSurprise();
     setInterval(paintTod, 600000);
