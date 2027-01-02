@@ -5552,7 +5552,7 @@ function timeOf(iso) {
     Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) {
       b.addEventListener('click', function () {
         var g2 = b.getAttribute('data-go');
-        if (g2 === 'world') { location.href = './world.html'; return; }
+        if (g2 === 'world') { location.href = './garden.html'; return; }
         go(b.getAttribute('data-view'));
       });
     });
