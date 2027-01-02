@@ -683,3 +683,19 @@ svg{display:block}
 .giftwin span{font-size:13px;color:#e8d3b4}
 .giftwin button{margin-top:16px;width:100%;border:0;border-radius:14px;padding:13px;background:linear-gradient(180deg,#ffd479,#d9a13e);color:#3a2118;font-family:inherit;font-weight:700;font-size:14px}
 .bdayimg{width:150px;height:150px;object-fit:contain;display:block;margin:6px auto 10px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+
+/* تطوير البيت */
+.map-up{left:auto;right:16px;bottom:auto;top:calc(76px + env(safe-area-inset-top));z-index:6}
+.map-up:active{transform:scale(.97)}
+.sheet-wrap.hi{z-index:78}
+.upgrid{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px}
+.up{display:flex;align-items:center;gap:12px;border:1px solid rgba(226,196,139,.28);background:linear-gradient(180deg,rgba(52,30,34,.92),rgba(30,16,20,.92));border-radius:16px;padding:12px 14px;color:#ffe6b8;font-family:inherit;text-align:right;width:100%}
+.up:active{transform:scale(.985)}
+.up .uic{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(255,212,121,.12);display:flex;align-items:center;justify-content:center}
+.up .uic svg{width:22px;height:22px;stroke:#e8c37a;fill:none;stroke-width:1.7}
+.up .utx{flex:1;min-width:0}
+.up .utx b{display:block;font-size:13.5px;margin-bottom:3px}
+.up .utx span{display:block;font-size:11.5px;color:#cbb392;line-height:1.45}
+.up .upr{font-size:12px;font-weight:700;color:#ffd479;white-space:nowrap}
+.up.done{border-color:rgba(150,220,160,.45)}
+.up.done .upr{color:#9fe0a6}

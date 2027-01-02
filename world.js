@@ -76,7 +76,7 @@
     album: [], ach: [],
     feeds: 0, plays: 0, brushes: 0, teeth: 0, talks: 0, pets: 0, games: 0, sleeps: 0,
     hot: {}, gift: '', intro: false, waters: 0, lastWater: 0, tint: 0, foods: {}, moments: [],
-    adopt: '', bday: 0
+    adopt: '', bday: 0, up: []
   };
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function load() {
@@ -146,13 +146,17 @@
 
   /* ================= الزمن ================= */
   var RATE = { hunger: 2.1, mood: 1.7, energy: 2.3, clean: 1.1 };
+  function upOn(k) { return (S.up || []).indexOf(k) >= 0; }
   function decay() {
     var now = Date.now(), h = (now - (S.t || now)) / 3600000;
     if (h <= 0) { S.t = now; return; }
+    var moodRate = RATE.mood * (upOn('rug') ? 0.62 : 1);
+    var engRate = RATE.energy * (upOn('bed') ? 0.7 : 1);
+    var cleanRate = RATE.clean * (upOn('fountain') ? 0.62 : 1);
     S.hunger = clamp(S.hunger - RATE.hunger * h, 0, 100);
-    S.mood = clamp(S.mood - RATE.mood * h - (S.hunger < 30 ? 0.9 * h : 0), 0, 100);
-    if (!S.sleeping) S.energy = clamp(S.energy - RATE.energy * h, 0, 100);
-    S.clean = clamp(S.clean - RATE.clean * h, 0, 100);
+    S.mood = clamp(S.mood - moodRate * h - (S.hunger < 30 ? 0.9 * h : 0), 0, 100);
+    if (!S.sleeping) S.energy = clamp(S.energy - engRate * h, 0, 100);
+    S.clean = clamp(S.clean - cleanRate * h, 0, 100);
     S.t = now;
   }
 
@@ -916,12 +920,49 @@
 
   /* ================= الشيت ================= */
   function openSheet(title, html) {
+    $('#sheetWrap').classList.toggle('hi', !!(typeof MAP !== 'undefined' && MAP.on));
     $('#sheetTitle').textContent = title;
     $('#sheetBody').innerHTML = html;
     $('#sheetWrap').classList.add('on');
     $('#sheetBody').scrollTop = 0;
   }
   function closeSheet() { $('#sheetWrap').classList.remove('on'); }
+
+  /* ================= تطوير البيت ================= */
+  var UPG = [
+    { k: 'bed', n: 'سرير وثير', p: 60, d: 'الطاقة بتقل أبطأ — كوكو بيرتاح أحسن.', ic: '<svg viewBox="0 0 24 24"><path d="M3 17v-6h18v6"/><path d="M3 17v2M21 17v2"/><path d="M6 11V8h6v3"/></svg>' },
+    { k: 'rug', n: 'سجادة ناعمة', p: 45, d: 'مزاج كوكو بيفضل عالي أطول.', ic: '<svg viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="10" rx="2"/><path d="M7 10h10M7 14h10"/></svg>' },
+    { k: 'lamp', n: 'لمبة دافئة', p: 40, d: 'نور دافي بالليل ومزاج أحسن.', ic: '<svg viewBox="0 0 24 24"><path d="M9 17h6M10 20h4"/><path d="M12 3a6 6 0 0 0-3.4 10.9V17h6.8v-3.1A6 6 0 0 0 12 3z"/></svg>' },
+    { k: 'fountain', n: 'نافورة مية', p: 70, d: 'كوكو بيفضل نضيف أطول.', ic: '<svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 19c0-3 2-4 5-4s5 1 5 4"/><path d="M12 15V7"/><path d="M9 9c0-2 1.4-3 3-3s3 1 3 3"/></svg>' }
+  ];
+  function upSheet() {
+    var h = '<p class="sheet-sub">اللي معاك: ' + ard(S.coins) + ' درهم. كل تطوير بيغيّر حاجة حقيقية في البيت.</p><div class="upgrid">';
+    UPG.forEach(function (u) {
+      var on = upOn(u.k);
+      h += '<button class="up' + (on ? ' done' : '') + '" data-up="' + u.k + '" type="button">' +
+        '<span class="uic">' + u.ic + '</span>' +
+        '<span class="utx"><b>' + u.n + '</b><span>' + u.d + '</span></span>' +
+        '<span class="upr">' + (on ? 'متطبّق ✦' : ard(u.p) + ' درهم') + '</span></button>';
+    });
+    h += '</div><p class="sheet-sub">التطويرات بتفضل معاك على طول.</p>';
+    openSheet('تطوير البيت', h);
+  }
+  function buyUp(k) {
+    var u = null;
+    UPG.forEach(function (x) { if (x.k === k) u = x; });
+    if (!u) return;
+    if (upOn(k)) { toast('ده متطبّق خلاص ✦'); return; }
+    if (S.coins < u.p) { toast('مفيش دراهم كفاية — العب أو دلّع كوكو'); return; }
+    S.coins -= u.p;
+    S.up = (S.up || []).concat([k]);
+    if (k === 'rug') S.mood = clamp(S.mood + 8, 0, 100);
+    if (k === 'lamp') S.mood = clamp(S.mood + 6, 0, 100);
+    if (k === 'bed') S.energy = clamp(S.energy + 10, 0, 100);
+    if (k === 'fountain') S.clean = clamp(S.clean + 12, 0, 100);
+    sfx.coin(); addXP(12); render(); save(); upSheet();
+    toast('اتعمل: ' + u.n + ' ✦');
+    say(pick(['حلو أوي كده!', 'بيتي بقى أحلى ✦', 'شكراً يا سيدي']));
+  }
 
   /* ================= عالم كوكو: الخريطة والأبواب ================= */
   var MAP = { on: false, back: false };
@@ -1575,6 +1616,8 @@
       var a = $('#needBub').getAttribute('data-act');
       if (a) act(a);
     });
+    var mu = $('#mapUp');
+    if (mu) mu.addEventListener('click', function (e) { e.stopPropagation(); upSheet(); });
     var gb = $('#giftBox');
     if (gb) gb.addEventListener('click', function (e) { e.stopPropagation(); giftSheet(); });
     var cb = $('#cakeBox');
@@ -1590,9 +1633,10 @@
     });
     // تفويض داخل الشيت
     $('#sheetBody').addEventListener('click', function (e) {
-      var t = e.target.closest('[data-food],[data-acc],[data-buy],[data-game],[data-tint],[data-giftbox],[data-giftclose],[data-blow]');
+      var t = e.target.closest('[data-food],[data-acc],[data-buy],[data-game],[data-tint],[data-giftbox],[data-giftclose],[data-blow],[data-up]');
       if (!t) return;
-      if (t.hasAttribute('data-giftclose')) closeSheet();
+      if (t.hasAttribute('data-up')) buyUp(t.getAttribute('data-up'));
+      else if (t.hasAttribute('data-giftclose')) closeSheet();
       else if (t.hasAttribute('data-blow')) blowCandles();
       else if (t.hasAttribute('data-giftbox')) openGift();
       else if (t.hasAttribute('data-tint')) doTint(t.getAttribute('data-tint'));
