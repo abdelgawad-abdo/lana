@@ -111,6 +111,15 @@ body[data-chatbg="warm"] #v-chat{background-image:radial-gradient(120% 60% at 50
 #pinsheet .lrow{flex-wrap:wrap}
 #pinsheet .lrow button{flex:1 1 auto}
 .chdnd.on{border-color:rgba(226,196,139,.75);background:rgba(226,196,139,.2)}
+/* تقويم كلامنا: آخر ٣٠ يوم */
+.chatcal{display:flex;gap:5px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.chatcal::-webkit-scrollbar{display:none}
+.chatcal .cc-d{flex:0 0 auto;width:26px;height:26px;border-radius:9px;border:1px solid rgba(226,196,139,.16);
+  background:rgba(255,255,255,.03);color:#9c8b7d;font-size:10.5px;font-family:inherit;display:grid;place-items:center;padding:0}
+.chatcal .cc-d.lv1{border-color:rgba(226,196,139,.35);background:rgba(226,196,139,.14);color:#e8d9c2}
+.chatcal .cc-d.lv2{border-color:rgba(226,196,139,.55);background:rgba(226,196,139,.28);color:#f7ecdc}
+.chatcal .cc-d.lv3{border-color:rgba(226,196,139,.8);background:rgba(226,196,139,.45);color:#241318}
+.chacts{display:flex;gap:7px;padding:0 2px 8px}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,textarea{font-family:inherit}
 .hidden{display:none!important}

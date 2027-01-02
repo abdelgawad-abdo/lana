@@ -916,6 +916,40 @@ function timeOf(iso) {
     });
   }
 
+  function paintChatCal() {
+    var el = $('#chatcal'); if (!el) return;
+    var days = [], i;
+    var base = new Date(); base.setHours(0, 0, 0, 0);
+    var counts = {};
+    msgs.forEach(function (m) {
+      if (!m.created_at) return;
+      var d = new Date(m.created_at); if (isNaN(d)) return;
+      var k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+      counts[k] = (counts[k] || 0) + 1;
+    });
+    for (i = 29; i >= 0; i--) {
+      var d = new Date(base.getTime() - i * 86400000);
+      var k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+      var n = counts[k] || 0;
+      var lv = n === 0 ? 0 : n < 4 ? 1 : n < 12 ? 2 : 3;
+      days.push('<button type="button" class="cc-d lv' + lv + '" data-d="' + k + '" title="' + n + '"><span>' + d.getDate() + '</span></button>');
+    }
+    el.innerHTML = days.join('');
+  }
+
+  function jumpToKey(k) {
+    var parts = String(k).split('-');
+    var target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    var hit = null;
+    for (var i = 0; i < msgs.length; i++) {
+      var d = new Date(msgs[i].created_at);
+      if (!isNaN(d) && d >= target) { hit = msgs[i]; break; }
+    }
+    if (!hit) { toast('مفيش كلام في اليوم ده'); return; }
+    var node = document.querySelector('#thread [data-mid="' + hit.id + '"]');
+    if (node && node.scrollIntoView) node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
   function renderThread() {
     var t = $('#thread'), html = '', lastDay = '';
     var shown = chShown();
@@ -975,6 +1009,7 @@ function timeOf(iso) {
         g('اكتب أول حاجة على بالك', 'اكتبي أول حاجة على بالك') + '</div></div>' + html;
     }
     t.innerHTML = html;
+    paintChatCal();
     (function groupBubbles() {
       var prev = null;
       Array.prototype.forEach.call(t.querySelectorAll('.bub'), function (b) {
@@ -5166,7 +5201,15 @@ function timeOf(iso) {
         clearTimeout(chTimer);
         chTimer = setTimeout(runSearch, 350);
       });
-      var dbtn = $('#chdatebtn'), din = $('#chdate');
+      var cal = $('#chatcal');
+    if (cal && !cal.getAttribute('data-wired')) {
+      cal.setAttribute('data-wired', '1');
+      cal.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('[data-d]') : null;
+        if (b) jumpToKey(b.getAttribute('data-d'));
+      });
+    }
+    var dbtn = $('#chdatebtn'), din = $('#chdate');
       if (dbtn && din) dbtn.addEventListener('click', function () { try { din.showPicker ? din.showPicker() : din.click(); } catch (e) { din.click(); } });
       if (din) din.addEventListener('change', function () { jumpToDate(din.value); });
       if (x) x.addEventListener('click', function () {
