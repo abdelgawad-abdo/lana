@@ -57,7 +57,7 @@
       if (('Notification' in window) && Notification.permission === 'granted' && navigator.serviceWorker) {
         navigator.serviceWorker.ready.then(function (reg) {
           reg.showNotification('كوكو محتاجك', {
-            body: l, tag: 'koko', icon: './media/w-koko-face-sad.webp', badge: './icons/icon-192.png'
+            body: l, tag: 'koko', icon: './media/cat-face.webp', badge: './icons/icon-192.png'
           });
         }).catch(function () { toast(l); });
         return;
