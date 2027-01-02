@@ -19,6 +19,12 @@ body{
 }
 body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.4;
   background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);background-size:3px 3px}
+/* خلفية البيت حسب وقت اليوم */
+body[data-tod="morning"]{background:radial-gradient(120% 70% at 50% -15%,#3d2a1c 0%,#221510 48%,#120b09 100%) fixed}
+body[data-tod="day"]{background:radial-gradient(120% 70% at 50% -15%,#3a1620 0%,#1c0d12 48%,#100a0c 100%) fixed}
+body[data-tod="sunset"]{background:radial-gradient(120% 70% at 50% -15%,#4a2029 0%,#2a1218 48%,#140a0d 100%) fixed}
+body[data-tod="night"]{background:radial-gradient(120% 70% at 50% -15%,#221733 0%,#150f1e 48%,#0b080f 100%) fixed}
+.banner-sep{height:1px;background:rgba(226,196,139,.16);margin:10px 0 12px;border-radius:2px}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,textarea{font-family:inherit}
 .hidden{display:none!important}
