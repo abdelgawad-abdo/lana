@@ -297,7 +297,7 @@ input,textarea{font-family:inherit}
 .msgline.ok{color:var(--gold)}
 
 /* ---------- app shell ---------- */
-#app{position:relative;z-index:1;display:none;padding-bottom:calc(var(--nav-h) + 8px)}
+#app{position:relative;z-index:1;display:none;padding-bottom:calc(var(--nav-h) + 104px)}
 #app.on{display:block}
 .view{display:none;padding:calc(18px + var(--safe-t)) 16px 8px;max-width:560px;margin:0 auto}
 .view.on{display:block;animation:rise .45s cubic-bezier(.22,.9,.28,1) both}
@@ -445,7 +445,7 @@ nav .badge{position:absolute;top:8px;right:calc(50% - 16px);min-width:15px;heigh
 footer{margin:22px auto 6px;text-align:center;font-size:var(--tx-11_5);color:var(--dim);opacity:.7;line-height:2}
 footer .catch{display:block;font-family:"Aref";font-size:var(--tx-20);color:var(--rose);margin-top:var(--sp-6);letter-spacing:.05em}
 footer button,footer a{font-size:var(--tx-11);color:var(--dim);text-decoration:underline;opacity:.8;margin:var(--sp-8) var(--sp-7) 0;display:inline-block}
-.toast{position:fixed;left:50%;white-space:nowrap;max-width:calc(100% - 24px);transform:translateX(-50%) translateY(20px);bottom:calc(var(--nav-h) + 14px + var(--kw-space,0px));
+.toast{position:fixed;left:50%;white-space:nowrap;max-width:calc(100% - 24px);transform:translateX(-50%) translateY(20px);bottom:calc(var(--nav-h) + 10px);
   z-index:90;background:rgba(30,16,21,.96);border:1px solid var(--line);color:var(--cream);
   padding:var(--sp-10) var(--sp-18);border-radius:var(--r-14px);font-size:var(--tx-13);opacity:0;transition:.25s;pointer-events:none;max-width:86vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -1353,7 +1353,7 @@ body.petlive .petimgwrap img{opacity:0!important}
   box-shadow:0 10px 22px rgba(216,169,95,.28)}
 .petacts .pact.primary svg{stroke:var(--ink)}
 .petacts .pact:active{transform:scale(.97)}
-#giftbtn.done{opacity:.5}
+#giftbtn.done{opacity:.62;color:#f1e2ce}
 .ptask-bonus{margin-top:6px;font-size:var(--tx-11_5);color:var(--gold)}
 .petworld{display:flex;align-items:center;gap:var(--sp-10);margin-top:var(--sp-11);padding:var(--sp-14) var(--sp-16);border-radius:var(--r-18px);
   background:linear-gradient(135deg,#e9cd93,#cfa76b);
