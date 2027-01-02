@@ -45,6 +45,10 @@
       <button class="dotbtn" id="dotbtn" type="button">نقطة ع السطر</button>
       <button class="dotbtn" id="thanksbtn" type="button">شكر سريع</button>
     </div>
+    <div class="card hidden" id="datecard">
+      <div class="dc-h"><span>ميعاد قريب</span><button class="dc-x" id="datecardx" type="button" aria-label="إخفاء">×</button></div>
+      <div id="dcrows"></div>
+    </div>
     <div class="slimhead">
       <div>
         <div class="kick">ما بينّا</div>
@@ -1047,6 +1051,7 @@
 <script src="./kokowid.js?v=1"></script>
 <script src="./lotd.js?v=1"></script>
 <script src="./quick.js?v=1"></script>
+<script src="./dates.js?v=1"></script>
 <div class="disguise hidden" id="disguise" role="dialog" aria-label="ملاحظات">
   <div class="dg-top"><b>ملاحظات</b><button id="disguiseoff" type="button">إغلاق</button></div>
   <textarea class="dg-tx" id="disguisetx" placeholder="اكتب ملاحظة…"></textarea>
