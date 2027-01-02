@@ -2125,3 +2125,11 @@ body:not([data-view="home"]) #app{display:none}
 .petmsg.hidden{display:none}
 .petmsg input{flex:1;min-width:0;padding:9px 11px;border-radius:11px;border:1px solid rgba(226,196,139,.3);background:rgba(255,255,255,.04);color:var(--cream);font-family:inherit;font-size:12px}
 .petmsg button{flex:none;border:0;border-radius:11px;padding:0 14px;font-family:inherit;font-size:12px;font-weight:700;color:#2a1118;background:var(--gold)}
+
+/* مهام كوكو اليومية */
+.pettasks{display:flex;gap:8px;margin-top:9px}
+.pettasks.hidden{display:none}
+.ptk{flex:1;display:flex;align-items:center;gap:6px;padding:9px 10px;border-radius:12px;border:1px solid rgba(226,196,139,.3);background:rgba(255,255,255,.03);font-size:11.5px;color:#3a2a20}
+.ptk i{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(226,196,139,.55);display:grid;place-items:center;font-style:normal;font-size:10px;color:transparent}
+.ptk.done{background:rgba(120,160,90,.16);border-color:rgba(110,150,80,.45);color:#2c4a1f}
+.ptk.done i{background:#5ea355;border-color:#5ea355;color:#fff}

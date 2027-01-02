@@ -1749,6 +1749,14 @@ function timeOf(iso) {
     if (st.fullness < 25) act = 'جعان ومش لاقي أكل';
     else if (st.mood < 25) act = 'زعلان ومستني حد يلعب معاه';
     $('#pdnow').textContent = 'دلوقتي: ' + act + (petStageProg ? ' · ' + petStageProg : '');
+    var tk = $('#pettasks');
+    if (tk) {
+      var fedToday = petRow.last_fed && new Date(petRow.last_fed).toDateString() === d.toDateString();
+      var playedToday = petRow.last_played && new Date(petRow.last_played).toDateString() === d.toDateString();
+      tk.classList.remove('hidden');
+      tk.innerHTML = '<div class="ptk' + (fedToday ? ' done' : '') + '"><i>✓</i><span>أكّله النهاردة</span></div>' +
+        '<div class="ptk' + (playedToday ? ' done' : '') + '"><i>✓</i><span>العب معاه النهاردة</span></div>';
+    }
   }
 
   /* كوكو يفتكر: مناسبة النهاردة أو ذكرى قديمة */
