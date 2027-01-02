@@ -1865,6 +1865,15 @@ function timeOf(iso) {
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
         toast('السيلفي نزل');
+        if (me) {
+          var sp = me.who + '/koko-' + Date.now() + '.png';
+          sb.storage.from('media').upload(sp, blob, { contentType: 'image/png' }).then(function (r) {
+            if (r && r.error) return;
+            sb.from('photos').insert({ path: sp, who: me.who }).then(function (r2) {
+              if (r2 && !r2.error) toast('والسيلفي اتحفظ في صورنا');
+            });
+          }).catch(function () {});
+        }
       }, 'image/png');
     };
     im.onerror = function () {
