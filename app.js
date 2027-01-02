@@ -1903,6 +1903,44 @@ function timeOf(iso) {
     });
   }
 
+  function restoreFrom(file) {
+    var st = $('#restorest');
+    function say(t) { if (st) st.textContent = t; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var obj;
+      try { obj = JSON.parse(String(fr.result)); } catch (e) { say('الملف مش نسخة صالحة'); return; }
+      if (!obj || obj.app !== 'ما بينّا' || !obj.data) { say('الملف ده مش نسخة من التطبيق'); return; }
+      var tables = Object.keys(obj.data).filter(function (t) { return Array.isArray(obj.data[t]) && obj.data[t].length; });
+      var rows = tables.reduce(function (a, t) { return a + obj.data[t].length; }, 0);
+      if (!rows) { say('النسخة فاضية'); return; }
+      var ok = window.confirm('هيتم استرجاع ' + rows + ' صف في ' + tables.length + ' جدول من نسخة ' + String(obj.exported_at || '').slice(0, 10) + '.\nالنسخة الحالية هتتغطى. تكمل؟');
+      if (!ok) { say('اتلغى'); return; }
+      say('برجّع… (0/' + rows + ')');
+      var done = 0, failed = [];
+      function chunk(arr, n) { var out = []; for (var i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n)); return out; }
+      var jobs = tables.map(function (t) {
+        var parts = chunk(obj.data[t], 200);
+        return parts.reduce(function (p, part) {
+          return p.then(function () {
+            return sb.from(t).upsert(part, { onConflict: 'id' }).then(function (r) {
+              if (r.error) failed.push(t); else done += part.length;
+              say('برجّع… (' + done + '/' + rows + ')');
+            }).catch(function () { failed.push(t); });
+          });
+        }, Promise.resolve());
+      });
+      Promise.all(jobs).then(function () {
+        var uniq = failed.filter(function (v, i, a) { return a.indexOf(v) === i; });
+        say(uniq.length ? ('اترجّع ' + done + ' صف · جداول ما اترجعتش: ' + uniq.join('، ')) : ('اترجّع ' + done + ' صف في ' + tables.length + ' جدول — تمام'));
+        toast(uniq.length ? 'الاسترجاع خلص مع شوية جداول' : 'الاسترجاع خلص');
+        setTimeout(function () { location.reload(); }, 1600);
+      });
+    };
+    fr.onerror = function () { say('مقدرتش أقرا الملف'); };
+    fr.readAsText(file);
+  }
+
   function exportAll() {
     var btn = $('#exportbtn'), st = $('#exportst');
     if (btn) { btn.disabled = true; }
@@ -5406,6 +5444,10 @@ function timeOf(iso) {
     });
     $('#cdadd').addEventListener('click', addCountdown);
     $('#exportbtn').addEventListener('click', exportAll);
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t && t.id === 'restorefile' && t.files && t.files[0]) restoreFrom(t.files[0]);
+    });
     $('#gearadd').addEventListener('click', addGear);
     $('#gearwho').addEventListener('click', function () {
       gearWho = gearWho === 'abouda' ? 'shosho' : 'abouda';
