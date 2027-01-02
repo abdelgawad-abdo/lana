@@ -68,7 +68,7 @@
     </div>
     <div class="remind hidden" id="remind"></div>
     <div class="grp" data-grp="today">
-      <button class="grp-h" type="button"><span class="grp-n">النهاردة</span><span class="grp-s">سؤال النهاردة، الشاكت، وحشتيني، ومحتاجك، والمناسبات</span><span class="grp-c">7</span></button>
+      <button class="grp-h" type="button"><span class="grp-n" data-t="g_today">النهاردة</span><span class="grp-s">سؤال النهاردة، الشاكت، وحشتيني، ومحتاجك، والمناسبات</span><span class="grp-c">7</span></button>
       <div class="grp-b"><div class="card dycard" id="dycard">
       <div class="dy-h"><span class="dy-k">يومياتنا</span><span class="dy-d" id="dyday"></span></div>
       <div class="dy-two" id="dytwo"></div>
@@ -148,7 +148,7 @@
     </div></div>
     </div>
     <div class="grp" data-grp="house">
-      <button class="grp-h" type="button"><span class="grp-n">بيتنا</span><span class="grp-s">بيتنا، كوكو، وعدّاد الأيام</span><span class="grp-c">3</span></button>
+      <button class="grp-h" type="button"><span class="grp-n" data-t="g_house">بيتنا</span><span class="grp-s">بيتنا، كوكو، وعدّاد الأيام</span><span class="grp-c">3</span></button>
       <div class="grp-b"><div class="card petcard">
       <div class="petimgwrap">
         <a class="petenter" href="./world.html" aria-label="ادخل عالم كوكو"></a>
@@ -234,7 +234,7 @@
 
   <section class="view" id="v-chat">
     <div class="chathead">
-      <h2>كلامنا</h2>
+      <h2 data-t="t_chat">كلامنا</h2>
       <div class="st" id="chatst"><i></i><span>مش هنا دلوقتي</span></div>
       <button class="chdate" id="chdatebtn" type="button" aria-label="روح لتاريخ">
         <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
@@ -263,7 +263,7 @@
   </section>
 
   <section class="view" id="v-photos">
-    <div class="chathead"><h2>صورنا</h2><div class="st"><span id="photocount"></span></div></div>
+    <div class="chathead"><h2 data-t="t_photos">صورنا</h2><div class="st"><span id="photocount"></span></div></div>
     <button class="addphoto" id="photoadd">+ صورة من الموبايل</button>
     <input type="file" id="photofile" accept="image/*" multiple hidden>
     <div class="wall" id="wall"></div>
@@ -271,7 +271,7 @@
   </section>
 
   <section class="view" id="v-story">
-    <div class="chathead"><h2>حكايتنا</h2><div class="st"><span id="storycount"></span></div></div>
+    <div class="chathead"><h2 data-t="t_story">حكايتنا</h2><div class="st"><span id="storycount"></span></div></div>
     <div class="bookcard" id="bookcard">
       <div class="bk-top"><span class="bk-k">كتاب الشهر</span><span class="bk-m" id="bookmonth"></span></div>
       <div class="bk-title" id="booktitle">…</div>
@@ -279,7 +279,7 @@
       <button class="bk-open" id="bookopen">افتح الكتاب</button>
     </div>
     <div class="grp" data-grp="memories">
-      <button class="grp-h" type="button"><span class="grp-n">الذكريات</span><span class="grp-s">ألبوم الذكريات، آخر ٣٠ يوم، برطمان المواقف، وأماكننا</span><span class="grp-c">5</span></button>
+      <button class="grp-h" type="button"><span class="grp-n" data-t="g_mem">الذكريات</span><span class="grp-s">ألبوم الذكريات، آخر ٣٠ يوم، برطمان المواقف، وأماكننا</span><span class="grp-c">5</span></button>
       <div class="grp-b"><button class="card albumentry" id="voiceentry" type="button">
       <span class="alb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></span>
       <span class="alb-tx"><b>أرشيف الصوتيات</b><i>كل الرسايل الصوتية بينكوا، بترتيب وقتها</i></span>
@@ -347,7 +347,7 @@
     </div></div>
     </div>
     <div class="grp" data-grp="timeline">
-      <button class="grp-h" type="button"><span class="grp-n">الخط الزمني</span><span class="grp-s">يوم في سطر، محطاتنا، والخط نفسه</span><span class="grp-c">3</span></button>
+      <button class="grp-h" type="button"><span class="grp-n" data-t="g_time">الخط الزمني</span><span class="grp-s">يوم في سطر، محطاتنا، والخط نفسه</span><span class="grp-c">3</span></button>
       <div class="grp-b"><div class="card linecard">
       <div class="dqlock" style="margin:0 0 8px;text-align:right;color:var(--gold);opacity:.9;font-size:11px;letter-spacing:.18em">يوم في سطر</div>
       <input id="linein" placeholder="اكتب سطر واحد يوصف النهاردة…" maxlength="90">
@@ -366,10 +366,10 @@
     </div><div class="timeline" id="timeline"></div></div>
     </div>
     <div class="grp" data-grp="letters">
-      <button class="grp-h" type="button"><span class="grp-n">الرسايل والكبسولة</span><span class="grp-s">رسايل مقفولة، وكبسولة بتتفتح بعد سنة</span><span class="grp-c">2</span></button>
+      <button class="grp-h" type="button"><span class="grp-n" data-t="g_letters">الرسايل والكبسولة</span><span class="grp-s">رسايل مقفولة، وكبسولة بتتفتح بعد سنة</span><span class="grp-c">2</span></button>
       <div class="grp-b"><div id="letters"></div><div id="capsule"></div></div>
     </div>
-    <h2 class="sec">أغنيتنا</h2><div class="song">
+    <h2 class="sec" data-t="t_song">أغنيتنا</h2><div class="song">
       <div class="disc" id="disc"></div>
       <div class="songtxt">
         <b>كلام الناس</b>
@@ -384,13 +384,13 @@
   </section>
 
   <section class="view" id="v-us">
-    <div class="chathead"><h2>بينا</h2><div class="st"><span>حاجات مكتوبة ومسكّرة</span></div></div>
+    <div class="chathead"><h2 data-t="t_us">بينا</h2><div class="st"><span>حاجات مكتوبة ومسكّرة</span></div></div>
     <div class="card statcard" id="relstats">
       <div class="bk-h"><b>حكايتنا بالأرقام</b><i>من أول يوم لحد النهاردة</i></div>
       <div class="year-grid" id="stgrid"><div class="album-empty">بعدّ…</div></div>
     </div>
     <div class="grp" data-grp="wedding">
-      <button class="grp-h" type="button"><span class="grp-n">تجهيز الجواز</span><span class="grp-s">الحاجة، الميزانية، المعازيم، والأسئلة</span><span class="grp-c">4</span></button>
+      <button class="grp-h" type="button"><span class="grp-n" data-t="g_wed">تجهيز الجواز</span><span class="grp-s">الحاجة، الميزانية، المعازيم، والأسئلة</span><span class="grp-c">4</span></button>
       <div class="grp-b"><div class="card gearcard" id="gear">
       <div class="gear-h">
         <b>قايمة الجهاز</b>
@@ -453,7 +453,7 @@
       </div>
     </div>
     <div class="grp" data-grp="play">
-      <button class="grp-h" type="button"><span class="grp-n">نتعرف ونلعب</span><span class="grp-s">أسئلة، كوبونات، عجلة، أفلام، تحدي، ورسمة</span><span class="grp-c">6</span></button>
+      <button class="grp-h" type="button"><span class="grp-n" data-t="g_play">نتعرف ونلعب</span><span class="grp-s">أسئلة، كوبونات، عجلة، أفلام، تحدي، ورسمة</span><span class="grp-c">6</span></button>
       <div class="grp-b"><div class="card qzcard" id="quiz">
       <div class="qz-h"><b>تعرفني قد إيه؟</b><span id="qzscore"></span></div>
       <div class="qz-body" id="qzbody"></div>
@@ -554,7 +554,7 @@
       </div>
     </div>
     <div class="grp" data-grp="memory">
-      <button class="grp-h" type="button"><span class="grp-n">حاجاتنا</span><span class="grp-s">راديو، بلاي ليستنا، كوتشينة، برطمان، والقوايم</span><span class="grp-c">7</span></button>
+      <button class="grp-h" type="button"><span class="grp-n" data-t="g_ours">حاجاتنا</span><span class="grp-s">راديو، بلاي ليستنا، كوتشينة، برطمان، والقوايم</span><span class="grp-c">7</span></button>
       <div class="grp-b"><div class="deckwrap">
       <div class="deckcard" id="deckcard">
         <div class="dt" id="decktitle">اسحب موقف</div>
@@ -607,7 +607,7 @@
       <div class="au-list" id="aulist"><div class="album-empty">…</div></div>
     </div><button class="trow" id="apkdl" type="button"><b>نزّلي التطبيق</b><i>نسخة أندرويد كاملة</i></button><button class="trow" id="helpbtn" type="button"><b>إزاي تفعّليها؟</b><i>خطوات التثبيت على الشاشة</i></button><button class="trow" id="lockbtn" type="button"><b>اقفل الجهاز ده</b><i>تسجيل خروج من الجهاز</i></button></div><button class="sheetx" id="tsheetx" type="button">تمام</button></div></div>
   <section class="view" id="v-songs">
-    <div class="chathead"><h2>أغانينا</h2><div class="st"><span>راديو ما بينّا وبلاي ليستنا</span></div></div>
+    <div class="chathead"><h2 data-t="t_songs">أغانينا</h2><div class="st"><span>راديو ما بينّا وبلاي ليستنا</span></div></div>
     <div class="grp-b"><div class="radio" id="radiocard">
       <div class="rtop">
         <span class="rk">راديو ما بينّا</span>
