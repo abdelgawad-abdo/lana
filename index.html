@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=107">
+<link rel="stylesheet" href="./styles.css?v=108">
 <link rel="stylesheet" href="./system.css?v=104">
 <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
 </head>
@@ -64,6 +64,15 @@
           <span class="ho-line"><span class="ho-st" id="otstate">لسه مكتبتش حالتها</span><span class="ho-ago" id="otago"></span></span>
         </div>
         <button class="onudge" id="askbtn">بتعمل إيه؟</button>
+      </div>
+    </div>
+    <div class="card housecard" id="housecard">
+      <div class="hc-top"><span class="hc-k">حالة بيتنا النهاردة</span><span class="hc-v" id="hcval">…</span></div>
+      <div class="hc-acts" id="hcacts">
+        <button type="button" data-go="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.4A8 8 0 1 1 21 11.5z"/></svg><span>كلامنا</span></button>
+        <button type="button" data-go="photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg><span>صورنا</span></button>
+        <button type="button" data-go="story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/></svg><span>حكايتنا</span></button>
+        <button type="button" data-go="koko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="6"/><path d="M8 6.5 9.5 3M16 6.5 14.5 3"/></svg><span>كوكو</span></button>
       </div>
     </div>
     <div class="missed hidden" id="missedcard"><span class="mc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M4.5 12h3M16.5 12h3M6.7 6.7l2.1 2.1M15.2 15.2l2.1 2.1M17.3 6.7l-2.1 2.1M8.8 15.2l-2.1 2.1"/></svg></span><div class="mc-tx"><b id="mcnum"></b><span id="mcline"></span></div></div>
@@ -896,6 +905,6 @@
 <script src="./vendor/leaflet/leaflet.js"></script>
 <script src="./vendor/supabase.js"></script>
 <script src="./worlds.js?v=101"></script>
-<script src="./app.js?v=107"></script>
+<script src="./app.js?v=108"></script>
 </body>
 </html>

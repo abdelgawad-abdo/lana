@@ -388,6 +388,7 @@ function timeOf(iso) {
         var u = r.data && r.data.user;
         me = { who: who, name: NAMES[who], id: (u && u.id) || session.user_id };
         setTimeout(paintMissed, 2000);
+        setTimeout(paintHouse, 2200);
         var mb = document.querySelector('#missbtn span'); if (mb) mb.textContent = g('وحشتيني', 'وحشتني');
         startGender();
         other = who === 'abouda' ? 'shosho' : 'abouda';
@@ -5277,6 +5278,26 @@ function timeOf(iso) {
   }
 
   var SEED_PHOTOS = ['p17','p05','p09','p11','p13','p18','p14','p21','p16','p26','p23','p29','p24','p34','p07','p36','p06','p39'];
+
+  function paintHouse() {
+    var el = $('#housecard'); if (!el) return;
+    var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    var nMsg = msgs.filter(function (m) { return m && m.created_at && new Date(m.created_at) >= t0; }).length;
+    var nPh = (typeof photoRows !== 'undefined' && photoRows) ? photoRows.filter(function (p) { return p && p.created_at && new Date(p.created_at) >= t0; }).length : 0;
+    var parts = [];
+    if (nMsg) parts.push(arCount(nMsg, 'رسالة واحدة', 'رسالتين', 'رسايل', 'رسالة'));
+    if (nPh) parts.push(arCount(nPh, 'صورة واحدة', 'صورتين', 'صور', 'صورة'));
+    $('#hcval').textContent = parts.length ? ('النهاردة ' + parts.join(' و ')) : 'لسه مفيش حاجة النهاردة — ابدأ بكلمة';
+    Array.prototype.forEach.call(el.querySelectorAll('[data-go]'), function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-go');
+        if (v === 'koko') { location.href = './world.html'; return; }
+        var nb = document.querySelector('nav button[data-view="' + v + '"]');
+        if (nb) nb.click(); else { document.body.setAttribute('data-view', v); }
+        window.scrollTo(0, 0);
+      });
+    });
+  }
 
   function paintMissed() {
     var el = $('#missedcard'); if (!el) return;
