@@ -48,6 +48,7 @@
 
   function tick() {
     var day = dayKey();
+    if (window.MB_NP && !window.MB_NP.on('koko')) return;
     if (get(KEY) === day) return;
     var l = line();
     if (!l) return;
