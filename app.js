@@ -432,12 +432,13 @@ function timeOf(iso) {
         wireYear();
         wireFirsts();
         wireOutings();
+        loadStats();
         live();
         touchSeen();
         initPush();
         showBanners();
       })
-      .catch(function () { $('#gate').classList.remove('hidden'); });
+      .catch(function (e) { if (window.console) console.error('boot', e && (e.message || e)); $('#gate').classList.remove('hidden'); });
   }
 
   var counterTimer = null;
@@ -734,6 +735,7 @@ function timeOf(iso) {
     if (isPinned(id)) {
       PIN_IDS = PIN_IDS.filter(function (x) { return x !== id; });
       paintPins();
+      logAct('del', 'pins', 'تثبيت');
       sb.from('pins').delete().eq('message_id', id).then(function (r) { if (r.error) { toast('مقدرتش أشيلها'); loadPins(); } });
       toast('شيلتها من المثبت');
     } else {
@@ -1492,6 +1494,61 @@ function timeOf(iso) {
   }
 
   /* ---------- نسخة احتياطية ---------- */
+  /* ---------- سجل التعديلات + أرقام حكايتنا ---------- */
+  var TBL_AR = { messages: 'رسالة', photos: 'صورة', memories: 'ذكرى', places: 'مكان', firsts: 'أول مرة',
+    outings: 'خرجة', diary: 'يوميات', story: 'محطة', gear: 'حاجة في الجهاز', guests: 'معزوم',
+    countdowns: 'مناسبة', watch: 'فيلم', home: 'حاجة في البيت', pins: 'تثبيت', strokes: 'رسمة' };
+  var ACT_AR = { add: 'زوّد', del: 'شال', edit: 'عدّل' };
+  function logAct(act, tbl, note) {
+    try {
+      sb.from('audit').insert({ who: me && me.who, uid: me && me.id, act: act, tbl: tbl, note: note || '' })
+        .then(function () {}).catch(function () {});
+    } catch (e) {}
+  }
+  function agoShort(iso) {
+    var d = Date.now() - new Date(iso).getTime();
+    if (!(d >= 0)) return '';
+    if (d < 60000) return 'دلوقتي';
+    var m = Math.floor(d / 60000); if (m < 60) return 'من ' + ar(m) + ' دقيقة';
+    var h = Math.floor(m / 60); if (h < 24) return 'من ' + ar(h) + ' ساعة';
+    var dd = Math.floor(h / 24); return dd === 1 ? 'إمبارح' : 'من ' + ar(dd) + ' يوم';
+  }
+  var auditDone = false;
+  function loadAudit() {
+    var box = $('#aulist'); if (!box) return;
+    if (auditDone) return; auditDone = true;
+    box.innerHTML = '<div class="album-empty">بجيب السجل…</div>';
+    sb.from('audit').select('who,act,tbl,note,at').order('at', { ascending: false }).limit(30).then(function (r) {
+      if (r.error) { box.innerHTML = '<div class="album-empty">السجل مش جاهز دلوقتي</div>'; return; }
+      var rows = r.data || [];
+      if (!rows.length) { box.innerHTML = '<div class="album-empty">لسه مفيش حركات مسجلة</div>'; return; }
+      box.innerHTML = rows.map(function (x) {
+        var what = x.note ? esc(x.note) : (TBL_AR[x.tbl] || x.tbl || 'حاجة');
+        return '<div class="au-row"><b>' + esc(whoIs(x.who)) + ' ' + (ACT_AR[x.act] || x.act) + ' ' + what + '</b><span>' + agoShort(x.at) + '</span></div>';
+      }).join('');
+    }).catch(function () { box.innerHTML = '<div class="album-empty">السجل مش جاهز دلوقتي</div>'; });
+  }
+  function loadStats() {
+    var box = $('#stgrid'); if (!box) return;
+    var T = [['messages', 'رسالة'], ['photos', 'صورة'], ['memories', 'ذكرى'], ['places', 'مكان'],
+      ['firsts', 'أول مرة'], ['outings', 'خرجة'], ['diary', 'يوم كتبتوا فيه']];
+    var jobs = T.map(function (t) {
+      return sb.from(t[0]).select('*', { count: 'exact', head: true })
+        .then(function (r) { return (r && typeof r.count === 'number') ? r.count : null; })
+        .catch(function () { return null; });
+    });
+    Promise.all(jobs).then(function (vals) {
+      var st = new Date(CFG.start || '2026-07-01T00:00:00');
+      var days = Math.max(0, Math.floor((Date.now() - st.getTime()) / 86400000));
+      var html = '<div class="yg"><b>' + ard(days) + '</b><span>يوم مع بعض</span></div>';
+      T.forEach(function (t, i) {
+        if (vals[i] === null) return;
+        html += '<div class="yg"><b>' + ard(vals[i]) + '</b><span>' + t[1] + '</span></div>';
+      });
+      box.innerHTML = html;
+    });
+  }
+
   function exportAll() {
     var btn = $('#exportbtn'), st = $('#exportst');
     if (btn) { btn.disabled = true; }
@@ -1633,6 +1690,7 @@ function timeOf(iso) {
       });
       Array.prototype.forEach.call(box.querySelectorAll('[data-grm]'), function (b) {
         b.addEventListener('click', function () {
+          logAct('del', 'guests', 'معزوم');
           sb.from('guests').delete().eq('id', Number(b.getAttribute('data-grm'))).then(loadGuests);
         });
       });
@@ -1643,6 +1701,7 @@ function timeOf(iso) {
     if (!n) return;
     var c = Number($('#gstcnt') && $('#gstcnt').value) || 1;
     if (c < 1) c = 1;
+    logAct('add', 'guests', 'معزوم: ' + n);
     sb.from('guests').insert({ name: n, cnt: c, side: gstSide, status: 'pending' }).then(function () {
       $('#gstname').value = ''; $('#gstcnt').value = ''; loadGuests();
     });
@@ -1789,6 +1848,7 @@ function timeOf(iso) {
       }).join('');
       Array.prototype.forEach.call(box.querySelectorAll('[data-plrm]'), function (b) {
         b.addEventListener('click', function () {
+          logAct('del', 'places', 'مكان');
           sb.from('places').delete().eq('id', Number(b.getAttribute('data-plrm'))).then(loadPlaces);
         });
       });
@@ -1877,6 +1937,7 @@ function timeOf(iso) {
       });
       Array.prototype.forEach.call(list.querySelectorAll('[data-rm]'), function (b) {
         b.addEventListener('click', function () {
+          logAct('del', 'gear', 'حاجة من الجهاز');
           sb.from('gear').delete().eq('id', Number(b.getAttribute('data-rm'))).then(function () { loadGear(); });
         });
       });
@@ -1886,6 +1947,7 @@ function timeOf(iso) {
     var nm = ($('#gearname').value || '').trim();
     if (!nm) { toast('اكتب اسم الحاجة'); return; }
     var pr = Number($('#gearprice').value) || 0;
+    logAct('add', 'gear', 'جهاز: ' + nm);
     sb.from('gear').insert({ name: nm, price: pr, who: gearWho, paid: false }).then(function (r) {
       if (r.error) { toast('مش عارف أضيف'); return; }
       $('#gearname').value = ''; $('#gearprice').value = '';
@@ -1946,6 +2008,7 @@ function timeOf(iso) {
         b.addEventListener('click', function (e) {
           e.stopPropagation();
           var id = Number(b.getAttribute('data-cd'));
+          logAct('del', 'countdowns', 'مناسبة');
           sb.from('countdowns').delete().eq('id', id).then(function () { loadCountdowns(); });
         });
       });
@@ -1992,6 +2055,7 @@ function timeOf(iso) {
       });
       Array.prototype.forEach.call(box.querySelectorAll('[data-tlrm]'), function (b) {
         b.addEventListener('click', function () {
+          logAct('del', 'story', 'محطة');
           sb.from('story').delete().eq('id', Number(b.getAttribute('data-tlrm'))).then(loadStory);
         });
       });
@@ -2279,6 +2343,7 @@ function timeOf(iso) {
           .then(function (r) { if (r.error) throw r.error; return r.data.path; })
       : Promise.resolve('');
     upload.then(function (path) {
+      logAct('add', 'memories', 'ذكرى: ' + title);
       return sb.from('memories').insert({ at: at, title: title, note: note, place: place, photo: path, who: me.who });
     }).then(function (r) {
       if (r && r.error) throw r.error;
@@ -2600,6 +2665,7 @@ function timeOf(iso) {
     var q = row
       ? sb.from('firsts').update({ at: at, note: note }).eq('id', row.id)
       : sb.from('firsts').insert({ slug: FST.slug, title: FST.title, at: at, note: note });
+    logAct('add', 'firsts', 'أول مرة: ' + FST.title);
     q.then(function (r) {
       if (r && r.error) throw r.error;
       $('#firstSave').disabled = false; $('#firstMsg').textContent = '';
@@ -2660,6 +2726,7 @@ function timeOf(iso) {
     var note = ($('#outNote').value || '').trim();
     if (!title) { $('#outMsg').textContent = 'اكتب اسم المكان'; return; }
     $('#outSave').disabled = true; $('#outMsg').textContent = 'بنحفظ…';
+    logAct('add', 'outings', 'خرجة: ' + title);
     sb.from('outings').insert({ title: title, note: note, status: OUT.status }).then(function (r) {
       if (r && r.error) throw r.error;
       $('#outSave').disabled = false; $('#outMsg').textContent = '';
@@ -3233,6 +3300,7 @@ function timeOf(iso) {
 
   function wlRemove(id) {
     if (wlBusy) return; wlBusy = true;
+    logAct('del', 'watch', 'فيلم');
     sb.from('watch').delete().eq('id', id).then(function () { wlBusy = false; wlDel = ''; wlLoad(); })
       .catch(function () { wlBusy = false; });
   }
@@ -3433,6 +3501,7 @@ function timeOf(iso) {
       var mine = drCache.filter(function (s) { return s.by_who === me.who; });
       var last = mine[mine.length - 1];
       if (!last) return;
+      logAct('del', 'strokes', 'خط في الرسمة');
       sb.from('strokes').delete().eq('id', last.id).then(function () {
         drCache = drCache.filter(function (s) { return s.id !== last.id; });
         drRepaint();
@@ -3446,6 +3515,7 @@ function timeOf(iso) {
         return;
       }
       drClearAsk = false; cl.textContent = 'امسح الكل';
+      logAct('del', 'strokes', 'مسح الرسمة كلها');
       sb.from('strokes').delete().neq('id', '00000000-0000-0000-0000-000000000000').then(function () {
         drCache = []; drRepaint();
       }).catch(function () {});
@@ -3718,6 +3788,7 @@ function timeOf(iso) {
   }
   function hmRemove(id) {
     if (hmBusy) return; hmBusy = true;
+    logAct('del', 'home', 'حاجة من البيت');
     sb.from('home').delete().eq('id', id).then(function () { hmBusy = false; hmDel = ''; hmLoad(); })
       .catch(function () { hmBusy = false; });
   }
@@ -4209,7 +4280,11 @@ function timeOf(iso) {
   }
   function wireNav() {
     Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) {
-      b.addEventListener('click', function () { go(b.getAttribute('data-view')); });
+      b.addEventListener('click', function () {
+        var g2 = b.getAttribute('data-go');
+        if (g2 === 'world') { location.href = './world.html'; return; }
+        go(b.getAttribute('data-view'));
+      });
     });
   }
 
@@ -4884,7 +4959,7 @@ function timeOf(iso) {
     $('#todoadd').addEventListener('click', function () { addItem('todo', '#todoin'); });
     $('#lseal').addEventListener('click', sealLetter);
     Array.prototype.forEach.call(document.querySelectorAll('.toolsbtn'), function (b) {
-      b.addEventListener('click', function () { var t = $('#tsheet'); if (t) t.classList.add('on'); });
+      b.addEventListener('click', function () { var t = $('#tsheet'); if (t) t.classList.add('on'); loadAudit(); });
     });
     if ($('#tsheetx')) $('#tsheetx').addEventListener('click', function () { $('#tsheet').classList.remove('on'); });
     if ($('#tsheet')) $('#tsheet').addEventListener('click', function (e) { if (e.target.id === 'tsheet') $('#tsheet').classList.remove('on'); });
@@ -4956,7 +5031,20 @@ function timeOf(iso) {
     });
   }
 
+  /* الحاجات اللي كانت طالعة برة «البيت» في الـHTML — نرجّعها جواه */
+  function homeTidy() {
+    var app = document.getElementById('app'), home = document.getElementById('v-home');
+    if (!app || !home) return;
+    var moved = [], n = app.nextElementSibling, guard = 0;
+    while (n && guard++ < 12) {
+      if (n.tagName === 'NAV' || (n.classList && (n.classList.contains('view') || n.classList.contains('sheet')))) break;
+      moved.push(n); n = n.nextElementSibling;
+    }
+    moved.forEach(function (x) { home.appendChild(x); });
+  }
+
   function start() {
+    homeTidy();
     wireAll();
     wireRadio();
     wireBook();
