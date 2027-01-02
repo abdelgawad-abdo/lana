@@ -76,7 +76,7 @@
     album: [], ach: [],
     feeds: 0, plays: 0, brushes: 0, teeth: 0, talks: 0, pets: 0, games: 0, sleeps: 0,
     hot: {}, gift: '', intro: false, waters: 0, lastWater: 0, tint: 0, foods: {}, moments: [],
-    adopt: '', bday: 0, up: []
+    adopt: '', bday: 0, up: [], decor: []
   };
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function load() {
@@ -232,6 +232,7 @@
     applyTint();
     paintGift();
     paintOcc();
+    paintDecor();
     need();
   }
   function need() {
@@ -943,6 +944,29 @@
     { k: 'lamp', n: 'لمبة دافئة', p: 40, d: 'نور دافي بالليل ومزاج أحسن.', ic: '<svg viewBox="0 0 24 24"><path d="M9 17h6M10 20h4"/><path d="M12 3a6 6 0 0 0-3.4 10.9V17h6.8v-3.1A6 6 0 0 0 12 3z"/></svg>' },
     { k: 'fountain', n: 'نافورة مية', p: 70, d: 'كوكو بيفضل نضيف أطول.', ic: '<svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 19c0-3 2-4 5-4s5 1 5 4"/><path d="M12 15V7"/><path d="M9 9c0-2 1.4-3 3-3s3 1 3 3"/></svg>' }
   ];
+  var DECOR = [
+    { k: 'frame', n: 'لوحة القطة والقمر', p: 55, lvl: 1, d: 'لوحة صغيرة على الحيطة، قطة تحت القمر.' },
+    { k: 'plant', n: 'نبات في الركن', p: 45, lvl: 3, d: 'نبات أخضر في ركن الأوضة.' }
+  ];
+  function decOn(k) { return (S.decor || []).indexOf(k) >= 0; }
+  function paintDecor() {
+    var f = $('#dFrame'); if (f) f.classList.toggle('on', decOn('frame'));
+    var p2 = $('#dPlant'); if (p2) p2.classList.toggle('on', decOn('plant'));
+  }
+  function buyDecor(k) {
+    var d = null;
+    DECOR.forEach(function (x) { if (x.k === k) d = x; });
+    if (!d) return;
+    if (decOn(k)) { toast('ده موجود في البيت ✦'); return; }
+    if (S.level < d.lvl) { toast('بيفتح في مستوى ' + ard(d.lvl)); return; }
+    if (S.coins < d.p) { toast('مفيش دراهم كفاية — العب أو دلّع كوكو'); return; }
+    S.coins -= d.p;
+    S.decor = (S.decor || []).concat([k]);
+    sfx.coin(); addXP(10); render(); save(); upSheet();
+    toast('اتحط في البيت: ' + d.n + ' ✦');
+    say(pick(['بيتي بقى أحلى ✦', 'حلوة دي!', 'شكراً يا سيدي']));
+  }
+
   function upSheet() {
     var h = '<p class="sheet-sub">اللي معاك: ' + ard(S.coins) + ' درهم. كل تطوير بيغيّر حاجة حقيقية في البيت.</p><div class="upgrid">';
     UPG.forEach(function (u) {
@@ -953,6 +977,15 @@
         '<span class="upr">' + (on ? 'متطبّق ✦' : ard(u.p) + ' درهم') + '</span></button>';
     });
     h += '</div><p class="sheet-sub">التطويرات بتفضل معاك على طول.</p>';
+    h += '<p class="upsec">ديكور البيت</p><div class="upgrid">';
+    DECOR.forEach(function (d) {
+      var on = decOn(d.k), soon = S.level < d.lvl;
+      h += '<button class="up' + (on ? ' done' : '') + (soon ? ' soon' : '') + '" data-decor="' + d.k + '" type="button">' +
+        '<span class="uic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 15l3-4 3 3 2-2 2 3"/></svg></span>' +
+        '<span class="utx"><b>' + d.n + '</b><span>' + d.d + '</span></span>' +
+        '<span class="upr">' + (on ? 'في البيت ✦' : soon ? 'مستوى ' + ard(d.lvl) : ard(d.p) + ' درهم') + '</span></button>';
+    });
+    h += '</div>';
     openSheet('تطوير البيت', h);
   }
   function buyUp(k) {
@@ -1643,9 +1676,10 @@
     });
     // تفويض داخل الشيت
     $('#sheetBody').addEventListener('click', function (e) {
-      var t = e.target.closest('[data-food],[data-acc],[data-buy],[data-game],[data-tint],[data-giftbox],[data-giftclose],[data-blow],[data-up]');
+      var t = e.target.closest('[data-food],[data-acc],[data-buy],[data-game],[data-tint],[data-giftbox],[data-giftclose],[data-blow],[data-up],[data-decor]');
       if (!t) return;
-      if (t.hasAttribute('data-up')) buyUp(t.getAttribute('data-up'));
+      if (t.hasAttribute('data-decor')) buyDecor(t.getAttribute('data-decor'));
+      else if (t.hasAttribute('data-up')) buyUp(t.getAttribute('data-up'));
       else if (t.hasAttribute('data-giftclose')) closeSheet();
       else if (t.hasAttribute('data-blow')) blowCandles();
       else if (t.hasAttribute('data-giftbox')) openGift();
