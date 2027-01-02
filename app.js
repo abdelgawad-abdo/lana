@@ -783,6 +783,18 @@ function timeOf(iso) {
       closePinSheet();
       var inp = $('#msg'); if (inp) inp.focus();
     });
+    var pm = $('#pinmoment');
+    if (pm) pm.addEventListener('click', function () {
+      var id = pinTarget;
+      var m = msgs.filter(function (x) { return String(x.id) === String(id); })[0];
+      closePinSheet();
+      if (!m || !m.body) { toast('مفيش كلام يتحول لذكرى'); return; }
+      sb.from('moments').insert({ text: m.body, who: m.author_slug || me.who }).then(function (r) {
+        if (r.error) { toast('الذكرى مادخلتش'); return; }
+        toast('دخلت البرطمان ✦');
+        if (typeof loadMoments === 'function') loadMoments();
+      });
+    });
     var rxr = $('#rxrow');
     if (rxr) rxr.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-rx]') : null;
