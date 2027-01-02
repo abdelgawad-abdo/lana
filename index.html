@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=106">
+<link rel="stylesheet" href="./styles.css?v=107">
 <link rel="stylesheet" href="./system.css?v=104">
 <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
 </head>
@@ -709,6 +709,20 @@
   </div>
 </div>
 
+<div class="sheet" id="needsheet">
+  <div class="sheetbox">
+    <div class="sheet-h">محتاجك إيه دلوقتي؟</div>
+    <div class="sheet-s">اختار، وهيوصلها على طول</div>
+    <div class="needs" id="needgrid">
+      <button type="button" data-need="كلام">كلام</button>
+      <button type="button" data-need="دعم">دعم</button>
+      <button type="button" data-need="اهتمام">اهتمام</button>
+      <button type="button" data-need="وقت مع بعض">وقت مع بعض</button>
+      <button type="button" data-need="مجرد وجود">مجرد وجود</button>
+    </div>
+    <button class="sheetx" id="needsheetx" type="button">اقفل</button>
+  </div>
+</div>
 <div class="sheet" id="sheet">
   <div class="sheetbox">
     <div class="sheet-h" id="sheeth">إنت بتعمل إيه دلوقتي؟</div>
@@ -882,6 +896,6 @@
 <script src="./vendor/leaflet/leaflet.js"></script>
 <script src="./vendor/supabase.js"></script>
 <script src="./worlds.js?v=101"></script>
-<script src="./app.js?v=106"></script>
+<script src="./app.js?v=107"></script>
 </body>
 </html>

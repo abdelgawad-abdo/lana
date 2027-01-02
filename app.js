@@ -4487,6 +4487,22 @@ function timeOf(iso) {
     }
   }
 
+  function wireNeeds() {
+    var ns = $('#needsheet');
+    if (!ns) return;
+    Array.prototype.forEach.call(ns.querySelectorAll('[data-need]'), function (b) {
+      b.addEventListener('click', function () {
+        var t = b.getAttribute('data-need');
+        send('محتاجك: ' + t, 'miss');
+        ns.classList.remove('on');
+        toast('وصلها إنك محتاج ' + t);
+      });
+    });
+    var x = $('#needsheetx');
+    if (x) x.addEventListener('click', function () { ns.classList.remove('on'); });
+    ns.addEventListener('click', function (e) { if (e.target === ns) ns.classList.remove('on'); });
+  }
+
   function wireMiss() {
     var btn = $('#missbtn');
     btn.addEventListener('click', function () {
@@ -4496,8 +4512,7 @@ function timeOf(iso) {
       btn.classList.add('beat'); setTimeout(function () { btn.classList.remove('beat'); }, 560);
       burst(btn);
       if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
-      send(g('وحشتيني', 'وحشتني'), 'miss');
-      if (view !== 'chat') toast('وصلتلها ♥');
+      var ns = $('#needsheet'); if (ns) ns.classList.add('on');
     });
   }
 
@@ -5055,6 +5070,7 @@ function timeOf(iso) {
   /* ---------- init ---------- */
   function wireAll() {
     wireMiss();
+    wireNeeds();
     $('#askbtn').addEventListener('click', askOther);
     $('#feedbtn').addEventListener('click', function () { petAct('eat'); });
     $('#playbtn').addEventListener('click', function () { petAct('play'); });
