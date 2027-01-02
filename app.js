@@ -5107,10 +5107,18 @@ function timeOf(iso) {
       var b = $('#apkdl');
       if (b.disabled) return;
       b.disabled = true;
+      toast('بجهز لينك التحميل…');
       sb.storage.from('media').createSignedUrl('Ma_Bayna_v6.apk', 600).then(function (r) {
         b.disabled = false;
         if (r.error || !r.data || !r.data.signedUrl) { toast('مش قادر أجهز لينك التحميل دلوقتي'); return; }
-        location.href = r.data.signedUrl;
+        var a = document.createElement('a');
+        a.href = r.data.signedUrl;
+        a.setAttribute('download', 'Ma_Bayna.apk');
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { a.remove(); }, 1500);
+        toast('التحميل بدأ');
       }).catch(function () { b.disabled = false; toast('مش قادر أجهز لينك التحميل دلوقتي'); });
     });
     if ($('#motoggle')) $('#motoggle').addEventListener('click', function () { moWeek = !moWeek; paintMoodsLog(); });
