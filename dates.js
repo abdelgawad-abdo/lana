@@ -98,6 +98,7 @@
         else if (c.note && (!pl || c.note.indexOf(pl) === -1)) sub = c.note;
         rows.push({
           k: 'موعد',
+          id: 'c' + (c.id == null ? (c.title || '') : c.id),
           t: whenText(dd) + ' · ' + (c.title || ''),
           s: sub
         });
@@ -112,17 +113,21 @@
         var yrs = y - d.getFullYear();
         rows.push({
           k: 'ذكرى',
+          id: 'a' + (x.id == null ? (x.title || '') : x.id),
           t: 'النهاردة ذكرى ' + (x.title || ''),
-          s: 'بقالها ' + cnt(yrs, 'سنة', 'سنتين', 'سنوات', 'سنة')
+          s: 'بقى لها ' + cnt(yrs, 'سنة', 'سنتين', 'سنوات', 'سنة')
         });
       });
 
+      var off = st.off || [];
+      rows = rows.filter(function (r) { return off.indexOf(r.id) === -1; });
       if (!rows.length) { box.classList.add('hidden'); return; }
       var body = $('#dcrows');
       if (body) {
         body.innerHTML = rows.slice(0, 4).map(function (r) {
           return '<div class="dcrow"><span class="dck">' + r.k + '</span>' +
-            '<div class="dct"><b>' + esc(r.t) + '</b>' + (r.s ? '<span>' + esc(r.s) + '</span>' : '') + '</div></div>';
+            '<div class="dct"><b>' + esc(r.t) + '</b>' + (r.s ? '<span>' + esc(r.s) + '</span>' : '') + '</div>' +
+            '<button class="dc-x2" type="button" data-off="' + esc(r.id) + '" aria-label="إخفاء">×</button></div>';
         }).join('');
       }
       box.classList.remove('hidden');
@@ -136,6 +141,17 @@
   }
 
   function wire() {
+    var rowsBox = $('#dcrows');
+    if (rowsBox) rowsBox.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-off]') : null;
+      if (!b) return;
+      var st2 = {};
+      try { st2 = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (err) { st2 = {}; }
+      if (st2.day !== dayKey()) st2 = { day: dayKey() };
+      st2.off = (st2.off || []).concat([b.getAttribute('data-off')]);
+      try { localStorage.setItem(KEY, JSON.stringify(st2)); } catch (err) {}
+      render();
+    });
     var x = $('#datecardx');
     if (x) x.addEventListener('click', function () {
       var box = $('#datecard');

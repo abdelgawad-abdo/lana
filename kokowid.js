@@ -29,7 +29,8 @@
   }
 
   function el(id) { return document.getElementById(id); }
-  function hide() { var e = el('kokowid'); if (e) e.classList.add('hidden'); }
+  function hide() { var e = el('kokowid'); if (e) e.classList.add('hidden'); space(false); }
+  function space(on) { try { document.documentElement.style.setProperty('--kw-space', on ? '92px' : '0px'); } catch (e) {} }
 
   function currentView() {
     return (document.body && document.body.dataset && document.body.dataset.view) || 'home';
@@ -56,6 +57,7 @@
     if (!force && !st.need && (Date.now() - last) < 25 * 60 * 1000) { hide(); return; }
 
     box.classList.remove('hidden');
+    space(true);
     try { sessionStorage.setItem('kw-last', String(Date.now())); } catch (e) {}
     clearTimeout(KW_T);
     KW_T = setTimeout(hide, 40000);
