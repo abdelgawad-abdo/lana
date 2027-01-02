@@ -2147,6 +2147,8 @@ body:not([data-view="home"]) #app{display:none}
 /* نقطة ع السطر */
 .dotbtn{display:block;width:100%;margin:0 0 10px;padding:9px 12px;border-radius:13px;border:1px dashed rgba(226,196,139,.35);background:rgba(226,196,139,.06);color:#f0dcb4;font-family:inherit;font-size:12px;font-weight:600}
 .dotbtn:active{transform:scale(.99)}
+.dotrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.dotrow .dotbtn{margin:0}
 .dotgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:4px 0 12px}
 .dotgrid button{padding:12px 8px;border-radius:13px;border:1px solid rgba(226,196,139,.3);background:rgba(255,255,255,.04);color:#f6ecdd;font-family:inherit;font-size:12.5px}
 .dotgrid button:active{background:rgba(226,196,139,.18)}

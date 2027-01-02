@@ -41,7 +41,10 @@
   <div id="inotspacer"></div>
   <section class="view on" id="v-home">
     <div class="knudge hidden" id="knudge"><span id="knudgetx"></span><button id="knudgebtn" type="button">أكّله</button></div>
-    <button class="dotbtn" id="dotbtn" type="button">نقطة ع السطر</button>
+    <div class="dotrow">
+      <button class="dotbtn" id="dotbtn" type="button">نقطة ع السطر</button>
+      <button class="dotbtn" id="thanksbtn" type="button">شكر سريع</button>
+    </div>
     <div class="slimhead">
       <div>
         <div class="kick">ما بينّا</div>
@@ -851,6 +854,15 @@
   </div>
 </div>
 
+<div class="sheet" id="thanksheet">
+  <div class="sheetbox">
+    <div class="sheet-h">شكر سريع</div>
+    <div class="sheet-s">كلمة شكر توصل على طول، من غير مناسبة</div>
+    <div class="dotgrid" id="thanksgrid"></div>
+    <button class="sheetx" id="thanksheetx" type="button">اقفل</button>
+  </div>
+</div>
+
 <div class="sheet" id="dotsheet">
   <div class="sheetbox">
     <div class="sheet-h">نقطة ع السطر</div>
@@ -1034,6 +1046,7 @@
 <script src="./app.js?v=137"></script>
 <script src="./kokowid.js?v=1"></script>
 <script src="./lotd.js?v=1"></script>
+<script src="./quick.js?v=1"></script>
 <div class="disguise hidden" id="disguise" role="dialog" aria-label="ملاحظات">
   <div class="dg-top"><b>ملاحظات</b><button id="disguiseoff" type="button">إغلاق</button></div>
   <textarea class="dg-tx" id="disguisetx" placeholder="اكتب ملاحظة…"></textarea>
