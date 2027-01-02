@@ -916,6 +916,49 @@ function timeOf(iso) {
     });
   }
 
+  var NOTIF_KEYS = ['text', 'miss', 'photo', 'occ'];
+  function notifOn(k) {
+    var m = {};
+    try { m = JSON.parse(store('mb-notif') || '{}') || {}; } catch (e) { m = {}; }
+    return m[k] !== false;
+  }
+  function paintNotifToggles() {
+    Array.prototype.forEach.call(document.querySelectorAll('#notifgrid [data-nk]'), function (b) {
+      b.classList.toggle('on', notifOn(b.getAttribute('data-nk')));
+    });
+  }
+  function wireNotifToggles() {
+    Array.prototype.forEach.call(document.querySelectorAll('#notifgrid [data-nk]'), function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-nk'), m = {};
+        try { m = JSON.parse(store('mb-notif') || '{}') || {}; } catch (e) { m = {}; }
+        m[k] = !notifOn(k);
+        store('mb-notif', JSON.stringify(m));
+        paintNotifToggles();
+      });
+    });
+    paintNotifToggles();
+  }
+
+  function paintNotifCenter() {
+    var list = $('#nclist'); if (!list) return;
+    var evs = [];
+    msgs.forEach(function (m) {
+      if (!m.created_at || m.author_id === me.id) return;
+      var t = m.kind === 'miss' ? 'وحشتيني' : m.kind === 'voice' ? 'رسالة صوتية' : m.kind === 'photo' ? 'صورة' : (m.body || '');
+      evs.push({ at: m.created_at, ic: m.kind === 'miss' ? '♥' : '·', t: (pname(m.author_slug) || '') + ': ' + String(t).slice(0, 50), go: 'chat' });
+    });
+    if (typeof photoRows !== 'undefined' && photoRows) photoRows.forEach(function (p) {
+      if (p && p.created_at) evs.push({ at: p.created_at, ic: '▣', t: 'صورة جديدة في صورنا', go: 'photos' });
+    });
+    evs.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+    evs = evs.slice(0, 30);
+    if (!evs.length) { list.innerHTML = '<div class="nc-empty">لسه مفيش حاجة جديدة</div>'; return; }
+    list.innerHTML = evs.map(function (e) {
+      return '<button type="button" class="nc-row" data-go="' + e.go + '"><span class="nc-ic">' + e.ic + '</span><span class="nc-t">' + esc(e.t) + '</span><span class="nc-w">' + timeOf(e.at) + '</span></button>';
+    }).join('');
+  }
+
   function paintChatStat() {
     var el = $('#chstat'); if (!el) return;
     if (!msgs.length) { el.textContent = ''; return; }
@@ -1168,6 +1211,8 @@ function timeOf(iso) {
 
   function notify(kind, preview) {
     if (Date.now() < dndUntil()) return;
+    var nk = kind === 'miss' ? 'miss' : kind === 'photo' ? 'photo' : 'text';
+    if (!notifOn(nk)) return;
     sb.auth.getSession().then(function (r) {
       var tok = r.data && r.data.session && r.data.session.access_token;
       if (!tok) return;
@@ -5446,6 +5491,23 @@ function timeOf(iso) {
       paintDnd();
     });
     paintDnd();
+    var bell = $('#bellbtn'), nsheet = $('#notifsheet'), nx = $('#notifsheetx');
+    if (bell) bell.addEventListener('click', function () {
+      paintNotifCenter();
+      if (nsheet) nsheet.classList.add('on');
+      var d = $('#beldot'); if (d) d.classList.add('hidden');
+      store('mb-notifseen', String(Date.now()));
+    });
+    if (nx) nx.addEventListener('click', function () { nsheet.classList.remove('on'); });
+    if (nsheet) nsheet.addEventListener('click', function (e) { if (e.target === nsheet) nsheet.classList.remove('on'); });
+    if ($('#nclist')) $('#nclist').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-go]') : null;
+      if (!b) return;
+      nsheet.classList.remove('on');
+      var v = b.getAttribute('data-go');
+      var nb = document.querySelector('nav button[data-view="' + v + '"]');
+      if (nb) nb.click();
+    });
     var fb = $('#chfirst');
     if (fb) fb.addEventListener('click', function () {
       if (!msgs.length) { toast('لسه مفيش كلام'); return; }
@@ -5551,6 +5613,7 @@ function timeOf(iso) {
     wireTheme();
     wireGroups();
     wireChatBg();
+    wireNotifToggles();
     moveBanners();
     paintSurprise();
     setInterval(paintTod, 600000);
