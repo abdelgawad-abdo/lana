@@ -6286,6 +6286,17 @@ function timeOf(iso) {
       }).catch(function () { b.disabled = false; toast('مش قادر أجهز لينك التحميل دلوقتي'); });
     });
     if ($('#motoggle')) $('#motoggle').addEventListener('click', function () { moWeek = !moWeek; paintMoodsLog(); });
+    var DOTLINES = ['فاكرك', 'خد بالك من نفسك', 'بحبك', 'وحشتني'];
+    if ($('#dotgrid')) $('#dotgrid').innerHTML = DOTLINES.map(function (t) { return '<button type="button" data-dot="' + t + '">' + t + '</button>'; }).join('');
+    if ($('#dotbtn')) $('#dotbtn').addEventListener('click', function () { $('#dotsheet').classList.add('on'); });
+    if ($('#dotsheetx')) $('#dotsheetx').addEventListener('click', function () { $('#dotsheet').classList.remove('on'); });
+    if ($('#dotsheet')) $('#dotsheet').addEventListener('click', function (e) { if (e.target.id === 'dotsheet') $('#dotsheet').classList.remove('on'); });
+    if ($('#dotgrid')) $('#dotgrid').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-dot]') : null; if (!b) return;
+      send('نقطة ع السطر: ' + b.getAttribute('data-dot'));
+      $('#dotsheet').classList.remove('on');
+      toast('وصلت');
+    });
     if ($('#disguisebtn')) $('#disguisebtn').addEventListener('click', function () {
       $('#tsheet').classList.remove('on');
       $('#disguise').classList.remove('hidden');
