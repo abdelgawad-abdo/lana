@@ -120,6 +120,7 @@ body[data-chatbg="warm"] #v-chat{background-image:radial-gradient(120% 60% at 50
 .chatcal .cc-d.lv2{border-color:rgba(226,196,139,.55);background:rgba(226,196,139,.28);color:#f7ecdc}
 .chatcal .cc-d.lv3{border-color:rgba(226,196,139,.8);background:rgba(226,196,139,.45);color:#241318}
 .chacts{display:flex;gap:7px;padding:0 2px 8px}
+.chstat{font-size:11px;color:#9c8b7d;padding:0 3px 8px;line-height:1.6}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,textarea{font-family:inherit}
 .hidden{display:none!important}
