@@ -728,3 +728,14 @@ svg{display:block}
 .rf-rabbit{left:85.5%;bottom:20%;width:13%}
 .rf-rabbit img{animation-delay:1.2s}
 @keyframes friendBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+.door-lv{display:block;font-size:9px;letter-spacing:1px;color:#e2c48b;margin-top:2px;opacity:.9}
+
+/* معرض صور الحيوانات */
+.galbtn{display:block;width:100%;margin:10px 0 4px;border:1px solid rgba(226,196,139,.35);border-radius:14px;
+  padding:11px;background:linear-gradient(180deg,rgba(60,34,38,.9),rgba(32,18,22,.9));color:#ffe6b8;
+  font-family:inherit;font-size:13px;font-weight:700}
+.galbtn:active{transform:scale(.98)}
+.petgal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 6px}
+.petgal .pg{display:block;border-radius:12px;overflow:hidden;border:1px solid rgba(226,196,139,.22);aspect-ratio:1/1;background:#2a161a}
+.petgal img{width:100%;height:100%;object-fit:cover;display:block}
