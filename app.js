@@ -387,6 +387,7 @@ function timeOf(iso) {
       .then(function (r) {
         var u = r.data && r.data.user;
         me = { who: who, name: NAMES[who], id: (u && u.id) || session.user_id };
+        setTimeout(paintMissed, 2000);
         var mb = document.querySelector('#missbtn span'); if (mb) mb.textContent = g('وحشتيني', 'وحشتني');
         startGender();
         other = who === 'abouda' ? 'shosho' : 'abouda';
@@ -5259,10 +5260,44 @@ function timeOf(iso) {
     });
   }
 
+  var SEED_PHOTOS = ['p17','p05','p09','p11','p13','p18','p14','p21','p16','p26','p23','p29','p24','p34','p07','p36','p06','p39'];
+
+  function paintMissed() {
+    var el = $('#missedcard'); if (!el) return;
+    var prev = Number(store('mb-seen') || 0);
+    store('mb-seen', String(Date.now()));
+    if (!prev || !msgs.length) { el.classList.add('hidden'); return; }
+    var nw = msgs.filter(function (m) {
+      return m && m.author_id !== me.id && m.created_at && new Date(m.created_at).getTime() > prev;
+    });
+    if (!nw.length) { el.classList.add('hidden'); return; }
+    var last = nw[nw.length - 1];
+    var who = pname(last.author_slug || (last.author_id === me.id ? me.who : other));
+    var body = (last.body || (last.kind === 'voice' ? 'رسالة صوتية' : last.kind === 'miss' ? 'وحشتيني' : 'حاجة جديدة'));
+    if (body.length > 40) body = body.slice(0, 40) + '…';
+    $('#mcnum').textContent = arCount(nw.length, 'رسالة واحدة', 'رسالتين', 'رسايل', 'رسالة') + ' من ' + who;
+    $('#mcline').textContent = 'من آخر مرة فتحت: «' + body + '»';
+    el.classList.remove('hidden');
+  }
+
+  function paintSurprise() {
+    var el = $('#surprisecard'); if (!el) return;
+    var now = new Date();
+    var doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+    var nm = SEED_PHOTOS[doy % SEED_PHOTOS.length];
+    var src = './media/photos/' + nm + '.jpg';
+    var img = $('#spphoto');
+    img.src = src;
+    $('#spdayx').textContent = String(now.getDate()) + '/' + (now.getMonth() + 1);
+    $('#sptx').textContent = 'صورة من أيامنا — دوس عليها تكبر';
+    el.addEventListener('click', function () { showLbUrl(src); });
+  }
+
   function start() {
     homeTidy();
     paintTod();
     moveBanners();
+    paintSurprise();
     setInterval(paintTod, 600000);
     wireAll();
     wireRadio();

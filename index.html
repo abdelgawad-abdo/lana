@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=105">
+<link rel="stylesheet" href="./styles.css?v=106">
 <link rel="stylesheet" href="./system.css?v=104">
 <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
 </head>
@@ -66,6 +66,8 @@
         <button class="onudge" id="askbtn">بتعمل إيه؟</button>
       </div>
     </div>
+    <div class="missed hidden" id="missedcard"><span class="mc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M4.5 12h3M16.5 12h3M6.7 6.7l2.1 2.1M15.2 15.2l2.1 2.1M17.3 6.7l-2.1 2.1M8.8 15.2l-2.1 2.1"/></svg></span><div class="mc-tx"><b id="mcnum"></b><span id="mcline"></span></div></div>
+    <div class="card surprise" id="surprisecard"><div class="sp-h"><span>مفاجأة النهاردة</span><span class="sp-d" id="spdayx"></span></div><div class="sp-body"><img id="spphoto" alt="" loading="lazy"><div class="sp-tx" id="sptx"></div></div></div>
     <div class="remind hidden" id="remind"></div>
     <div class="grp" data-grp="today">
       <button class="grp-h" type="button"><span class="grp-n" data-t="g_today">النهاردة</span><span class="grp-s">سؤال النهاردة، الشاكت، وحشتيني، ومحتاجك، والمناسبات</span><span class="grp-c">7</span></button>
@@ -880,6 +882,6 @@
 <script src="./vendor/leaflet/leaflet.js"></script>
 <script src="./vendor/supabase.js"></script>
 <script src="./worlds.js?v=101"></script>
-<script src="./app.js?v=105"></script>
+<script src="./app.js?v=106"></script>
 </body>
 </html>

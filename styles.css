@@ -25,6 +25,21 @@ body[data-tod="day"]{background:radial-gradient(120% 70% at 50% -15%,#3a1620 0%,
 body[data-tod="sunset"]{background:radial-gradient(120% 70% at 50% -15%,#4a2029 0%,#2a1218 48%,#140a0d 100%) fixed}
 body[data-tod="night"]{background:radial-gradient(120% 70% at 50% -15%,#221733 0%,#150f1e 48%,#0b080f 100%) fixed}
 .banner-sep{height:1px;background:rgba(226,196,139,.16);margin:10px 0 12px;border-radius:2px}
+/* فاتك إيه + مفاجأة النهاردة */
+.missed{display:flex;gap:10px;align-items:center;margin:10px 2px 0;padding:11px 13px;border-radius:16px;
+  border:1px solid rgba(226,196,139,.28);background:linear-gradient(180deg,rgba(226,196,139,.13),rgba(226,196,139,.05))}
+.missed .mc-ic{color:var(--gold);display:grid;place-items:center}
+.missed .mc-ic svg{width:18px;height:18px}
+.missed .mc-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;text-align:right}
+.missed .mc-tx b{font-size:13px;color:var(--cream);font-weight:700}
+.missed .mc-tx span{font-size:12px;color:#c9b7a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.surprise{margin-top:12px;padding:12px 13px 13px;cursor:pointer}
+.sp-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.sp-h span{font-size:13px;font-weight:700;color:var(--cream)}
+.sp-h .sp-d{font-size:11px;color:#c9b7a1}
+.sp-body{display:flex;gap:11px;align-items:center}
+.sp-body img{width:74px;height:74px;border-radius:14px;object-fit:cover;border:1px solid rgba(226,196,139,.22);background:#1a1013}
+.sp-body .sp-tx{font-size:12.5px;color:#c9b7a1;line-height:1.7}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,textarea{font-family:inherit}
 .hidden{display:none!important}
