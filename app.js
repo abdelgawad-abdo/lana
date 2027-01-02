@@ -3226,14 +3226,14 @@ function timeOf(iso) {
   }
 
   /* ---------- ألبوم الذكريات ---------- */
-  var ALBUM = { open: false, filter: 'all', items: [], q: '', day: '', rand: '' };
+  var ALBUM = { open: false, filter: 'all', items: [], q: '', day: '', rand: '', r30: false };
   var MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   function albDate(iso) {
     var d = new Date(String(iso || '') + 'T12:00:00');
     if (isNaN(d.getTime())) return String(iso || '');
     return ard(d.getDate()) + ' ' + MONTHS_AR[d.getMonth()] + ' ' + String(d.getFullYear()).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; });
   }
-  function openAlbum() { ALBUM.open = true; ALBUM.day = ''; var dd = $('#albDay'); if (dd) dd.value = ''; var db2 = $('#albDayBtn'); if (db2) { db2.textContent = 'يوم معين'; db2.classList.remove('on'); } var dx2 = $('#albDayX'); if (dx2) dx2.classList.add('hidden'); $('#albumWrap').classList.add('on'); loadAlbum(); }
+  function openAlbum() { ALBUM.open = true; ALBUM.day = ''; ALBUM.r30 = false; var b30 = $('#alb30'); if (b30) b30.classList.remove('on'); var dd = $('#albDay'); if (dd) dd.value = ''; var db2 = $('#albDayBtn'); if (db2) { db2.textContent = 'يوم معين'; db2.classList.remove('on'); } var dx2 = $('#albDayX'); if (dx2) dx2.classList.add('hidden'); $('#albumWrap').classList.add('on'); loadAlbum(); }
   function closeAlbum() {
     ALBUM.open = false;
     $('#albumWrap').classList.remove('on');
@@ -3283,6 +3283,7 @@ function timeOf(iso) {
       if (f === 'abouda' || f === 'shosho') { if (String(i.who || '') !== f) return false; }
       else if (f !== 'all' && i.kind !== f) return false;
       if (day && String(i.at || '').slice(0, 10) !== day) return false;
+      if (ALBUM.r30) { var lim = dayKey(new Date(Date.now() - 30 * 86400000)); if (String(i.at || '').slice(0, 10) < lim) return false; }
       if (!q) return true;
       var hay = [i.title, i.note, i.place, albDate(i.at), String(i.at || '')].join(' ').toLowerCase();
       return hay.indexOf(q) >= 0;
@@ -3346,7 +3347,8 @@ function timeOf(iso) {
     var pick = pool[Math.floor(Math.random() * pool.length)];
     if (pool.length > 1 && ALBUM.rand && pick === ALBUM.rand) pick = pool[(pool.indexOf(pick) + 1) % pool.length];
     ALBUM.rand = pick;
-    ALBUM.filter = 'all'; ALBUM.q = ''; ALBUM.day = '';
+    ALBUM.filter = 'all'; ALBUM.q = ''; ALBUM.day = ''; ALBUM.r30 = false;
+    var b30 = $('#alb30'); if (b30) b30.classList.remove('on');
     var qq = $('#albumQ'); if (qq) qq.value = '';
     var dd = $('#albDay'); if (dd) dd.value = '';
     var db = $('#albDayBtn'); if (db) { db.textContent = 'يوم معين'; db.classList.remove('on'); }
@@ -3545,6 +3547,7 @@ function timeOf(iso) {
     $('#albumChips').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.achip') : null; if (!b) return;
       if (b.id === 'albRand') { albumRandom(); return; }
+      if (b.id === 'alb30') { ALBUM.r30 = !ALBUM.r30; b.classList.toggle('on', ALBUM.r30); drawAlbum(); return; }
       if (b.id === 'albDayX' || b.id === 'albDayBtn') return;
       Array.prototype.forEach.call(document.querySelectorAll('.achip'), function (x) { x.classList.toggle('on', x === b); });
       ALBUM.filter = b.getAttribute('data-f');
