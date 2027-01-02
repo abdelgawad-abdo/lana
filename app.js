@@ -2436,8 +2436,17 @@ function timeOf(iso) {
         budSet('#budheld', money(all - paid));
         budSet('#budrest', budGoal ? money(Math.max(0, budGoal - all)) : '—');
         budBar('#budfill', all, budGoal);
+        budWarn(all, budGoal);
       });
     });
+  }
+  /* تنبيه مرة واحدة في اليوم لما نقرب من سقف الميزانية */
+  function budWarn(all, goal) {
+    if (!goal || all < goal * 0.8) return;
+    var k = 'mb-budwarn', day = new Date().toDateString();
+    try { if (store(k) === day) return; store(k, day); } catch (e) {}
+    var pct = Math.round((all / goal) * 100);
+    toast(all >= goal ? 'تعدّيتم سقف الميزانية — ' + ar(pct) + '٪' : 'اقتربتم من سقف الميزانية — ' + ar(pct) + '٪');
   }
   function budUpsert(kind, amount) {
     sb.from('budget').select('id').eq('kind', kind).order('created_at', { ascending: false }).limit(1).then(function (r) {
