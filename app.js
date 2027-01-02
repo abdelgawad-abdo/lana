@@ -1796,6 +1796,53 @@ function timeOf(iso) {
     }, 'image/png');
   }
 
+  /* ضيف النهاردة: الكلب أو الأرنب بييجي كل كام يوم ويطلب أكل */
+  var GUESTS = [
+    { who: 'الكلب', want: 'عضمه', line: 'واقف على الباب وبصّ في الأكل' },
+    { who: 'الأرنب', want: 'جزرة', line: 'قعد جنب كوكو ومستني حاجة حلوة' }
+  ];
+  function paintGuest() {
+    var card = $('#guestcard'); if (!card) return;
+    var d = new Date();
+    var dayIdx = Math.floor(d.getTime() / 86400000);
+    if (dayIdx % 3 !== 0) { card.classList.add('hidden'); return; }
+    var g = GUESTS[dayIdx % GUESTS.length];
+    var today = d.toISOString().slice(0, 10);
+    var served = '';
+    try { served = store('mb-guest') || ''; } catch (e) {}
+    card.classList.remove('hidden');
+    $('#gctitle').textContent = 'ضيف النهاردة: ' + g.who;
+    $('#gcwhen').textContent = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+    var btn = $('#gcserve');
+    if (served === today) {
+      $('#gctext').textContent = g.who + ' أكل ونام مبسوط.';
+      btn.disabled = true; btn.textContent = 'تم';
+    } else {
+      $('#gctext').textContent = g.who + ' ' + g.line + ' — عايز ' + g.want + '.';
+      btn.disabled = false; btn.textContent = 'قدّمله ' + g.want;
+      btn.onclick = function () {
+        if (!petRow) { toast('كوكو لسه بيحمّل'); return; }
+        btn.disabled = true;
+        var st = petCalc(petRow);
+        var xp = (petRow.xp || 0) + 8;
+        var row = {
+          xp: xp, level: 1 + Math.floor(xp / 50),
+          mood: clamp((isFinite(st.mood) ? st.mood : 50) + 12, 0, 100),
+          last_by: me.who, last_action: 'guest', updated_at: new Date().toISOString()
+        };
+        petRow = Object.assign({}, petRow, row);
+        paintPet();
+        sb.from('pet').update(row).eq('id', 1).then(function (r) {
+          if (r && r.error) { toast('مش عارفين نسجلها'); btn.disabled = false; return; }
+          try { store('mb-guest', today); } catch (e) {}
+          $('#gctext').textContent = g.who + ' أكل ونام مبسوط.';
+          btn.textContent = 'تم';
+          toast('الضيف شبع ✦');
+        });
+      };
+    }
+  }
+
   function petAct(action) {
     if (!petRow) return;
     var st = petCalc(petRow);
@@ -5947,6 +5994,7 @@ function timeOf(iso) {
     $('#playbtn').addEventListener('click', function () { petAct('play'); });
     var psf = $('#petselfie'); if (psf) psf.addEventListener('click', petSelfie);
     var pct = $('#petcert'); if (pct) pct.addEventListener('click', petCert);
+    paintGuest();
     $('#petrename').addEventListener('click', petRename);
     $('#sqbtn').addEventListener('click', squeeze);
     $('#dqsend').addEventListener('click', saveDq);
