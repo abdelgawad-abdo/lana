@@ -1675,12 +1675,14 @@ function timeOf(iso) {
     var kn = $('#knudge');
     if (kn) {
       var hungry = st.fullness < 25, sad = st.mood < 25;
-      kn.classList.toggle('hidden', !(hungry || sad));
-      if (hungry || sad) {
-        $('#knudgetx').textContent = hungry ? 'كوكو جعان — محتاج أكلة' : 'كوكو زعلان — محتاج حد يلعب معاه';
+      var hrs = petRow.last_fed ? (Date.now() - new Date(petRow.last_fed).getTime()) / 3600000 : 0;
+      var sick = hrs > 24;
+      kn.classList.toggle('hidden', !(hungry || sad || sick));
+      if (sick || hungry || sad) {
+        $('#knudgetx').textContent = sick ? 'كوكو تعبان شوية — محتاج دوا وراحة' : hungry ? 'كوكو جعان — محتاج أكلة' : 'كوكو زعلان — محتاج حد يلعب معاه';
         var kb = $('#knudgebtn');
-        kb.textContent = hungry ? 'أكّله' : 'العب معاه';
-        kb.onclick = function () { petAct(hungry ? 'eat' : 'play'); };
+        kb.textContent = sick ? 'اديله دوا' : hungry ? 'أكّله' : 'العب معاه';
+        kb.onclick = function () { if (sick) petMed(); else petAct(hungry ? 'eat' : 'play'); };
       }
     }
     if (window.__k2d) window.__k2d.setState(st.face === 'sad' ? 'sad' : 'sit');
@@ -1939,6 +1941,26 @@ function timeOf(iso) {
         });
       };
     }
+  }
+
+  function petMed() {
+    if (!petRow) return;
+    var st = petCalc(petRow);
+    var row = {
+      last_fed: new Date().toISOString(),
+      mood: clamp((isFinite(st.mood) ? st.mood : 50) + 8, 0, 100),
+      xp: (petRow.xp || 0) + 2,
+      last_by: me.who, last_action: 'med', updated_at: new Date().toISOString()
+    };
+    row.level = 1 + Math.floor(row.xp / 50);
+    petRow = Object.assign({}, petRow, row);
+    paintPet();
+    logAct('med', 'pet', '');
+    setTimeout(loadPetLog, 900);
+    sb.from('pet').update(row).eq('id', 1).then(function (r) {
+      if (r && r.error) { toast('مش عارفين نسجلها'); return; }
+      toast('كوكو بقى أحسن ✦');
+    });
   }
 
   function petAct(action) {
