@@ -2080,3 +2080,13 @@ body:not([data-view="home"]) #app{display:none}
 .petselfie:disabled{opacity:.55}
 .petrow{display:flex;gap:7px;margin-top:9px}
 .petrow .petselfie{margin:0;flex:1}
+
+/* ضيف النهاردة */
+.guestcard{margin-top:9px;padding:11px 12px;border-radius:13px;border:1px dashed rgba(226,196,139,.35);background:rgba(226,196,139,.05)}
+.gc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.gc-h b{font-size:12px;color:var(--gold)}
+.gc-h span{font-size:10px;color:#9c8b7d}
+.gc-t{font-size:12px;line-height:1.7;color:var(--cream);margin:0 0 8px}
+.gc-b{padding:8px 14px;border-radius:10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+  border:1px solid rgba(226,196,139,.45);background:rgba(226,196,139,.12);color:var(--gold)}
+.gc-b:disabled{opacity:.55}
