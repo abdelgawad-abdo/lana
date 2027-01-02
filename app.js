@@ -916,6 +916,25 @@ function timeOf(iso) {
     });
   }
 
+  function paintChatStat() {
+    var el = $('#chstat'); if (!el) return;
+    if (!msgs.length) { el.textContent = ''; return; }
+    var v = 0, ph = 0, byDay = {};
+    msgs.forEach(function (m) {
+      if (m.kind === 'voice') v++;
+      if (m.kind === 'photo') ph++;
+      var d = new Date(m.created_at);
+      if (!isNaN(d)) { var k = d.toDateString(); byDay[k] = (byDay[k] || 0) + 1; }
+    });
+    var best = 0, bestK = '';
+    Object.keys(byDay).forEach(function (k) { if (byDay[k] > best) { best = byDay[k]; bestK = k; } });
+    var parts = [arCount(msgs.length, 'رسالة واحدة', 'رسالتين', 'رسايل', 'رسالة')];
+    if (v) parts.push(arCount(v, 'صوتية', 'صوتيتين', 'صوتيات', 'صوتية'));
+    if (ph) parts.push(arCount(ph, 'صورة', 'صورتين', 'صور', 'صورة'));
+    if (best) parts.push('أكتر يوم ' + best + ' رسالة');
+    el.textContent = parts.join(' · ');
+  }
+
   function paintChatCal() {
     var el = $('#chatcal'); if (!el) return;
     var days = [], i;
@@ -1010,6 +1029,7 @@ function timeOf(iso) {
     }
     t.innerHTML = html;
     paintChatCal();
+    paintChatStat();
     (function groupBubbles() {
       var prev = null;
       Array.prototype.forEach.call(t.querySelectorAll('.bub'), function (b) {
@@ -5426,6 +5446,14 @@ function timeOf(iso) {
       paintDnd();
     });
     paintDnd();
+    var fb = $('#chfirst');
+    if (fb) fb.addEventListener('click', function () {
+      if (!msgs.length) { toast('لسه مفيش كلام'); return; }
+      var first = msgs[0];
+      var node = document.querySelector('#thread [data-mid="' + first.id + '"]');
+      if (node && node.scrollIntoView) node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      else toast('أول رسالة مش محمّلة');
+    });
     var f = $('#chfree');
     if (f) f.addEventListener('click', function () {
       send(g('كلمني لما تفضى', 'كلميني لما تفضي'), 'miss');
