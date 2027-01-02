@@ -231,6 +231,7 @@
     accessories();
     applyTint();
     paintGift();
+    paintOcc();
     need();
   }
   function need() {
@@ -651,6 +652,13 @@
       h += '<p class="sheet-sub">عيد ميلاد كوكو: ' + ad.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) +
         (bdayYears() > 1 ? ' · بقى ' + ard(bdayYears()) + ' سنة' : '') + '</p>';
     }
+    h += '<p class="sheet-sub">مناسبات جاية</p>';
+    occasions().forEach(function (o) {
+      var dd = daysTo(o.at);
+      h += '<div class="occrow"><span class="ocn">' + o.n + '</span>' +
+        '<span class="ocd">' + o.at.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) + '</span>' +
+        '<span class="ocw' + (dd === 0 ? ' now' : '') + '">' + (dd === 0 ? 'النهاردة' : dd === 1 ? 'بكرة' : 'بعد ' + ard(dd) + ' يوم') + '</span></div>';
+    });
     h += '<p class="sheet-sub">لحظات كوكو</p>' + momentsHtml();
     h += '</div><div class="ach">';
     ACH.forEach(function (a) {
@@ -1616,6 +1624,8 @@
       var a = $('#needBub').getAttribute('data-act');
       if (a) act(a);
     });
+    var oc = $('#occChip');
+    if (oc) oc.addEventListener('click', function (e) { e.stopPropagation(); occSheet(); });
     var mu = $('#mapUp');
     if (mu) mu.addEventListener('click', function (e) { e.stopPropagation(); upSheet(); });
     var gb = $('#giftBox');
@@ -1735,6 +1745,50 @@
   function bdayYears() {
     var a = adoptDate(); if (!a) return 1;
     return Math.max(1, new Date().getFullYear() - a.getFullYear());
+  }
+  function nextOn(month, day) {
+    var n = new Date(), y = n.getFullYear();
+    var d = new Date(y, month, day);
+    if (d.getTime() < new Date(y, n.getMonth(), n.getDate()).getTime()) d = new Date(y + 1, month, day);
+    return d;
+  }
+  function daysTo(d) {
+    var t = new Date(), a = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    var b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    return Math.round((b - a) / 86400000);
+  }
+  function occasions() {
+    var out = [];
+    var a = adoptDate();
+    if (a) out.push({ k: 'bday', n: 'عيد ميلاد كوكو', at: nextOn(a.getMonth(), a.getDate()) });
+    out.push({ k: 'newyear', n: 'سنة جديدة', at: nextOn(0, 1) });
+    out.sort(function (x, y) { return x.at - y.at; });
+    return out;
+  }
+  function occToday() {
+    var t = new Date();
+    var o = occasions().filter(function (x) { return daysTo(x.at) === 0; })[0];
+    return o || null;
+  }
+  function paintOcc() {
+    var el = $('#occChip'); if (!el) return;
+    var o = occToday();
+    if (!o || S.sleeping) { el.classList.remove('on'); return; }
+    el.textContent = o.n + ' ✦';
+    el.classList.add('on');
+  }
+  function occSheet() {
+    var list = occasions();
+    var h = '<p class="sheet-sub">المناسبات اللي جاية في عالم كوكو.</p><div class="occlist">';
+    list.forEach(function (o) {
+      var dd = daysTo(o.at);
+      var when = dd === 0 ? 'النهاردة' : dd === 1 ? 'بكرة' : 'بعد ' + ard(dd) + ' يوم';
+      h += '<div class="occrow"><span class="ocn">' + o.n + '</span>' +
+        '<span class="ocd">' + o.at.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) + '</span>' +
+        '<span class="ocw' + (dd === 0 ? ' now' : '') + '">' + when + '</span></div>';
+    });
+    h += '</div><p class="sheet-sub">في يوم المناسبة كوكو بيعمل حاجة خاصة.</p>';
+    openSheet('مناسبات كوكو', h);
   }
   function bdaySheet() {
     var h = '<img class="bdayimg" src="./media/w-cake.webp" alt="">' +
