@@ -5287,6 +5287,26 @@ function timeOf(iso) {
     });
   }
 
+  function paintChatBg() {
+    var b = store('mb-chatbg') || 'plain';
+    document.body.setAttribute('data-chatbg', b);
+    Array.prototype.forEach.call(document.querySelectorAll('#chatbggrid [data-cbg]'), function (x) {
+      x.classList.toggle('on', x.getAttribute('data-cbg') === b);
+    });
+  }
+
+  function wireChatBg() {
+    Array.prototype.forEach.call(document.querySelectorAll('#chatbggrid [data-cbg]'), function (x) {
+      x.addEventListener('click', function () { store('mb-chatbg', x.getAttribute('data-cbg')); paintChatBg(); });
+    });
+    var f = $('#chfree');
+    if (f) f.addEventListener('click', function () {
+      send(g('كلمني لما تفضى', 'كلميني لما تفضي'), 'miss');
+      toast('وصلها إنك مستنيها');
+    });
+    paintChatBg();
+  }
+
   function wireGroups() {
     var saved = {};
     try { saved = JSON.parse(store('mb-grp') || '{}') || {}; } catch (e) { saved = {}; }
@@ -5375,6 +5395,7 @@ function timeOf(iso) {
     paintTod();
     wireTheme();
     wireGroups();
+    wireChatBg();
     moveBanners();
     paintSurprise();
     setInterval(paintTod, 600000);
