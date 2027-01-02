@@ -1744,6 +1744,58 @@ function timeOf(iso) {
     im.src = './media/w-koko-' + frame + '.webp';
   }
 
+  /* شهادة تقدير لكوكو — من أرقامه الحقيقية */
+  function petCert() {
+    var btn = $('#petcert'); if (!btn || !petRow) return;
+    var st = petCalc(petRow);
+    var lvl = petRow.level || 1, xp = petRow.xp || 0;
+    btn.disabled = true; btn.textContent = 'بنكتبها…';
+    var W = 1080, H = 760;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var x = cv.getContext('2d');
+    x.fillStyle = '#15100d'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(226,196,139,.55)'; x.lineWidth = 6;
+    (x.roundRect ? x.roundRect(40, 40, W - 80, H - 80, 28) : x.rect(40, 40, W - 80, H - 80)); x.stroke();
+    x.strokeStyle = 'rgba(226,196,139,.25)'; x.lineWidth = 2;
+    (x.roundRect ? x.roundRect(58, 58, W - 116, H - 116, 22) : x.rect(58, 58, W - 116, H - 116)); x.stroke();
+    x.textAlign = 'center';
+    x.fillStyle = '#e2c48b';
+    x.font = '700 56px system-ui, "Segoe UI", Tahoma, sans-serif';
+    x.fillText('شهادة تقدير', W / 2, 175);
+    x.fillStyle = '#cbb79a';
+    x.font = '400 28px system-ui, "Segoe UI", Tahoma, sans-serif';
+    x.fillText('لأنه أحسن حاجة في اليوم', W / 2, 225);
+    x.fillStyle = '#f3e8d8';
+    x.font = '700 64px system-ui, "Segoe UI", Tahoma, sans-serif';
+    x.fillText(petRow.name || 'كوكو', W / 2, 335);
+    var d = new Date();
+    var lines = [
+      'المستوى ' + ard(lvl) + ' · ' + ard(xp) + ' نقطة',
+      (isFinite(st.fullness) ? 'شبعان ' + ard(st.fullness) + '٪' : 'شبعان —') + ' · ' +
+      (isFinite(st.mood) ? 'مزاجه ' + ard(st.mood) + '٪' : 'مزاجه —'),
+      (petRow.last_by ? 'آخر واحد اهتم بيه: ' + (UID_SLUG[petRow.last_by] || petRow.last_by) : '')
+    ];
+    x.fillStyle = '#cbb79a';
+    x.font = '400 32px system-ui, "Segoe UI", Tahoma, sans-serif';
+    lines.forEach(function (t, i) { if (t) x.fillText(t, W / 2, 420 + i * 52); });
+    x.fillStyle = 'rgba(226,196,139,.5)';
+    x.fillRect(W / 2 - 90, H - 190, 180, 2);
+    x.fillStyle = '#9c8b7d';
+    x.font = '400 26px system-ui, "Segoe UI", Tahoma, sans-serif';
+    x.fillText(d.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' }), W / 2, H - 140);
+    cv.toBlob(function (blob) {
+      btn.disabled = false; btn.textContent = 'شهادة تقدير';
+      if (!blob) return;
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'koko-cert-' + new Date().toISOString().slice(0, 7) + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      toast('الشهادة نزلت');
+    }, 'image/png');
+  }
+
   function petAct(action) {
     if (!petRow) return;
     var st = petCalc(petRow);
@@ -5894,6 +5946,7 @@ function timeOf(iso) {
     $('#feedbtn').addEventListener('click', function () { petAct('eat'); });
     $('#playbtn').addEventListener('click', function () { petAct('play'); });
     var psf = $('#petselfie'); if (psf) psf.addEventListener('click', petSelfie);
+    var pct = $('#petcert'); if (pct) pct.addEventListener('click', petCert);
     $('#petrename').addEventListener('click', petRename);
     $('#sqbtn').addEventListener('click', squeeze);
     $('#dqsend').addEventListener('click', saveDq);
