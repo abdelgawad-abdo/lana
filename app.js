@@ -410,7 +410,7 @@ function timeOf(iso) {
         loadDq();
         loadLetters();
         loadLines();
-        loadRecap(); loadForgot(); loadWhere(); loadMsgMonth();
+        loadRecap(); loadForgot(); loadWhere(); loadMsgMonth(); loadBeforeAfter();
         loadLists();
         loadJar();
         loadSafa();
@@ -651,7 +651,7 @@ function timeOf(iso) {
         }
       }],
       ['dayline', function (p) {
-        loadLines(); loadRecap(); loadForgot(); loadWhere(); loadMsgMonth();
+        loadLines(); loadRecap(); loadForgot(); loadWhere(); loadMsgMonth(); loadBeforeAfter();
         if (p.new && p.new.who && p.new.who !== me.who) {
           inotify({ ic: 'leaf', t: whoIs(p.new.who) + ' ' + byActor(p.new.who, 'كتب', 'كتبت') + ' سطر النهاردة', b: p.new.line || '', view: 'story' });
         }
@@ -4770,6 +4770,34 @@ function timeOf(iso) {
     var m = n % 100;
     return (m >= 3 && m <= 10) ? 'صور' : 'صورة';
   }
+  /* قبل وبعد: نفس المكان في وقتين */
+  function loadBeforeAfter() {
+    var card = $('#bacard'); if (!card) return;
+    sb.from('memories').select('at,title,place,photo').order('at', { ascending: true }).limit(200).then(function (r) {
+      var rows = (r.data || []).filter(function (m) { return m.place && String(m.place).trim() && m.at; });
+      var by = {};
+      rows.forEach(function (m) { var k = String(m.place).trim(); (by[k] = by[k] || []).push(m); });
+      var pick = null, pickPlace = '';
+      Object.keys(by).forEach(function (k) {
+        if (by[k].length >= 2 && !pick) { pick = by[k]; pickPlace = k; }
+      });
+      if (!pick) { card.classList.add('hidden'); return; }
+      var first = pick[0], last = pick[pick.length - 1];
+      card.classList.remove('hidden');
+      $('#baplace').textContent = pickPlace;
+      var col = function (m, tag) {
+        return '<div class="ba-col"><span class="ba-tag">' + tag + '</span>' +
+          (m.photo ? '<img alt="" data-ba="' + esc(m.photo) + '">' : '<div class="ba-noimg"></div>') +
+          (m.title ? '<b>' + esc(m.title) + '</b>' : '') + '<span>' + esc(albDate(m.at)) + '</span></div>';
+      };
+      $('#babody').innerHTML = col(first, 'أول مرة') + col(last, 'آخر مرة');
+      Array.prototype.forEach.call(card.querySelectorAll('[data-ba]'), function (im) {
+        signedUrl(im.getAttribute('data-ba')).then(function (u) { if (u) im.src = u; });
+      });
+      card.onclick = function () { go('story'); var a = $('#albumentry'); if (a) a.click(); };
+    }).catch(function () { card.classList.add('hidden'); });
+  }
+
   /* ذكرى منسية: ذكرى قديمة بتطلع مرة كل شهر، بنفس الاختيار مهما فتحت */
   /* رسالة الشهر: أقوى رسالة حقيقية في الشهر — بالريأكشن، وبعدها الأطول */
   function loadMsgMonth() {
