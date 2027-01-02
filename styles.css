@@ -1355,6 +1355,7 @@ body.petlive .petimgwrap img{opacity:0!important}
 .petacts .pact:active{transform:scale(.97)}
 #giftbtn.done{opacity:.62;color:#f1e2ce}
 .ptask-bonus{margin-top:6px;font-size:var(--tx-11_5);color:var(--gold)}
+.mem.rand{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 24px rgba(0,0,0,.35)}
 .petworld{display:flex;align-items:center;gap:var(--sp-10);margin-top:var(--sp-11);padding:var(--sp-14) var(--sp-16);border-radius:var(--r-18px);
   background:linear-gradient(135deg,#e9cd93,#cfa76b);
   border:1px solid rgba(120,80,30,.28);color:var(--ink);text-decoration:none;
