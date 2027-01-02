@@ -1543,11 +1543,23 @@
     var c = $('#cat');
     c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
   }
+  function applySeason() {
+    var rt = $('#roomart');
+    if (!rt) return;
+    var m = new Date().getMonth() + 1;
+    var k = '';
+    if (m === 12 || m === 1 || m === 2) k = 'winter';
+    else if (m === 6 || m === 7 || m === 8) k = 'summer';
+    else if (m === 3 || m === 4) k = 'ramadan';
+    else if (m === 5) k = 'eid';
+    ['winter', 'summer', 'ramadan', 'eid'].forEach(function (x) { rt.classList.toggle('season-' + x, x === k); });
+  }
   function applyTime(night) {
     var rt = $('#roomart');
     if (!rt) return;
     var day = dayOverride === null ? !night : dayOverride;
     rt.classList.toggle('day', day);
+    applySeason();
     var lg = rt.querySelector('.lampglow');
     if (lg) lg.style.opacity = day ? '.35' : '1';
   }
