@@ -2044,109 +2044,13 @@ body:not([data-view="home"]) #app{display:none}
 
 /* سطر النهاردة → ذكرى */
 .daycap{margin:0 0 14px;padding:13px 14px}
-.dc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
-.dc-h b{font-size:12.5px;color:var(--gold)}
-.dc-h span{font-size:10.5px;color:#9c8b7d}
-.daycap input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;font-family:inherit;font-size:13px;
-  border:1px solid rgba(226,196,139,.22);background:rgba(0,0,0,.28);color:var(--cream);outline:none}
-.daycap input::placeholder{color:#8d7c70}
-.dc-row{display:flex;align-items:center;gap:9px;margin-top:9px}
-.dc-row button{padding:9px 15px;border-radius:11px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
-  border:1px solid rgba(226,196,139,.45);background:rgba(226,196,139,.12);color:var(--gold)}
-.dc-row button:disabled{opacity:.55}
-.dc-hint{font-size:11px;color:#9c8b7d}
-
-/* قبل وبعد */
-.bacard{margin:0 0 14px;padding:13px 14px}
-.ba-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.ba-h b{font-size:12.5px;color:var(--gold)}
-.ba-h span{font-size:10.5px;color:#9c8b7d}
-.ba-body{display:flex;gap:9px}
-.ba-col{flex:1;min-width:0}
-.ba-col img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:11px;display:block;background:rgba(255,255,255,.04)}
-.ba-col b{display:block;font-size:12px;color:var(--cream);margin-top:6px;line-height:1.5}
-.ba-col span{display:block;font-size:10.5px;color:#9c8b7d;margin-top:2px}
-.ba-tag{display:block;font-size:10px;color:#c8a97a;margin-bottom:6px}
-.ba-noimg{width:100%;aspect-ratio:1;border-radius:11px;background:rgba(255,255,255,.045);border:1px dashed rgba(226,196,139,.22)}
-
-/* كارت من صورتين */
-.cardbtn{display:block;width:calc(100% - 24px);margin:8px auto 0;padding:11px;border-radius:13px;font-family:inherit;
-  font-size:13px;cursor:pointer;border:1px solid rgba(226,196,139,.32);background:rgba(226,196,139,.08);color:var(--gold)}
-.cardbtn:disabled{opacity:.55}
-
-/* سيلفي كوكو */
-.petselfie{display:block;width:100%;margin:9px 0 0;padding:10px;border-radius:12px;font-family:inherit;font-size:12.5px;
-  cursor:pointer;border:1px solid rgba(226,196,139,.3);background:rgba(226,196,139,.08);color:var(--gold)}
-.petselfie:disabled{opacity:.55}
-.petrow{display:flex;gap:7px;margin-top:9px}
-.petrow .petselfie{margin:0;flex:1}
-
-/* ضيف النهاردة */
-.guestcard{margin-top:9px;padding:11px 12px;border-radius:13px;border:1px dashed rgba(226,196,139,.35);background:rgba(226,196,139,.05)}
-.gc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
-.gc-h b{font-size:12px;color:var(--gold)}
-.gc-h span{font-size:10px;color:#9c8b7d}
-.gc-t{font-size:12px;line-height:1.7;color:var(--cream);margin:0 0 8px}
-.gc-b{padding:8px 14px;border-radius:10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
-  border:1px solid rgba(226,196,139,.45);background:rgba(226,196,139,.12);color:var(--gold)}
-.gc-b:disabled{opacity:.55}
-
-/* دخول الكروت بهدوء عند تغيير التاب */
-.view.enter .card{animation:cardIn .42s cubic-bezier(.2,.7,.3,1) both}
-.view.enter .card:nth-child(2){animation-delay:.04s}
-.view.enter .card:nth-child(3){animation-delay:.08s}
-.view.enter .card:nth-child(4){animation-delay:.12s}
-.view.enter .card:nth-child(n+5){animation-delay:.16s}
-@keyframes cardIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.view.enter .card{animation:none}}
-
-/* مذكرات كوكو */
-.petdiary{margin-top:9px;padding:11px 12px;border-radius:13px;border:1px dashed rgba(226,196,139,.35);background:rgba(226,196,139,.05)}
-.pd-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
-.pd-h b{font-size:12px;color:var(--gold)}
-.pd-h span{font-size:10px;color:#9c8b7d}
-.pd-t{margin:0;font-size:12px;line-height:1.85;color:#2a1118}
-
-.pd-now{margin:7px 0 0;font-size:11.5px;line-height:1.7;color:#6b4a2e}
-.pd-log{margin-top:6px;border-top:1px solid rgba(226,196,139,.25);padding-top:6px}
-.pd-log:empty{display:none}
-.pd-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#4a3325;padding:2px 0}
-.pd-row span{color:#9c8b7d;font-size:10px;white-space:nowrap}
-
-/* تنبيه كوكو */
-.knudge{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:14px;border:1px solid rgba(201,87,107,.45);background:rgba(201,87,107,.12);font-size:12px;color:#f6ecdd}
-.knudge.hidden{display:none}
-.knudge button{flex:none;border:0;border-radius:10px;padding:7px 12px;font-family:inherit;font-size:12px;font-weight:700;color:#2a1118;background:#e2c48b}
-
-.pd-recall{margin:6px 0 0;font-size:11.5px;line-height:1.7;color:#6b4a2e}
-.pd-recall.hidden{display:none}
-
-.petmsg{display:flex;gap:8px;margin-top:9px}
-.petmsg.hidden{display:none}
-.petmsg input{flex:1;min-width:0;padding:9px 11px;border-radius:11px;border:1px solid rgba(226,196,139,.3);background:rgba(255,255,255,.04);color:var(--cream);font-family:inherit;font-size:12px}
-.petmsg button{flex:none;border:0;border-radius:11px;padding:0 14px;font-family:inherit;font-size:12px;font-weight:700;color:#2a1118;background:var(--gold)}
-
-/* مهام كوكو اليومية */
-.pettasks{display:flex;gap:8px;margin-top:9px}
-.pettasks.hidden{display:none}
-.ptk{flex:1;display:flex;align-items:center;gap:6px;padding:9px 10px;border-radius:12px;border:1px solid rgba(226,196,139,.3);background:rgba(255,255,255,.03);font-size:11.5px;color:#3a2a20}
-.ptk i{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(226,196,139,.55);display:grid;place-items:center;font-style:normal;font-size:10px;color:transparent}
-.ptk.done{background:rgba(120,160,90,.16);border-color:rgba(110,150,80,.45);color:#2c4a1f}
-.ptk.done i{background:#5ea355;border-color:#5ea355;color:#fff}
-
-/* وضع التمويه: صفحة ملاحظات عادية */
-.disguise{position:fixed;inset:0;z-index:9999;background:#fafafa;color:#1b1b1b;display:flex;flex-direction:column;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-.disguise.hidden{display:none}
-.dg-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #e2e2e2}
-.dg-top b{font-size:15px;font-weight:600}
-.dg-top button{border:0;background:none;color:#555;font-size:13px;font-family:inherit}
-.dg-tx{flex:1;width:100%;border:0;outline:0;resize:none;padding:16px;font-size:15px;line-height:1.9;font-family:inherit;background:#fafafa;color:#1b1b1b}
-
-#pdrace{margin-top:4px}
-
-/* نقطة ع السطر */
-.dotbtn{display:block;width:100%;margin:0 0 10px;padding:9px 12px;border-radius:13px;border:1px dashed rgba(226,196,139,.35);background:rgba(226,196,139,.06);color:#f0dcb4;font-family:inherit;font-size:12px;font-weight:600}
-.dotbtn:active{transform:scale(.99)}
+.dc-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--gold);font-weight:700}
+.dc-x{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--dim);font-size:13px;line-height:1;padding:0}
+.dcrow{display:flex;gap:9px;align-items:flex-start;padding:9px 0 0}
+.dck{flex:0 0 auto;font-size:10.5px;color:var(--gold);border:1px solid var(--line);border-radius:8px;padding:2px 7px;margin-top:1px}
+.dct{min-width:0}
+.dct b{display:block;font-size:13px;color:var(--cream);font-weight:600;line-height:1.4}
+.dct span{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
 .dotrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
 .dotrow .dotbtn{margin:0}
 .dotgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:4px 0 12px}
