@@ -433,6 +433,7 @@ function timeOf(iso) {
         wireFirsts();
         wireOutings();
         loadStats();
+        loadTexts();
         live();
         touchSeen();
         initPush();
@@ -1584,6 +1585,20 @@ function timeOf(iso) {
       }).join('');
     }).catch(function () { box.innerHTML = '<div class="album-empty">السجل مش جاهز دلوقتي</div>'; });
   }
+  /* النصوص واللينكات الخاصة بتيجي من الداتابيز بعد الدخول، مش من الصفحة */
+  function loadTexts() {
+    sb.from('app_texts').select('k,v').then(function (r) {
+      if (r.error || !r.data) return;
+      var T = {};
+      r.data.forEach(function (x) { T[x.k] = x.v; });
+      if (T.name_abouda) NAMES.abouda = T.name_abouda;
+      if (T.name_shosho) NAMES.shosho = T.name_shosho;
+      var a = $('#spbtn'), i = $('#spimg');
+      if (a && T.spotify_url) a.setAttribute('href', T.spotify_url);
+      if (i && T.spotify_cover) i.setAttribute('src', T.spotify_cover);
+    }).catch(function () {});
+  }
+
   function loadStats() {
     var box = $('#stgrid'); if (!box) return;
     var T = [['messages', 'رسالة'], ['photos', 'صورة'], ['memories', 'ذكرى'], ['places', 'مكان'],
