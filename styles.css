@@ -1297,8 +1297,8 @@ h2.sec{font-family:"Aref";font-size:var(--tx-22);color:var(--gold);text-align:ri
 .petimgwrap{position:relative;width:100%;aspect-ratio:4/5;max-height:520px;overflow:hidden;
   background:
     radial-gradient(72% 52% at 50% 26%,#7a2f42 0%,#5a2030 30%,#3d1622 58%,#260f18 82%,#1c0a12 100%)}
-.petimgwrap:before{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;z-index:2;pointer-events:none;
-  background:linear-gradient(180deg,transparent 0%,rgba(56,20,32,.22) 44%,rgba(30,11,19,.72) 76%,rgba(24,10,16,.97) 100%)}
+.petimgwrap:before{content:"";position:absolute;left:0;right:0;bottom:0;height:15%;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,transparent 0%,rgba(30,11,19,.34) 62%,rgba(24,10,16,.86) 100%)}
 .petimgwrap:after{content:"";position:absolute;top:auto;right:auto;left:50%;bottom:6%;width:66%;height:12%;transform:translateX(-50%);
   z-index:0;pointer-events:none;border-radius:50%;
   background:radial-gradient(closest-side,rgba(255,190,150,.20),rgba(255,150,120,.06) 62%,transparent 78%)}
@@ -2193,7 +2193,7 @@ body:not([data-view="home"]) #app{display:none}
 .dotgrid button:active{background:var(--gold-a_18)}
 
 /* ---------- widget كوكو المصغر في تاب البيت ---------- */
-.kokowid{position:fixed;left:14px;right:14px;bottom:calc(var(--nav-h) + 12px);max-width:560px;margin:0 auto;z-index:25;
+.kokowid{position:relative;margin:0 0 var(--sp-12);z-index:5;
   display:flex;align-items:center;gap:var(--sp-11);padding:var(--sp-9) var(--sp-11);border-radius:var(--r-20px);border:1px solid var(--gold-a_34);
   background:linear-gradient(180deg,rgba(58,34,38,.97),rgba(30,17,21,.97));box-shadow:0 12px 26px rgba(0,0,0,.5);
   animation:kwIn .34s ease both}
