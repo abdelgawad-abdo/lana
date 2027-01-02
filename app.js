@@ -3168,9 +3168,49 @@ function timeOf(iso) {
       (best && best.best ? '<div class="year-quote">«' + esc(best.best) + '»</div>' : '') +
       '<div class="year-foot">العام الجاي كمان مع بعض.</div>';
   }
+  /* تصدير حصاد السنة: نفس اللي على الشاشة، في ملف يتطبع PDF */
+  function exportYear() {
+    var btn = $('#yearExp'); if (!btn) return;
+    var body = $('#yearBody'); if (!body) return;
+    var html = body.innerHTML;
+    if (!html || /album-empty/.test(html)) { toast('السنة دي لسه فاضية'); return; }
+    btn.disabled = true; btn.textContent = 'بنحضّر…';
+    var y = YR.year;
+    var css = 'body{background:#14100e;color:#f3e8d8;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;margin:0;padding:26px 18px 50px}' +
+      'h1{font-size:20px;color:#e2c48b;margin:0 0 18px;text-align:center}' +
+      '.year-hero{text-align:center;border:1px solid rgba(226,196,139,.28);border-radius:16px;padding:16px;margin:0 0 14px;background:rgba(255,255,255,.03)}' +
+      '.yh-k{display:block;font-size:12px;color:#c8a97a}.yh-n{display:block;font-size:34px;color:#e2c48b;margin:4px 0}.yh-s{font-size:12px;color:#9c8b7d}' +
+      '.year-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}' +
+      '.yg{border:1px solid rgba(226,196,139,.2);border-radius:12px;padding:10px;text-align:center;background:rgba(255,255,255,.02)}' +
+      '.yg b{display:block;font-size:19px;color:#e2c48b}.yg span{font-size:10.5px;color:#9c8b7d}' +
+      '.year-sec{margin:0 0 16px}.year-sec h3{font-size:13px;color:#c8a97a;margin:0 0 9px}' +
+      '.ybars{display:flex;align-items:flex-end;gap:5px;height:70px}.yb-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}' +
+      '.yb-col i{display:block;width:100%;background:rgba(226,196,139,.35);border-radius:3px}.yb-col.top i{background:#e2c48b}' +
+      '.yb-col span{font-size:8.5px;color:#9c8b7d}.ycap{font-size:11.5px;color:#9c8b7d;margin:8px 0 0}' +
+      '.ys-row{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid rgba(226,196,139,.12);font-size:12.5px}' +
+      '.ys-d{color:#c8a97a;font-size:11px}.ys-row i{color:#9c8b7d;font-size:11px}' +
+      '.year-quote{border-right:2px solid rgba(226,196,139,.5);padding:8px 11px;margin:0 0 14px;font-size:14px;line-height:1.8}' +
+      '.year-foot{text-align:center;font-size:12px;color:#9c8b7d;margin-top:18px}' +
+      '@media print{body{background:#fff;color:#111}.year-hero,.yg{border-color:#ddd}h1,.yh-n,.yg b{color:#8a6a3a}}';
+    var doc = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>حصاد سنة ' + y + '</title><style>' + css + '</style></head><body>' +
+      '<h1>حصاد سنة ' + ard(y) + ' بينا</h1>' + html + '</body></html>';
+    var blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'hasad-' + y + '.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    btn.disabled = false; btn.textContent = 'صدّر السنة (PDF)';
+    toast('نزل حصاد سنة ' + ard(y));
+  }
+
   function wireYear() {
     var w = $('#yearWrap'); if (!w) return;
     var en = $('#yearentry'); if (en) en.addEventListener('click', openYear);
+    var ex = $('#yearExp'); if (ex) ex.addEventListener('click', exportYear);
     $('#yearX').addEventListener('click', closeYear);
     $('#yearPrev').addEventListener('click', function () { YR.year--; loadYear(); });
     $('#yearNext').addEventListener('click', function () { YR.year++; loadYear(); });
