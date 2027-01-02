@@ -945,7 +945,7 @@ function timeOf(iso) {
     var evs = [];
     msgs.forEach(function (m) {
       if (!m.created_at || m.author_id === me.id) return;
-      var t = m.kind === 'miss' ? 'وحشتيني' : m.kind === 'voice' ? 'رسالة صوتية' : m.kind === 'photo' ? 'صورة' : (m.body || '');
+      var t = m.kind === 'miss' ? 'وحشتيني' : m.kind === 'think' ? 'فكرت فيك' : m.kind === 'voice' ? 'رسالة صوتية' : m.kind === 'photo' ? 'صورة' : (m.body || '');
       evs.push({ at: m.created_at, ic: m.kind === 'miss' ? '♥' : '·', t: (pname(m.author_slug) || '') + ': ' + String(t).slice(0, 50), go: 'chat' });
     });
     if (typeof photoRows !== 'undefined' && photoRows) photoRows.forEach(function (p) {
@@ -1054,6 +1054,9 @@ function timeOf(iso) {
       } else if (m.kind === 'need_ok') {
         html += '<div data-mid="' + m.id + '" class="bub miss" style="border-color:rgba(226,196,139,.55);background:linear-gradient(180deg,rgba(226,196,139,.22),rgba(226,196,139,.06))">' +
           esc(m.body) + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
+      } else if (m.kind === 'think') {
+        html += '<div data-mid="' + m.id + '" class="bub think">' + esc(m.body || 'فكرت فيك') +
+          '<span class="t">' + timeOf(m.created_at) + '</span></div>';
       } else if (m.kind === 'miss') {
         html += '<div data-mid="' + m.id + '" class="bub miss">' + esc(m.body || '♥') + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
       } else {
@@ -1211,6 +1214,7 @@ function timeOf(iso) {
 
   function notify(kind, preview) {
     if (Date.now() < dndUntil()) return;
+    if (kind === 'think') return;
     var nk = kind === 'miss' ? 'miss' : kind === 'photo' ? 'photo' : 'text';
     if (!notifOn(nk)) return;
     sb.auth.getSession().then(function (r) {
@@ -5507,6 +5511,16 @@ function timeOf(iso) {
       var v = b.getAttribute('data-go');
       var nb = document.querySelector('nav button[data-view="' + v + '"]');
       if (nb) nb.click();
+    });
+    var th = $('#chthink');
+    if (th) th.addEventListener('click', function () {
+      send('فكرت فيك دلوقتي', 'think');
+      toast('وصلها إنك افتكرتها ♥');
+    });
+    var sos = $('#chsos');
+    if (sos) sos.addEventListener('click', function () {
+      send('اتصل بيا بعد ٥ دقايق', 'miss');
+      toast('وصلتلها إشارة النجدة');
     });
     var fb = $('#chfirst');
     if (fb) fb.addEventListener('click', function () {
