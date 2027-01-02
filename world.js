@@ -75,7 +75,7 @@
     owned: ['collar'], worn: { head: null, face: null, neck: 'collar' },
     album: [], ach: [],
     feeds: 0, plays: 0, brushes: 0, teeth: 0, talks: 0, pets: 0, games: 0, sleeps: 0,
-    hot: {}, gift: '', intro: false, waters: 0, lastWater: 0
+    hot: {}, gift: '', intro: false, waters: 0, lastWater: 0, tint: 0
   };
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function load() {
@@ -195,6 +195,10 @@
     glasses: [50, 24, 27], collar: [50, 52, 27], scarf: [50, 51, 31], stars: [50, 50, 26]
   };
   var SLOTEL = { head: '#wornHead', face: '#wornFace', neck: '#wornNeck' };
+  function applyTint() {
+    var f = S.tint ? 'hue-rotate(' + (S.tint * 45) + 'deg)' : '';
+    $$('img').forEach(function (im) { if ((im.getAttribute('src') || '').indexOf('w-koko') >= 0) im.style.filter = f; });
+  }
   function accessories() {
     ['head', 'face', 'neck'].forEach(function (slot) {
       var el = $(SLOTEL[slot]);
@@ -220,6 +224,7 @@
     $('#catName').textContent = S.name;
     face();
     accessories();
+    applyTint();
     need();
   }
   function need() {
@@ -556,7 +561,15 @@
         '<span class="pr">' + (own ? 'عنده' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6v8.8"/></svg>' + ard(a.p)) + '</span></button>';
     });
     h += '</div>';
+    h += '<p class="sheet-sub">لون كوكو</p><div class="tints">';
+    for (var i = 0; i < 5; i++) h += '<button class="tint' + (S.tint === i ? ' on' : '') + '" data-tint="' + i + '" type="button"><i style="filter:hue-rotate(' + (i * 45) + 'deg)"></i></button>';
+    h += '</div>';
     openSheet('لبس كوكو', h);
+  }
+  function doTint(n) {
+    S.tint = Number(n) || 0;
+    applyTint(); save(); sfx.pop();
+    dressSheet();
   }
   function doDress(k) {
     var a = ACC.filter(function (x) { return x.k === k; })[0];
@@ -1480,9 +1493,10 @@
     });
     // تفويض داخل الشيت
     $('#sheetBody').addEventListener('click', function (e) {
-      var t = e.target.closest('[data-food],[data-acc],[data-buy],[data-game]');
+      var t = e.target.closest('[data-food],[data-acc],[data-buy],[data-game],[data-tint]');
       if (!t) return;
-      if (t.hasAttribute('data-food')) doFeed(t.getAttribute('data-food'));
+      if (t.hasAttribute('data-tint')) doTint(t.getAttribute('data-tint'));
+      else if (t.hasAttribute('data-food')) doFeed(t.getAttribute('data-food'));
       else if (t.hasAttribute('data-acc')) doDress(t.getAttribute('data-acc'));
       else if (t.hasAttribute('data-buy')) buy(t.getAttribute('data-buy'));
       else if (t.hasAttribute('data-game')) { closeSheet(); startGame(t.getAttribute('data-game')); }
