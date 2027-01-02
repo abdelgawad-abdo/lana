@@ -2112,3 +2112,8 @@ body:not([data-view="home"]) #app{display:none}
 .pd-log:empty{display:none}
 .pd-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#4a3325;padding:2px 0}
 .pd-row span{color:#9c8b7d;font-size:10px;white-space:nowrap}
+
+/* تنبيه كوكو */
+.knudge{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:14px;border:1px solid rgba(201,87,107,.45);background:rgba(201,87,107,.12);font-size:12px;color:#f6ecdd}
+.knudge.hidden{display:none}
+.knudge button{flex:none;border:0;border-radius:10px;padding:7px 12px;font-family:inherit;font-size:12px;font-weight:700;color:#2a1118;background:#e2c48b}

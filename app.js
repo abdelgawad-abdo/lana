@@ -1667,7 +1667,22 @@ function timeOf(iso) {
       setTimeout(function () { img.src = './media/w-koko-' + (PETFRAME[st.face] || 'sit') + '.webp'; img.style.opacity = '1'; }, 120);
       petFaceShown = st.face;
     }
-    $('#petlevel').textContent = 'مستوى ' + ar(petRow.level || 1);
+    var lv = petRow.level || 1;
+    var stageName = lv >= 10 ? 'أسطورة' : lv >= 6 ? 'كبير' : lv >= 3 ? 'شاب' : 'صغير';
+    $('#petlevel').textContent = 'مستوى ' + ar(lv) + ' · ' + stageName;
+    var nextAt = lv >= 10 ? null : (lv >= 6 ? 450 : lv >= 3 ? 250 : 100);
+    petStageProg = nextAt ? ('فاضل ' + ar(Math.max(0, nextAt - (petRow.xp || 0))) + ' نقطة لمرحلة ' + (lv >= 6 ? 'أسطورة' : lv >= 3 ? 'كبير' : 'شاب')) : 'وصل آخر مرحلة';
+    var kn = $('#knudge');
+    if (kn) {
+      var hungry = st.fullness < 25, sad = st.mood < 25;
+      kn.classList.toggle('hidden', !(hungry || sad));
+      if (hungry || sad) {
+        $('#knudgetx').textContent = hungry ? 'كوكو جعان — محتاج أكلة' : 'كوكو زعلان — محتاج حد يلعب معاه';
+        var kb = $('#knudgebtn');
+        kb.textContent = hungry ? 'أكّله' : 'العب معاه';
+        kb.onclick = function () { petAct(hungry ? 'eat' : 'play'); };
+      }
+    }
     if (window.__k2d) window.__k2d.setState(st.face === 'sad' ? 'sad' : 'sit');
     $('#fullbar').style.width = st.fullness + '%';
     $('#moodbar').style.width = st.mood + '%';
@@ -1691,6 +1706,8 @@ function timeOf(iso) {
     $('#petnote').textContent = note;
     paintPetDiary();
   }
+
+  var petStageProg = '';
 
   /* مذكرات كوكو: سطر باللي حصل النهاردة من أرقامه الحقيقية */
   function paintPetDiary() {
@@ -1724,7 +1741,7 @@ function timeOf(iso) {
       : 'نايم دلوقتي';
     if (st.fullness < 25) act = 'جعان ومش لاقي أكل';
     else if (st.mood < 25) act = 'زعلان ومستني حد يلعب معاه';
-    $('#pdnow').textContent = 'دلوقتي: ' + act;
+    $('#pdnow').textContent = 'دلوقتي: ' + act + (petStageProg ? ' · ' + petStageProg : '');
   }
 
   /* سجل أنشطة كوكو: مين أكّله ومين لعّب معاه */
