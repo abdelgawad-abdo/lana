@@ -76,7 +76,7 @@
     album: [], ach: [],
     feeds: 0, plays: 0, brushes: 0, teeth: 0, talks: 0, pets: 0, games: 0, sleeps: 0,
     hot: {}, gift: '', intro: false, waters: 0, lastWater: 0, tint: 0, foods: {}, moments: [],
-    adopt: '', bday: 0, up: [], decor: []
+    adopt: '', bday: 0, up: [], decor: [], friends: {}
   };
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function load() {
@@ -1034,6 +1034,27 @@
     'لقيت عملة معدنية في جيب الباب — خدها.',
     'شميت ريحة حاجة سخنة جاية من المطبخ.',
   ];
+  var FRIENDS = {
+    dog: { n: 'الكلب', lines: ['هاف هاف! مبسوط إنك جيت', 'الكلب بيجري حوالين الأوضة', 'عايز نلعب؟ هاف!'] },
+    rabbit: { n: 'الأرنب', lines: ['الأرنب بينطط من الفرح', 'الأرنب بيشم الجزرة', 'خد جزرة 🥕'] }
+  };
+  function petFriend(k) {
+    var f = FRIENDS[k]; if (!f) return;
+    var today = new Date().toDateString();
+    var line = pick(f.lines);
+    S.friends = S.friends || {};
+    if (S.friends[k] !== today) {
+      S.friends[k] = today;
+      addCoins(2);
+      addXP(3);
+      S.mood = clamp(S.mood + 4, 0, 100);
+      sfx.pop();
+      toast(line + ' · +٢ درهم');
+    } else {
+      toast(line);
+    }
+    render(); save();
+  }
   function mapSurprise() {
     var s = pick(SURPRISES);
     addCoins(3);
@@ -1657,6 +1678,9 @@
       var a = $('#needBub').getAttribute('data-act');
       if (a) act(a);
     });
+    var fd = $('#friendDog'), fr = $('#friendRabbit');
+    if (fd) fd.addEventListener('click', function (e) { e.stopPropagation(); petFriend('dog'); });
+    if (fr) fr.addEventListener('click', function (e) { e.stopPropagation(); petFriend('rabbit'); });
     var oc = $('#occChip');
     if (oc) oc.addEventListener('click', function (e) { e.stopPropagation(); occSheet(); });
     var mu = $('#mapUp');
