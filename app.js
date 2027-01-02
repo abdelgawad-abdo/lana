@@ -440,6 +440,7 @@ function timeOf(iso) {
         wireOutings();
         loadStats();
         loadTexts();
+        homeOrder();
         live();
         touchSeen();
         initPush();
@@ -1592,6 +1593,33 @@ function timeOf(iso) {
     }).catch(function () { box.innerHTML = '<div class="album-empty">السجل مش جاهز دلوقتي</div>'; });
   }
   /* النصوص واللينكات الخاصة بتيجي من الداتابيز بعد الدخول، مش من الصفحة */
+  /* ترتيب البيت: الحالة → العداد واليوميات → المناسبات → كوكو → المشاعر → وحشتيني */
+  function homeOrder() {
+    var home = document.getElementById('v-home');
+    if (!home) return;
+    var gToday = home.querySelector('.grp[data-grp="today"]');
+    var gHouse = home.querySelector('.grp[data-grp="house"]');
+    if (!gToday) return;
+    var gb = gToday.querySelector('.grp-b');
+    if (!gb) return;
+    var byId = function (id) { return document.getElementById(id); };
+    var pet = home.querySelector('.card.petcard');
+    var miss = home.querySelector('.card.miss');
+    var order = [
+      byId('dycard'), home.querySelector('.card.counter'), home.querySelector('.cdhead'), byId('cds'), byId('cdf'),
+      pet, byId('mocard'), miss, byId('onthisday')
+    ];
+    order.forEach(function (el) { if (el && el.parentNode) gb.appendChild(el); });
+    Array.prototype.slice.call(gb.children).forEach(function (el) {
+      if (order.indexOf(el) === -1) gb.appendChild(el);
+    });
+    if (gHouse) {
+      var hb = gHouse.querySelector('.grp-b');
+      var hm = byId('home');
+      if (hb && hm && hm.parentNode !== hb) hb.insertBefore(hm, hb.firstChild);
+    }
+  }
+
   function loadTexts() {
     sb.from('app_texts').select('k,v').then(function (r) {
       if (r.error || !r.data) return;
@@ -2056,7 +2084,8 @@ function timeOf(iso) {
         return { c: c, d: d, days: Math.round((d.getTime() - new Date().setHours(0, 0, 0, 0)) / 86400000) };
       }).sort(function (a, b) { return a.days - b.days; });
       var html = '';
-      rows.forEach(function (x) {
+      var extra = Math.max(0, rows.length - 2);
+      rows.slice(0, 2).forEach(function (x) {
         var c = x.c, days = x.days;
         var when = x.d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
         var unit = days === 0 ? 'النهاردة' : days === 1 ? 'بكرة' : 'يوم';
@@ -2069,6 +2098,7 @@ function timeOf(iso) {
           (c.note ? '<div class="nt">' + esc(c.note) + '</div>' : '') +
           '</div>';
       });
+      if (extra) html += '<div class="cd more"><div class="t">و' + ar(extra) + ' كمان</div><div class="d">في «المناسبات»</div></div>';
       $('#cds').innerHTML = html || '<div class="cd"><div class="t">لسه مفيش مناسبة</div></div>';
       /* تذكير بالمناسبات القريبة */
       var soon = rows.filter(function (x) { return x.days >= 0 && x.days <= 7; })[0];
