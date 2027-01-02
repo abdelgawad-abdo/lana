@@ -5214,6 +5214,80 @@ function timeOf(iso) {
     });
   }
 
+  /* كارت من صورتين: آخر صورتين، بحدود ذهبية وتاريخ، وينزل PNG */
+  function makeCard() {
+    var btn = $('#cardmake'); if (!btn) return;
+    var rows = photoRows.filter(function (p) { return p.path; }).slice(0, 2);
+    if (rows.length < 2) { toast('محتاج صورتين على الأقل'); return; }
+    btn.disabled = true; btn.textContent = 'بنعمل الكارت…';
+    Promise.all(rows.map(function (p) { return signedUrl(p.path); })).then(function (urls) {
+      var imgs = [], done = 0;
+      var fail = function () { btn.disabled = false; btn.textContent = 'اعمل كارت من صورتين'; toast('مقدرناش نحمّل الصور'); };
+      urls.forEach(function (u, i) {
+        if (!u) { fail(); return; }
+        var im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = function () {
+          imgs[i] = im;
+          if (++done === 2) drawCard(imgs, rows);
+        };
+        im.onerror = fail;
+        im.src = u;
+      });
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = 'اعمل كارت من صورتين';
+    });
+  }
+
+  function drawCard(imgs, rows) {
+    var btn = $('#cardmake');
+    var W = 1080, H = 1080;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var x = cv.getContext('2d');
+    x.fillStyle = '#14100e'; x.fillRect(0, 0, W, H);
+    var pad = 48, gap = 18, cw = (W - pad * 2 - gap) / 2, ch = 760, top = 120;
+    var draw = function (im, dx) {
+      var s = Math.max(cw / im.width, ch / im.height);
+      var dw = im.width * s, dh = im.height * s;
+      x.save();
+      x.beginPath();
+      x.roundRect ? x.roundRect(dx, top, cw, ch, 26) : x.rect(dx, top, cw, ch);
+      x.clip();
+      x.drawImage(im, dx + (cw - dw) / 2, top + (ch - dh) / 2, dw, dh);
+      x.restore();
+      x.strokeStyle = 'rgba(226,196,139,.55)'; x.lineWidth = 3;
+      x.beginPath();
+      x.roundRect ? x.roundRect(dx, top, cw, ch, 26) : x.rect(dx, top, cw, ch);
+      x.stroke();
+    };
+    draw(imgs[0], pad);
+    draw(imgs[1], pad + cw + gap);
+    x.textAlign = 'center';
+    x.fillStyle = '#e2c48b';
+    x.font = '700 46px system-ui, "Segoe UI", Tahoma, sans-serif';
+    x.fillText('ما بينّا', W / 2, 78);
+    x.fillStyle = '#cbb79a';
+    x.font = '400 30px system-ui, "Segoe UI", Tahoma, sans-serif';
+    var d1 = rows[0].created_at ? albDate(String(rows[0].created_at).slice(0, 10)) : '';
+    var d2 = rows[1].created_at ? albDate(String(rows[1].created_at).slice(0, 10)) : '';
+    x.fillText(d1, pad + cw / 2, top + ch + 46);
+    x.fillText(d2, pad + cw + gap + cw / 2, top + ch + 46);
+    x.fillStyle = 'rgba(226,196,139,.5)';
+    x.fillRect(W / 2 - 60, H - 118, 120, 2);
+    cv.toBlob(function (blob) {
+      if (!blob) { btn.disabled = false; btn.textContent = 'اعمل كارت من صورتين'; return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'card-' + new Date().toISOString().slice(0, 10) + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      btn.disabled = false; btn.textContent = 'اعمل كارت من صورتين';
+      toast('الكارت نزل');
+    }, 'image/png');
+  }
+
   function renderWall() {
     var wall = $('#wall'), html = '', n = 0;
     photoRows.forEach(function (p, i) {
@@ -5239,6 +5313,7 @@ function timeOf(iso) {
     }
     wall.innerHTML = html;
     var ap2 = $('#photoadd'); if (ap2) ap2.classList.remove('hidden');
+    var cm = $('#cardmake'); if (cm) cm.classList.toggle('hidden', photoRows.length < 2);
     $('#photocount').textContent = arCount(photoRows.length + PHOTOS.length, 'صورة واحدة', 'صورتين', 'صور', 'صورة');
     Array.prototype.forEach.call(wall.querySelectorAll('img'), function (img) {
       img.addEventListener('click', function () {
@@ -5806,6 +5881,7 @@ function timeOf(iso) {
     $('#dyclose').addEventListener('click', closeDiary);
     $('#photoadd').addEventListener('click', function () { $('#photofile').click(); });
     $('#photofile').addEventListener('change', function (e) { uploadPhotos(e.target.files); });
+    var cmk = $('#cardmake'); if (cmk) cmk.addEventListener('click', makeCard);
     $('#linesave').addEventListener('click', saveLine);
     $('#wishadd').addEventListener('click', function () { addItem('wish', '#wishin'); });
     $('#deckdraw').addEventListener('click', deckDraw);
