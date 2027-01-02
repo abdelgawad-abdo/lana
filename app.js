@@ -2791,6 +2791,53 @@ function timeOf(iso) {
       signedUrl(im.getAttribute('data-alb')).then(function (u) { if (u) im.src = u; });
     });
   }
+  /* تصدير الذكريات: ملف HTML جاهز يتفتح في أي متصفح ويتطبع */
+  function exportAlbum() {
+    var btn = $('#albumExp'); if (!btn) return;
+    var items = (ALBUM.items || []).slice();
+    if (!items.length) { toast('لسه مفيش ذكريات تصدّرها'); return; }
+    btn.disabled = true; btn.textContent = 'بنحضّر…';
+    var photos = items.filter(function (i) { return i.photo; });
+    Promise.all(photos.map(function (i) {
+      return signedUrl(i.photo).then(function (u) { return { i: i, u: u || '' }; }).catch(function () { return { i: i, u: '' }; });
+    })).then(function (links) {
+      var map = {};
+      links.forEach(function (l) { map[l.i.photo] = l.u; });
+      var html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+        '<title>ذكرياتنا</title><style>' +
+        'body{background:#14100e;color:#f3e8d8;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;margin:0;padding:28px 18px 60px}' +
+        'h1{font-size:22px;color:#e2c48b;margin:0 0 6px}p.sub{color:#9c8b7d;font-size:13px;margin:0 0 26px}' +
+        '.m{border:1px solid rgba(226,196,139,.22);border-radius:16px;padding:14px;margin:0 0 14px;background:rgba(255,255,255,.03);page-break-inside:avoid}' +
+        '.d{color:#c8a97a;font-size:12px;margin-bottom:6px}.t{font-size:16px;margin:0 0 6px}' +
+        '.n{font-size:14px;line-height:1.7;color:#e8dcc9;margin:0}.p{display:inline-block;margin-top:8px;font-size:12px;color:#9c8b7d}' +
+        'img{width:100%;max-width:420px;border-radius:12px;margin-top:10px;display:block}' +
+        '@media print{body{background:#fff;color:#111}.m{border-color:#ddd}.d{color:#8a6a3a}}' +
+        '</style></head><body><h1>ذكرياتنا</h1><p class="sub">' + esc(ar(items.length)) + ' ذكرى · اتصرّدت ' +
+        esc(new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })) + '</p>';
+      items.forEach(function (i) {
+        html += '<div class="m"><div class="d">' + esc(albDate(i.at)) + (i.who ? ' · ' + esc(whoIs(i.who)) : '') + '</div>' +
+          (i.title ? '<h2 class="t">' + esc(i.title) + '</h2>' : '') +
+          (i.note ? '<p class="n">' + esc(i.note) + '</p>' : '') +
+          (i.place ? '<span class="p">' + esc(i.place) + '</span>' : '') +
+          (i.photo && map[i.photo] ? '<img src="' + esc(map[i.photo]) + '" alt="">' : '') + '</div>';
+      });
+      html += '</body></html>';
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'zekrayatna-' + new Date().toISOString().slice(0, 10) + '.html';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      btn.disabled = false; btn.textContent = 'صدّر ذكرياتنا';
+      toast('نزل ملف فيه ' + ar(items.length) + ' ذكرى');
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = 'صدّر ذكرياتنا';
+      toast('التصدير مش شغال دلوقتي');
+    });
+  }
+
   function saveMemory() {
     var at = $('#memAt').value || new Date().toISOString().slice(0, 10);
     var title = ($('#memTitle').value || '').trim();
@@ -2822,6 +2869,7 @@ function timeOf(iso) {
     var w = $('#albumWrap'); if (!w) return;
     var en = $('#albumentry'); if (en) en.addEventListener('click', openAlbum);
     $('#albumX').addEventListener('click', closeAlbum);
+    var ex = $('#albumExp'); if (ex) ex.addEventListener('click', exportAlbum);
     $('#albumAdd').addEventListener('click', function () {
       $('#memAt').value = new Date().toISOString().slice(0, 10);
       $('#memMsg').textContent = '';
