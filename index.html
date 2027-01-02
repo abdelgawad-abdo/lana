@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=108">
+<link rel="stylesheet" href="./styles.css?v=109">
 <link rel="stylesheet" href="./system.css?v=104">
 <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
 </head>
@@ -613,7 +613,17 @@
       <div class="bk-h"><b>ذكرياتنا في ملف</b><i>نسخة كاملة تقدر تحتفظ بيها بره التطبيق</i></div>
       <button class="bkbtn" id="exportbtn">نزّل نسخة احتياطية</button>
       <div class="bk-st" id="exportst"></div>
-    </div><div class="card backupcard" id="auditcard">
+    </div><div class="card themecard" id="themecard">
+      <div class="bk-h"><b>شكل البيت</b><i>الخلفية اللي تريحك</i></div>
+      <div class="themegrid" id="themegrid">
+        <button type="button" data-theme="auto"><i class="sw sw-auto"></i><span>حسب الوقت</span></button>
+        <button type="button" data-theme="warm"><i class="sw sw-warm"></i><span>دافي</span></button>
+        <button type="button" data-theme="night"><i class="sw sw-night"></i><span>ليلي</span></button>
+        <button type="button" data-theme="rose"><i class="sw sw-rose"></i><span>وردي</span></button>
+        <button type="button" data-theme="sand"><i class="sw sw-sand"></i><span>رملي</span></button>
+      </div>
+    </div>
+    <div class="card backupcard" id="auditcard">
       <div class="bk-h"><b>سجل التعديلات</b><i>مين زوّد ومين شال</i></div>
       <div class="au-list" id="aulist"><div class="album-empty">…</div></div>
     </div><button class="trow" id="apkdl" type="button"><b>نزّلي التطبيق</b><i>نسخة أندرويد كاملة</i></button><button class="trow" id="helpbtn" type="button"><b>إزاي تفعّليها؟</b><i>خطوات التثبيت على الشاشة</i></button><button class="trow" id="lockbtn" type="button"><b>اقفل الجهاز ده</b><i>تسجيل خروج من الجهاز</i></button></div><button class="sheetx" id="tsheetx" type="button">تمام</button></div></div>
@@ -905,6 +915,6 @@
 <script src="./vendor/leaflet/leaflet.js"></script>
 <script src="./vendor/supabase.js"></script>
 <script src="./worlds.js?v=101"></script>
-<script src="./app.js?v=108"></script>
+<script src="./app.js?v=109"></script>
 </body>
 </html>

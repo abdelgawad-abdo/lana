@@ -57,6 +57,23 @@ body[data-tod="night"]{background:radial-gradient(120% 70% at 50% -15%,#221733 0
 .hc-acts button svg{width:20px;height:20px;stroke:var(--gold)}
 .hc-acts button span{font-size:11.5px;line-height:1}
 .hc-acts button:active{transform:scale(.97)}
+/* شكل البيت: خلفيات يختارها */
+body[data-theme="warm"]{background:radial-gradient(120% 70% at 50% -15%,#43281c 0%,#241511 48%,#120b09 100%) fixed}
+body[data-theme="night"]{background:radial-gradient(120% 70% at 50% -15%,#241a36 0%,#161022 48%,#0a0810 100%) fixed}
+body[data-theme="rose"]{background:radial-gradient(120% 70% at 50% -15%,#47202f 0%,#281320 48%,#140a11 100%) fixed}
+body[data-theme="sand"]{background:radial-gradient(120% 70% at 50% -15%,#3b3227 0%,#231d17 48%,#100d0a 100%) fixed}
+.themecard{padding:13px}
+.themegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:9px}
+.themegrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px;border-radius:12px;
+  border:1px solid rgba(226,196,139,.18);background:rgba(255,255,255,.03);color:#c9b7a1;font-family:inherit}
+.themegrid button.on{border-color:rgba(226,196,139,.8);background:rgba(226,196,139,.14);color:var(--cream)}
+.themegrid .sw{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.18);display:block}
+.sw-auto{background:linear-gradient(135deg,#3d2a1c,#3a1620 50%,#221733)}
+.sw-warm{background:linear-gradient(135deg,#43281c,#241511)}
+.sw-night{background:linear-gradient(135deg,#241a36,#161022)}
+.sw-rose{background:linear-gradient(135deg,#47202f,#281320)}
+.sw-sand{background:linear-gradient(135deg,#3b3227,#231d17)}
+.themegrid button span{font-size:10.5px;line-height:1}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,textarea{font-family:inherit}
 .hidden{display:none!important}
