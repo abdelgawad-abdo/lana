@@ -5287,6 +5287,28 @@ function timeOf(iso) {
     });
   }
 
+  function wireGroups() {
+    var saved = {};
+    try { saved = JSON.parse(store('mb-grp') || '{}') || {}; } catch (e) { saved = {}; }
+    Array.prototype.forEach.call(document.querySelectorAll('.grp[data-grp]'), function (g) {
+      var key = g.getAttribute('data-grp');
+      if (saved[key]) g.classList.add('closed');
+      var h = g.querySelector('.grp-h');
+      if (!h) return;
+      if (!h.querySelector('.grp-x')) {
+        var x = document.createElement('span');
+        x.className = 'grp-x';
+        x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+        h.appendChild(x);
+      }
+      h.addEventListener('click', function () {
+        g.classList.toggle('closed');
+        saved[key] = g.classList.contains('closed');
+        store('mb-grp', JSON.stringify(saved));
+      });
+    });
+  }
+
   function wireTheme() {
     Array.prototype.forEach.call(document.querySelectorAll('#themegrid [data-theme]'), function (b) {
       b.addEventListener('click', function () {
@@ -5352,6 +5374,7 @@ function timeOf(iso) {
     homeTidy();
     paintTod();
     wireTheme();
+    wireGroups();
     moveBanners();
     paintSurprise();
     setInterval(paintTod, 600000);

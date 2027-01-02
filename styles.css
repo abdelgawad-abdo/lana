@@ -74,6 +74,13 @@ body[data-theme="sand"]{background:radial-gradient(120% 70% at 50% -15%,#3b3227 
 .sw-rose{background:linear-gradient(135deg,#47202f,#281320)}
 .sw-sand{background:linear-gradient(135deg,#3b3227,#231d17)}
 .themegrid button span{font-size:10.5px;line-height:1}
+/* أقسام البيت تتقفل وتتفتح */
+.grp.closed .grp-b{display:none}
+.grp-h{position:relative}
+.grp-h .grp-x{display:inline-grid;place-items:center;width:22px;height:22px;margin-inline-start:6px;
+  color:rgba(226,196,139,.75);transition:transform .18s ease}
+.grp-h .grp-x svg{width:16px;height:16px}
+.grp.closed .grp-h .grp-x{transform:rotate(-90deg)}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,textarea{font-family:inherit}
 .hidden{display:none!important}
