@@ -699,3 +699,14 @@ svg{display:block}
 .up .upr{font-size:12px;font-weight:700;color:#ffd479;white-space:nowrap}
 .up.done{border-color:rgba(150,220,160,.45)}
 .up.done .upr{color:#9fe0a6}
+
+/* مناسبات كوكو */
+.occchip{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:7;display:none;border:1px solid rgba(226,196,139,.5);background:linear-gradient(180deg,rgba(90,52,40,.92),rgba(48,26,24,.92));color:#ffe6b8;font-family:inherit;font-size:12px;font-weight:700;padding:7px 14px;border-radius:999px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.occchip.on{display:block}
+.occchip:active{transform:translateX(-50%) scale(.96)}
+.occlist{margin:8px 0 6px}
+.occrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(226,196,139,.14);font-size:12.5px;color:#f3e2c8}
+.occrow .ocn{flex:1;font-weight:600}
+.occrow .ocd{color:#c9b08c;font-size:11.5px}
+.occrow .ocw{color:#ffd479;font-size:11.5px;font-weight:700;min-width:64px;text-align:left}
+.occrow .ocw.now{color:#9fe0a6}
