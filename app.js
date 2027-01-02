@@ -410,7 +410,7 @@ function timeOf(iso) {
         loadDq();
         loadLetters();
         loadLines();
-        loadRecap();
+        loadRecap(); loadForgot();
         loadLists();
         loadJar();
         loadSafa();
@@ -651,7 +651,7 @@ function timeOf(iso) {
         }
       }],
       ['dayline', function (p) {
-        loadLines(); loadRecap();
+        loadLines(); loadRecap(); loadForgot();
         if (p.new && p.new.who && p.new.who !== me.who) {
           inotify({ ic: 'leaf', t: whoIs(p.new.who) + ' ' + byActor(p.new.who, 'كتب', 'كتبت') + ' سطر النهاردة', b: p.new.line || '', view: 'story' });
         }
@@ -4617,6 +4617,58 @@ function timeOf(iso) {
     var m = n % 100;
     return (m >= 3 && m <= 10) ? 'صور' : 'صورة';
   }
+  /* ذكرى منسية: ذكرى قديمة بتطلع مرة كل شهر، بنفس الاختيار مهما فتحت */
+  function loadForgot() {
+    var card = $('#forgotcard'); if (!card) return;
+    Promise.all([
+      sb.from('memories').select('at,title,note,place,photo,who').order('at', { ascending: true }).limit(200),
+      sb.from('photos').select('path,who,created_at').order('created_at', { ascending: true }).limit(200)
+    ]).then(function (res) {
+      var items = [];
+      ((res[0] && res[0].data) || []).forEach(function (m) {
+        if (!m.at && !m.title && !m.photo) return;
+        items.push({ at: m.at || '', title: m.title || '', note: m.note || '', photo: m.photo || '', who: m.who || '' });
+      });
+      ((res[1] && res[1].data) || []).forEach(function (p) {
+        if (!p.path) return;
+        items.push({ at: String(p.created_at || '').slice(0, 10), title: '', note: '', photo: p.path, who: p.who || '' });
+      });
+      var cutoff = Date.now() - 14 * 86400000;
+      var old = items.filter(function (i) { return i.at && new Date(i.at + 'T00:00:00').getTime() < cutoff; });
+      if (!old.length) old = items;
+      if (old.length < 2) { card.classList.add('hidden'); return; }
+      var d = new Date();
+      var seed = d.getFullYear() * 12 + d.getMonth();
+      var pick = old[seed % old.length];
+      card.classList.remove('hidden');
+      card.setAttribute('data-mid', pick.photo || pick.at);
+      $('#fgdate').textContent = fgWhen(pick.at);
+      var img = $('#fgphoto');
+      if (pick.photo) {
+        img.classList.add('on');
+        signedUrl(pick.photo).then(function (u) { if (u) img.src = u; });
+        img.onclick = function (e) { e.stopPropagation(); if (img.src) showLbUrl(img.src); };
+      } else { img.classList.remove('on'); img.onclick = null; }
+      var txt = pick.title || pick.note || 'ذكرى من أيامنا';
+      $('#fgtx').innerHTML = esc(txt) + (pick.place ? '<span class="fg-d">' + esc(pick.place) + '</span>' : '');
+      card.onclick = function () {
+        go('story');
+        var alb = $('#albumentry'); if (alb) alb.click();
+      };
+    }).catch(function () { card.classList.add('hidden'); });
+  }
+  function fgWhen(at) {
+    if (!at) return '';
+    var d = new Date(at + 'T00:00:00');
+    if (isNaN(d)) return '';
+    var days = Math.floor((Date.now() - d.getTime()) / 86400000);
+    if (days < 1) return 'النهاردة';
+    if (days < 30) return 'من ' + ar(days) + ' يوم';
+    var months = Math.floor(days / 30);
+    if (months < 12) return 'من ' + ar(months) + ' شهر';
+    return 'من ' + ar(Math.floor(months / 12)) + ' سنة';
+  }
+
   function loadRecap() {
     var since = new Date(Date.now() - 30 * 86400000).toISOString();
     var jobs = [
