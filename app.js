@@ -4,8 +4,15 @@
   var $ = function (s) { return document.querySelector(s); };
   /* الأسماء الحقيقية بتيجي من الداتابيز (app_texts) بعد الدخول — الافتراضي هنا عام مش اسم */
   var NAMES = { abouda: '', shosho: '' };
-  var NAME_FALLBACK = { abouda: 'حبيبي', shosho: 'حبيبتي' };
+  var NAME_FALLBACK = { abouda: 'عبّودة', shosho: 'شوشو' };
   function pname(slug) { return NAMES[slug] || NAME_FALLBACK[slug] || ''; }
+  /* أسماء شاشة الدخول تظهر فورًا — قبل أي fetch */
+  function paintGateNames() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-t^="name_"]'), function (el) {
+      var k = el.getAttribute('data-t').replace('name_', '');
+      if (!el.textContent || !el.textContent.trim()) el.textContent = pname(k);
+    });
+  }
   function fillNames(t) {
     return String(t == null ? '' : t).split('%S%').join(pname('shosho')).split('%A%').join(pname('abouda'));
   }
@@ -1505,8 +1512,8 @@ function timeOf(iso) {
     return '<div class="dy-p' + (isMe ? ' me' : '') + '">' +
       '<div class="n">' + label + '</div>' +
       (row ? ((m ? '<div class="m">' + m + '</div>' : '') + (t ? '<div class="t">' + esc(t) + '</div>'
-              : '<div class="e">' + (isMe ? 'لسه مكتبتش يومك' : 'لسه مكتبش') + '</div>'))
-           : '<div class="e">' + (isMe ? 'لسه مكتبتش يومك' : 'لسه مكتبش') + '</div>') +
+              : '<div class="e">' + (isMe ? 'لسه مكتبتش يومك' : 'لسه مكتبتش يومها') + '</div>'))
+           : '<div class="e">' + (isMe ? 'لسه مكتبتش يومك' : 'لسه مكتبتش يومها') + '</div>') +
       '</div>';
   }
   function paintDiary() {
@@ -6580,6 +6587,7 @@ function timeOf(iso) {
   }
 
   function start() {
+    paintGateNames();
     homeTidy();
     paintTod();
     wireTheme();
@@ -6634,6 +6642,7 @@ function timeOf(iso) {
   }
 
   wireChatFx();
+  paintGateNames();
 
   start();
 })();
