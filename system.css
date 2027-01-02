@@ -319,7 +319,7 @@ nav button.on:after{box-shadow:0 0 10px rgba(226,196,139,.6)}
 }
 
 /* ---------- ١٣) كلامنا: هيدر ثابت وثريد بيتحرك لوحده ---------- */
-#v-chat.on{display:flex;flex-direction:column;height:auto;overflow:visible}
+#v-chat.on{display:flex;flex-direction:column;height:auto;overflow:visible;padding-bottom:calc(var(--nav-h) + 84px)}
 #v-chat .chathead{flex:0 0 auto}
 #v-chat #thread{flex:0 0 auto;min-height:calc(100dvh - 250px);overflow:visible}
 #v-chat #thread>*{flex:0 0 auto}
