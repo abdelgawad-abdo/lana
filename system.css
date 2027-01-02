@@ -319,9 +319,9 @@ nav button.on:after{box-shadow:0 0 10px rgba(226,196,139,.6)}
 }
 
 /* ---------- ١٣) كلامنا: هيدر ثابت وثريد بيتحرك لوحده ---------- */
-#v-chat.on{display:flex;flex-direction:column;height:calc(100dvh - var(--nav-h));overflow:hidden}
+#v-chat.on{display:flex;flex-direction:column;height:auto;overflow:visible}
 #v-chat .chathead{flex:0 0 auto}
-#v-chat #thread{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
-  -webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#v-chat #thread{flex:0 0 auto;min-height:calc(100dvh - 250px);overflow:visible}
+#v-chat #thread>*{flex:0 0 auto}
 #v-chat #thread::-webkit-scrollbar{width:0}
 @media (min-width:1024px){#v-chat.on{height:100dvh}}
