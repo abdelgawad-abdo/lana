@@ -75,9 +75,33 @@
   };
 
   /* ================= الحالة ================= */
-  var KEY = 'koko-v1';
+  var PET = 'cat';
+  try { PET = String(new URLSearchParams(location.search).get('pet') || 'cat'); } catch (e) {}
+  if (['cat', 'dog', 'rabbit'].indexOf(PET) < 0) PET = 'cat';
+  var PETART = { dog: 'w-friend-dog.webp', rabbit: 'w-friend-rabbit.webp' };
+  var PETNAME = { cat: 'كوكو', dog: 'الكلب', rabbit: 'الأرنب' };
+  var PETKIND = { cat: 'القطة', dog: 'الكلب', rabbit: 'الأرنب' };
+  var KEY = 'pet-' + PET + '-v1';
+  function paintPetIdentity() {
+    var t = document.getElementById('portalTitle'), s2 = document.getElementById('portalSub');
+    if (t) t.textContent = PET === 'cat' ? 'عالم كوكو' : ('عالم ' + PETKIND[PET]);
+    if (s2) s2.textContent = PET === 'cat' ? 'بيت صغير، وقطة كبيرة' : 'بيت صغير، و' + PETKIND[PET] + ' كبيرة';
+    var pn = document.getElementById('petname'); if (pn && PET !== 'cat') pn.textContent = S.name;
+    if (PET !== 'cat' && PETART[PET]) {
+      var sc = document.getElementById('sceneKoko');
+      if (sc) sc.src = './media/' + PETART[PET];
+      var sl = document.getElementById('sleepKoko'); if (sl) sl.src = './media/' + PETART[PET];
+      var et = document.getElementById('eatKoko'); if (et) et.src = './media/' + PETART[PET];
+    }
+    if (PET !== 'cat') {
+      var fd = document.getElementById('friendDog'), fr = document.getElementById('friendRabbit');
+      if (fd) fd.style.display = 'none';
+      if (fr) fr.style.display = 'none';
+    }
+  }
+
   var S = {
-    name: 'كوكو', coins: 40, xp: 0, level: 1,
+    name: PETNAME[PET], coins: 40, xp: 0, level: 1,
     hunger: 78, mood: 74, energy: 68, clean: 72,
     t: Date.now(), sleeping: false,
     owned: ['collar'], worn: { head: null, face: null, neck: 'collar' },
@@ -90,6 +114,7 @@
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
+      if (!raw && PET === 'cat') raw = localStorage.getItem('koko-v1');
       if (!raw) return;
       var o = JSON.parse(raw);
       for (var k in S) if (o[k] !== undefined) S[k] = o[k];
@@ -1194,7 +1219,10 @@
     var b = $('#brushBar'); if (b) b.style.width = Math.max(0, Math.min(100, v)) + '%';
   }
   function bathHint(t) { var h = $('#sceneHint'); if (h) h.textContent = t; }
-  function kokoSrc(src) { var k = $('#sceneKoko'); if (k && k.src.indexOf(src) === -1) k.src = './media/' + src; }
+  function kokoSrc(src) {
+    if (PET !== 'cat' && PETART[PET]) src = PETART[PET];
+    var k = $('#sceneKoko'); if (k && k.src.indexOf(src) === -1) k.src = './media/' + src;
+  }
   function bathTilt(deg) { var k = $('#sceneKoko'); if (k) k.style.setProperty('--tilt', deg.toFixed(2) + 'deg'); }
   function openBath() {
     if (S.sleeping) { toast('كوكو نايم… صحّيه الأول'); return; }
@@ -1946,6 +1974,7 @@
 
   function boot() {
     load();
+    paintPetIdentity();
     if (!S.adopt) { S.adopt = new Date().toISOString(); save(); }
     try { muted = localStorage.getItem('koko-mute') === '1'; } catch (e) {}
     $('#sndBtn').classList.toggle('muted', muted);
