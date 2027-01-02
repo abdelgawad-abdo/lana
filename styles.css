@@ -1356,6 +1356,12 @@ body.petlive .petimgwrap img{opacity:0!important}
 #giftbtn.done{opacity:.62;color:#f1e2ce}
 .ptask-bonus{margin-top:6px;font-size:var(--tx-11_5);color:var(--gold)}
 .mem.rand{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 24px rgba(0,0,0,.35)}
+.mem-del{border:1px solid rgba(224,106,122,.45);background:rgba(224,106,122,.08);color:#f0b9c1;border-radius:var(--r-12px);padding:var(--sp-10) var(--sp-12);font-size:var(--tx-12);font-family:inherit;margin-inline-end:auto}
+.mem-del.confirm{background:rgba(224,106,122,.22);color:#ffd9de}
+.undo-bar{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h) + 10px);z-index:95;max-width:560px;margin:0 auto;display:none;align-items:center;gap:var(--sp-10);padding:var(--sp-10) var(--sp-14);border-radius:var(--r-14px);background:rgba(30,16,21,.97);border:1px solid var(--line);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.undo-bar.on{display:flex}
+.undo-bar span{flex:1;font-size:var(--tx-12_5);color:var(--cream)}
+.undo-bar button{border:none;background:none;color:var(--gold);font-family:inherit;font-size:var(--tx-13);font-weight:700;padding:var(--sp-4) var(--sp-6)}
 .mem-month{font-size:var(--tx-11_5);color:var(--dim);letter-spacing:.04em;margin:var(--sp-10) 2px var(--sp-6)}
 .mem-top{display:flex;align-items:center;gap:var(--sp-8);flex-wrap:wrap;margin:0 0 var(--sp-10);font-size:var(--tx-12);color:var(--dim)}
 .mem-top b{color:var(--cream);font-size:var(--tx-13_5)}
