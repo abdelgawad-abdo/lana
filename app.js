@@ -3226,7 +3226,7 @@ function timeOf(iso) {
   }
 
   /* ---------- ألبوم الذكريات ---------- */
-  var ALBUM = { open: false, filter: 'all', items: [], q: '', day: '' };
+  var ALBUM = { open: false, filter: 'all', items: [], q: '', day: '', rand: '' };
   var MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   function albDate(iso) {
     var d = new Date(String(iso || '') + 'T12:00:00');
@@ -3306,7 +3306,7 @@ function timeOf(iso) {
       html += '<div class="mem-inc"><span>' + arCount(inc.length, 'ذكرى ناقصة واحدة', 'ذكرتين ناقصين', 'ذكريات ناقصة', 'ذكرى ناقصة') + ' — عنوان من غير حكاية ولا مكان</span><button type="button" data-inc="1">كمّلها</button></div>';
     }
     items.forEach(function (i) {
-      html += '<div class="mem">' +
+      html += '<div class="mem' + (ALBUM.rand && i === ALBUM.rand ? ' rand' : '') + '">' +
         (i.kind === 'memories' && i.id ? '<button class="mem-edit" type="button" data-edit="' + esc(i.id) + '" aria-label="عدّل الذكرى">✎</button>' : '') +
         (i.photo ? '<img class="mem-ph" loading="lazy" alt="" data-alb="' + esc(i.photo) + '">' : '') +
         '<div class="mem-tx"><div class="mem-d">' + albDate(i.at) + (i.who ? ' · ' + esc(whoIs(i.who)) : '') + '</div>' +
@@ -3319,7 +3319,27 @@ function timeOf(iso) {
     Array.prototype.forEach.call(list.querySelectorAll('[data-alb]'), function (im) {
       signedUrl(im.getAttribute('data-alb')).then(function (u) { if (u) im.src = u; });
     });
+    if (ALBUM.rand) {
+      var rEl = list.querySelector('.mem.rand');
+      if (rEl && rEl.scrollIntoView) rEl.scrollIntoView({ block: 'center' });
+    }
   }
+  /* ذكرى عشوائية: اختار ذكرى من كل اللي محفوظ ومن غير ما تكرر آخر واحدة */
+  function albumRandom() {
+    var pool = (ALBUM.items || []).filter(function (i) { return String(i.title || '').trim() || String(i.note || '').trim(); });
+    if (!pool.length) { toast('لسه مفيش ذكريات'); return; }
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1 && ALBUM.rand && pick === ALBUM.rand) pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+    ALBUM.rand = pick;
+    ALBUM.filter = 'all'; ALBUM.q = ''; ALBUM.day = '';
+    var qq = $('#albumQ'); if (qq) qq.value = '';
+    var dd = $('#albDay'); if (dd) dd.value = '';
+    var db = $('#albDayBtn'); if (db) { db.textContent = 'يوم معين'; db.classList.remove('on'); }
+    var dx = $('#albDayX'); if (dx) dx.classList.add('hidden');
+    Array.prototype.forEach.call(document.querySelectorAll('#albumChips .achip[data-f]'), function (c) { c.classList.toggle('on', c.getAttribute('data-f') === 'all'); });
+    drawAlbum();
+  }
+
   /* تصدير الذكريات: ملف HTML جاهز يتفتح في أي متصفح ويتطبع */
   function exportAlbum() {
     var btn = $('#albumExp'); if (!btn) return;
@@ -3509,6 +3529,8 @@ function timeOf(iso) {
     if (dbx) dbx.addEventListener('click', function () { ALBUM.day = ''; if (db) db.value = ''; paintDay(); drawAlbum(); });
     $('#albumChips').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.achip') : null; if (!b) return;
+      if (b.id === 'albRand') { albumRandom(); return; }
+      if (b.id === 'albDayX' || b.id === 'albDayBtn') return;
       Array.prototype.forEach.call(document.querySelectorAll('.achip'), function (x) { x.classList.toggle('on', x === b); });
       ALBUM.filter = b.getAttribute('data-f');
       drawAlbum();
