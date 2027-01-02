@@ -5279,6 +5279,24 @@ function timeOf(iso) {
 
   var SEED_PHOTOS = ['p17','p05','p09','p11','p13','p18','p14','p21','p16','p26','p23','p29','p24','p34','p07','p36','p06','p39'];
 
+  function paintTheme() {
+    var t = store('mb-theme') || 'auto';
+    document.body.setAttribute('data-theme', t);
+    Array.prototype.forEach.call(document.querySelectorAll('#themegrid [data-theme]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-theme') === t);
+    });
+  }
+
+  function wireTheme() {
+    Array.prototype.forEach.call(document.querySelectorAll('#themegrid [data-theme]'), function (b) {
+      b.addEventListener('click', function () {
+        store('mb-theme', b.getAttribute('data-theme'));
+        paintTheme();
+      });
+    });
+    paintTheme();
+  }
+
   function paintHouse() {
     var el = $('#housecard'); if (!el) return;
     var t0 = new Date(); t0.setHours(0, 0, 0, 0);
@@ -5333,6 +5351,7 @@ function timeOf(iso) {
   function start() {
     homeTidy();
     paintTod();
+    wireTheme();
     moveBanners();
     paintSurprise();
     setInterval(paintTod, 600000);
