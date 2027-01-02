@@ -81,6 +81,17 @@ body[data-theme="sand"]{background:radial-gradient(120% 70% at 50% -15%,#3b3227 
   color:rgba(226,196,139,.75);transition:transform .18s ease}
 .grp-h .grp-x svg{width:16px;height:16px}
 .grp.closed .grp-h .grp-x{transform:rotate(-90deg)}
+/* خلفية كلامنا */
+body[data-chatbg="paper"] #v-chat{background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 26px)}
+body[data-chatbg="stars"] #v-chat{background-image:radial-gradient(rgba(255,255,255,.10) 1px,transparent 1px);background-size:22px 22px}
+body[data-chatbg="warm"] #v-chat{background-image:radial-gradient(120% 60% at 50% 0%,rgba(226,196,139,.10),transparent 60%)}
+.sw-plain{background:linear-gradient(135deg,#2a1620,#1b0f14)}
+.sw-paper{background:repeating-linear-gradient(180deg,#2a1620 0 3px,#331c26 3px 6px)}
+.sw-stars{background:radial-gradient(rgba(255,255,255,.5) 1px,transparent 1px) #221526;background-size:6px 6px}
+.sw-cwarm{background:linear-gradient(135deg,#3d2a1c,#241511)}
+.chfree{border:1px solid rgba(226,196,139,.35);background:rgba(226,196,139,.08);color:var(--cream);
+  border-radius:12px;padding:7px 10px;font-size:11.5px;font-family:inherit;white-space:nowrap}
+.chfree:active{transform:scale(.97)}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,textarea{font-family:inherit}
 .hidden{display:none!important}

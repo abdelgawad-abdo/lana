@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=111">
+<link rel="stylesheet" href="./styles.css?v=112">
 <link rel="stylesheet" href="./system.css?v=104">
 <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
 </head>
@@ -247,6 +247,7 @@
     <div class="chathead">
       <h2 data-t="t_chat">كلامنا</h2>
       <div class="st" id="chatst"><i></i><span>مش هنا دلوقتي</span></div>
+      <button class="chfree" id="chfree" type="button">كلمني لما تفضى</button>
       <button class="chdate" id="chdatebtn" type="button" aria-label="روح لتاريخ">
         <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
       </button>
@@ -615,6 +616,13 @@
       <div class="bk-st" id="exportst"></div>
     </div><div class="card themecard" id="themecard">
       <div class="bk-h"><b>شكل البيت</b><i>الخلفية اللي تريحك</i></div>
+      <div class="bk-h" style="margin-top:12px"><b>خلفية كلامنا</b><i>شكل صفحة الشات</i></div>
+      <div class="themegrid" id="chatbggrid">
+        <button type="button" data-cbg="plain"><i class="sw sw-plain"></i><span>سادة</span></button>
+        <button type="button" data-cbg="paper"><i class="sw sw-paper"></i><span>ورق</span></button>
+        <button type="button" data-cbg="stars"><i class="sw sw-stars"></i><span>نجوم</span></button>
+        <button type="button" data-cbg="warm"><i class="sw sw-cwarm"></i><span>دافي</span></button>
+      </div>
       <div class="themegrid" id="themegrid">
         <button type="button" data-theme="auto"><i class="sw sw-auto"></i><span>حسب الوقت</span></button>
         <button type="button" data-theme="warm"><i class="sw sw-warm"></i><span>دافي</span></button>
@@ -915,6 +923,6 @@
 <script src="./vendor/leaflet/leaflet.js"></script>
 <script src="./vendor/supabase.js"></script>
 <script src="./worlds.js?v=101"></script>
-<script src="./app.js?v=111"></script>
+<script src="./app.js?v=112"></script>
 </body>
 </html>
