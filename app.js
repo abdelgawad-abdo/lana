@@ -2,7 +2,13 @@
   'use strict';
   var CFG = window.MB;
   var $ = function (s) { return document.querySelector(s); };
-  var NAMES = { abouda: 'عبوده', shosho: 'شوشو' };
+  /* الأسماء الحقيقية بتيجي من الداتابيز (app_texts) بعد الدخول — الافتراضي هنا عام مش اسم */
+  var NAMES = { abouda: '', shosho: '' };
+  var NAME_FALLBACK = { abouda: 'حبيبي', shosho: 'حبيبتي' };
+  function pname(slug) { return NAMES[slug] || NAME_FALLBACK[slug] || ''; }
+  function fillNames(t) {
+    return String(t == null ? '' : t).split('%S%').join(pname('shosho')).split('%A%').join(pname('abouda'));
+  }
   var STATUS = [
     { k: 'bzakr', t: 'بذاكر', s: 'book', c: '150,172,205' },
     { k: 'bla3b', t: 'بلعب', s: 'game', c: '203,160,214' },
@@ -98,7 +104,7 @@
     });
     setTimeout(close, it.ms || 4200);
   }
-  function whoIs(slug) { return NAMES[slug] || (slug === 'abouda' ? 'عبوده' : 'شوشو'); }
+  function whoIs(slug) { return pname(slug); }
 
   /* ---------- gendered copy (one source of truth) ---------- */
   var GP = [
@@ -155,7 +161,7 @@
     ['مش عارفة أضيف', 'مش عارف أضيف'],
     ['مش عارفة أوصل', 'مش عارف أوصل'],
     ['مش قادرة أجيب الكلام', 'مش قادر أجيب الكلام'],
-    ['أول مرة هنا؟ اختاري كلمة بينا إنتي وشوشو، وكل واحد هيدخلها. متنسوهاش.', 'أول مرة هنا؟ اختار كلمة بينا إنت وشوشو، وكل واحد هيدخلها. متنسوهاش.'],
+    [fillNames('أول مرة هنا؟ اختاري كلمة بينا إنتي و%S%، وكل واحد هيدخلها. متنسوهاش.'), fillNames('أول مرة هنا؟ اختار كلمة بينا إنت و%S%، وكل واحد هيدخلها. متنسوهاش.')],
     ['أول واحدة ترجع مبيخسرش حاجة. ارجعي إنتي.', 'أول واحد يرجع مبيخسرش حاجة. ارجع إنت.'],
     ['سحبتي سؤال من الجرة: ', 'سحبت سؤال من الجرة: '],
     ['سحبتي سؤال', 'سحبت سؤال'],
@@ -333,7 +339,7 @@ function timeOf(iso) {
     $('#pwwrap').classList.remove('hidden');
     $('#gsub').textContent = gateReady
       ? 'اكتب كلمة بينا وافتح'
-      : 'أول مرة هنا؟ اختار كلمة بينا إنت وشوشو، وكل واحد هيدخلها. متنسوهاش.';
+      : fillNames('أول مرة هنا؟ اختار كلمة بينا إنت و%S%، وكل واحد هيدخلها. متنسوهاش.');
     gateMsg('');
     setTimeout(function () { $('#pwin').focus(); }, 120);
   }
@@ -975,7 +981,7 @@ function timeOf(iso) {
   function renderLast() {
     var m = msgs[msgs.length - 1];
     if (!m) return;
-    $('#lastav').textContent = NAMES[m.author_slug] === 'عبوده' ? 'ع' : 'ش';
+    $('#lastav').textContent = (m.author_slug === 'abouda') ? 'ع' : 'ش';
     $('#lastwho').textContent = m.author_id === me.id ? 'إنت' : NAMES[m.author_slug];
     $('#lastbody').textContent = m.kind === 'miss' ? ('♥ ' + (m.body || '')) : m.body;
     $('#lastwhen').textContent = since(m.created_at);
@@ -1066,7 +1072,7 @@ function timeOf(iso) {
 
   var heroKey = null;
   function paintSlots() {
-    var o = otherProfile, nm = NAMES[other] || 'شوشو', mp = myProfile || {};
+    var o = otherProfile, oName = pname(other), mp = myProfile || {};
     var mst = mp.status_key ? statusByKey(mp.status_key) : null;
     var hero = $('#hero');
     hero.style.setProperty('--acc', mst ? mst.c : '226,196,139');
@@ -1080,7 +1086,7 @@ function timeOf(iso) {
     }
     heroKey = hk;
 
-    $('#otname').textContent = nm;
+    $('#otname').textContent = oName;
     $('#otav').textContent = other === 'abouda' ? 'ع' : 'ش';
     if (o && o.status_key) {
       var st = statusByKey(o.status_key);
@@ -1174,7 +1180,7 @@ function timeOf(iso) {
     var dl = $('#dyday');
     if (dl) dl.textContent = new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
     var mine = dyFind(true), theirs = dyFind(false);
-    el.innerHTML = dyCell(mine, 'إنت', true) + dyCell(theirs, NAMES[other] || 'شوشو', false);
+    el.innerHTML = dyCell(mine, 'إنت', true) + dyCell(theirs, pname(other), false);
     var btn = $('#dyopen'); if (btn) btn.textContent = mine ? 'عدّل يومك' : 'اكتب يومك';
   }
   function paintMoods() {
@@ -1198,8 +1204,8 @@ function timeOf(iso) {
     $('#dybest').value = (row && row.best) || '';
     $('#dyhardest').value = (row && row.hardest) || '';
     var sub = $('#dysub');
-    if (sub) sub.textContent = row ? 'عدّل يومك، والتعديل هيبان عند ' + (NAMES[other] || 'شوشو')
-                                   : 'اكتبه، وهيبان عند ' + (NAMES[other] || 'شوشو') + ' على طول';
+    if (sub) sub.textContent = row ? 'عدّل يومك، والتعديل هيبان عند ' + (pname(other))
+                                   : 'اكتبه، وهيبان عند ' + (pname(other)) + ' على طول';
     paintMoods();
     $('#dysheet').classList.add('on');
   }
@@ -1263,12 +1269,12 @@ function timeOf(iso) {
     var mm = moMonth();
     var dl = $('#moday');
     if (dl) dl.textContent = new Date(mm.y, mm.m, 1).toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
-    var a = moGrid(true, 'إنت'), b = moGrid(false, NAMES[other] || 'شوشو');
+    var a = moGrid(true, 'إنت'), b = moGrid(false, pname(other));
     host.innerHTML = a.html + b.html;
     var note = $('#monote');
     if (note) {
       note.textContent = (a.filled ? 'سجلت ' + ar(a.filled) + ' يوم الشهر ده' : 'لسه مسجلتش ولا يوم الشهر ده') +
-        ' · ' + (NAMES[other] || 'شوشو') + ': ' + (b.filled ? ar(b.filled) + ' يوم' : 'لسه');
+        ' · ' + (pname(other)) + ': ' + (b.filled ? ar(b.filled) + ' يوم' : 'لسه');
     }
   }
 
@@ -1368,29 +1374,29 @@ function timeOf(iso) {
   }
 
   var DQ = [
-    'إيه أول حاجة لاحظتها في شوشو أول مرة شفتها؟',
-    'إيه أكتر حاجة شوشو بتعملها وبتضحّكك؟',
+    'إيه أول حاجة لاحظتها في %S% أول مرة شفتها؟',
+    'إيه أكتر حاجة %S% بتعملها وبتضحّكك؟',
     'إيه أول حاجة نفسك تعملوها مع بعض أول ما تتقابلوا؟',
     'إيه أكتر أغنية بقت ليكوا إنت الاتنين؟',
-    'لو شوشو طلبت منك حاجة دلوقتي، نفسك تطلب إيه؟',
+    'لو %S% طلبت منك حاجة دلوقتي، نفسك تطلب إيه؟',
     'إيه أول حاجة هتعملها في بيتكوا؟',
     'إيه أكتر ذكرى بينكوا نفسك ترجع ليها؟',
-    'إيه الحاجة اللي نفسك تقولها لشوشو ومقولتهاش؟',
+    'إيه الحاجة اللي نفسك تقولها ل%S% ومقولتهاش؟',
     'إيه أحلى كلام سمعته منها؟',
-    'إيه أحلى حاجة في يومك مع شوشو؟',
+    'إيه أحلى حاجة في يومك مع %S%؟',
     'لو سافرنا بكرة، تختار فين وليه؟',
     'إيه أكلة نفسك تاكلها من إيدها؟',
-    'إيه أول حاجة هتشتريها لشوشو لما الدنيا تتظبط؟',
-    'إيه اللي بتعمله شوشو وانت بتحبه من غير ما تقولها؟',
+    'إيه أول حاجة هتشتريها ل%S% لما الدنيا تتظبط؟',
+    'إيه اللي بتعمله %S% وانت بتحبه من غير ما تقولها؟',
     'إيه اللي بيفرق بينكوا وبين أي اتنين تانيين؟',
     'إيه أكتر وقت بتحس فيه إنك محتاجها جنبك؟',
-    'إيه الحاجة اللي شوشو علمتك إياها؟',
+    'إيه الحاجة اللي %S% علمتك إياها؟',
     'إيه أول حاجة هتقولها لو شفتها دلوقتي حالًا؟',
     'إيه الحلم اللي نفسك تحكيه ليها بس لسه مخبي؟',
     'إيه أكتر حاجة بتعملها وبتفتكرها على طول؟',
     'إيه الذكرى اللي متعلقة بأغنية «كلام الناس»؟',
     'إيه أكتر حاجة بتخليك تفتكر يوم ٨ يناير؟',
-    'لو كتبت رسالة لشوشو بعد عشر سنين، هتبدأها بإيه؟',
+    'لو كتبت رسالة ل%S% بعد عشر سنين، هتبدأها بإيه؟',
     'إيه الحاجة اللي نفسك تعرفها عنك ومقولتهاش لحد؟',
     'إيه اللي بتحبه في صوتها؟',
     'إيه اللي نفسك تعمله عشان تفرّحها النهاردة؟',
@@ -1414,7 +1420,7 @@ function timeOf(iso) {
 
   /* ---------- daily question ---------- */
   var DQ_F = [
-    ['شوشو', 'عبوده'], ['إيدها', 'إيده'], ['ضحكتها', 'ضحكته'], ['صوتها', 'صوته'],
+    ['%S%', '%A%'], ['إيدها', 'إيده'], ['ضحكتها', 'ضحكته'], ['صوتها', 'صوته'],
     ['بتلاحظها', 'بتلاحظيه'], ['تفرّحها', 'تفرّحه'], ['محتاجها', 'محتاجه'], ['بتفهمها', 'بتفهمه'],
     ['تطمنك عليها', 'تطمنك عليه'], ['بتفتكرها', 'بتفتكره'], ['شفتها', 'شُفته'], ['فيها', 'فيه'],
     ['ليها', 'ليه'], ['منها', 'منه'], ['عليها', 'عليه'], ['وانت بتحبه', 'وانتي بتحبيه'],
@@ -1428,9 +1434,9 @@ function timeOf(iso) {
   ];
   function dqText(q) {
     var t = String(q || '');
-    if (!me || me.who === 'abouda') return t.replace(/شوشو/g, NAMES[other] || 'شوشو');
+    if (!me || me.who === 'abouda') return fillNames(t);
     for (var i = 0; i < DQ_F.length; i++) t = t.split(DQ_F[i][0]).join(DQ_F[i][1]);
-    return t;
+    return fillNames(t);
   }
   var dqDay = '', dqRows = [], dqQuestion = '';
 
@@ -1544,7 +1550,7 @@ function timeOf(iso) {
     b.classList.add('pop'); setTimeout(function () { b.classList.remove('pop'); }, 620);
     chime(); confetti(b);
     if (navigator.vibrate) { try { navigator.vibrate([15, 30, 15]); } catch (e) {} }
-    var lines = ['الشااااااااكيت', 'شااااكيت يا شوشو', 'الشااااااكيت ♥', 'شاااااكيت'];
+    var lines = ['الشااااااااكيت', fillNames('شااااكيت يا %S%'), 'الشااااااكيت ♥', 'شاااااكيت'];
     send(lines[Math.floor(Math.random() * lines.length)], 'squeeze');
     $('#sqnote').textContent = g('وصلتلها ♥', 'وصلتله ♥');
     setTimeout(function () { $('#sqnote').textContent = g('دوس عليها، وشوف هتقولك إيه', 'دوسي عليها، وشوفي هيقولك إيه'); }, 2600);
@@ -1600,6 +1606,8 @@ function timeOf(iso) {
         var v = T[el.getAttribute('data-t')];
         if (v) el.textContent = v;
       });
+      if (me) { me.name = pname(me.who); paintGreeting(); }
+      if (typeof paintSlots === 'function') { try { paintSlots(); } catch (e) {} }
     }).catch(function () {});
   }
 
@@ -1751,7 +1759,7 @@ function timeOf(iso) {
         return '<div class="gst-row' + cls + '">' +
           '<span class="nm">' + esc(g.name) + '</span>' +
           '<span class="cn">' + ar(Number(g.cnt) || 1) + ' أفراد</span>' +
-          '<span class="sd">' + (g.side === 'shosho' ? 'شوشو' : 'عبوده') + '</span>' +
+          '<span class="sd">' + (g.side === 'shosho' ? pname('shosho') : pname('abouda')) + '</span>' +
           '<button class="st" data-st="' + g.id + '">' + lbl + '</button>' +
           '<button class="rm" data-grm="' + g.id + '">\u00d7</button></div>';
       }).join('');
@@ -1786,7 +1794,7 @@ function timeOf(iso) {
     var sb2 = $('#gstside');
     if (sb2) sb2.addEventListener('click', function () {
       gstSide = gstSide === 'abouda' ? 'shosho' : 'abouda';
-      sb2.textContent = gstSide === 'abouda' ? 'عبوده' : 'شوشو';
+      sb2.textContent = gstSide === 'abouda' ? pname('abouda') : pname('shosho');
       sb2.setAttribute('data-side', gstSide);
     });
     var ab = $('#gstadd'); if (ab) ab.addEventListener('click', addGuest);
@@ -1815,7 +1823,7 @@ function timeOf(iso) {
       rows.forEach(function (x) { (qMap[x.qkey] = qMap[x.qkey] || {})[x.who] = x.body; });
       var meWho = (me && me.who) || 'abouda';
       var otherWho0 = meWho === 'abouda' ? 'shosho' : 'abouda';
-      var otherName0 = otherWho0 === 'abouda' ? 'عبوده' : 'شوشو';
+      var otherName0 = otherWho0 === 'abouda' ? pname('abouda') : pname('shosho');
       var all = qAll(), done = 0, done2 = 0;
       all.forEach(function (q) {
         var e = qMap[q.key] || {};
@@ -1830,7 +1838,7 @@ function timeOf(iso) {
     var box = $('#qlist'); if (!box) return;
     var meWho = (me && me.who) || 'abouda';
     var otherWho = meWho === 'abouda' ? 'shosho' : 'abouda';
-    var otherName = otherWho === 'abouda' ? 'عبوده' : 'شوشو';
+    var otherName = otherWho === 'abouda' ? pname('abouda') : pname('shosho');
     var list = QS[qCat] || [];
     box.innerHTML = list.map(function (t, i) {
       var key = qCat + '_' + i;
@@ -1850,7 +1858,7 @@ function timeOf(iso) {
           (qMap[key] = qMap[key] || {})[meWho] = body;
           var all = qAll(), done = 0, dn2 = 0;
           var ow = meWho === 'abouda' ? 'shosho' : 'abouda';
-          var on = ow === 'abouda' ? 'عبوده' : 'شوشو';
+          var on = ow === 'abouda' ? pname('abouda') : pname('shosho');
           all.forEach(function (q) {
             var e = qMap[q.key] || {};
             if ((e[meWho] || '').trim()) done++;
@@ -1994,7 +2002,7 @@ function timeOf(iso) {
           '<div class="gbody">' +
             '<span class="nm">' + esc(g.name) + '</span>' +
             '<span class="gsub">' +
-              '<span class="wh">' + (g.who === 'shosho' ? 'شوشو' : g.who === 'abouda' ? 'عبوده' : 'الاثنين') + '</span>' +
+              '<span class="wh">' + (g.who === 'shosho' ? pname('shosho') : g.who === 'abouda' ? pname('abouda') : 'الاثنين') + '</span>' +
               '<span class="pr">' + (p ? Math.round(p).toLocaleString('en-US') + ' ج.م' : '—') + '</span>' +
             '</span>' +
           '</div>' +
@@ -4582,7 +4590,7 @@ function timeOf(iso) {
       var dqs = (res[3] && res[3].data) || [];
       var words = msgs.filter(function (m) { return m.kind === 'text' || m.kind === 'voice'; });
       pages.push('<div class="bp-cover"><div class="big">كتاب ' + esc(now.toLocaleDateString('ar-EG', { month: 'long' })) + '</div>' +
-        '<div class="mid">عبوده وشوشو</div>' +
+        fillNames('<div class="mid">%A% و%S%</div>') +
         '<div class="sm">' + esc(monthName(now)) + '<br>كل اللي بينا في شهر واحد</div></div>');
       pages.push('<div class="bp-h">الشهر في أرقام</div><div class="bp-nums">' +
         '<div class="bp-num"><b>' + ar(msgs.length) + '</b><span>رسالة</span></div>' +
@@ -5000,7 +5008,7 @@ function timeOf(iso) {
     (function wireChatBar() {
       var q = $('#chq'), x = $('#chqx');
       if (!q) return;
-      var them = $('#chfThem'); if (them) them.textContent = NAMES[other] || 'شوشو';
+      var them = $('#chfThem'); if (them) them.textContent = pname(other);
       q.addEventListener('input', function () {
         chQ = q.value || '';
         if (x) x.classList.toggle('hidden', !chQ.trim());
@@ -5062,7 +5070,7 @@ function timeOf(iso) {
     $('#gearwho').addEventListener('click', function () {
       gearWho = gearWho === 'abouda' ? 'shosho' : 'abouda';
       var b = $('#gearwho');
-      b.textContent = gearWho === 'abouda' ? 'عبوده' : 'شوشو';
+      b.textContent = gearWho === 'abouda' ? pname('abouda') : pname('shosho');
       b.setAttribute('data-who', gearWho);
     });
     $('#gearname').addEventListener('keydown', function (e) { if (e.key === 'Enter') addGear(); });
