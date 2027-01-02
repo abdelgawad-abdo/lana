@@ -13,7 +13,8 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=124">
+<link rel="preconnect" href="https://phoygqqnwwgxiyjbstho.supabase.co" crossorigin>
+<link rel="stylesheet" href="./styles.css?v=125">
 <link rel="stylesheet" href="./system.css?v=104">
 <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
 </head>
@@ -644,6 +645,11 @@
         <button type="button" data-theme="sand"><i class="sw sw-sand"></i><span>رملي</span></button>
       </div>
     </div>
+    <div class="card errcard" id="errcard">
+      <div class="bk-h"><b>أخطاء التطبيق</b><i>آخر الأخطاء على الجهاز ده</i></div>
+      <div class="err-list" id="errlist">…</div>
+      <button class="trow" id="errclear" type="button"><b>امسح السجل</b><i>يبدأ من جديد</i></button>
+    </div>
     <div class="card backupcard" id="auditcard">
       <div class="bk-h"><b>سجل التعديلات</b><i>مين زوّد ومين شال</i></div>
       <div class="au-list" id="aulist"><div class="album-empty">…</div></div>
@@ -953,6 +959,6 @@
 <script src="./vendor/leaflet/leaflet.js"></script>
 <script src="./vendor/supabase.js"></script>
 <script src="./worlds.js?v=101"></script>
-<script src="./app.js?v=123"></script>
+<script src="./app.js?v=124"></script>
 </body>
 </html>
