@@ -6256,6 +6256,12 @@ function timeOf(iso) {
       }).catch(function () { b.disabled = false; toast('مش قادر أجهز لينك التحميل دلوقتي'); });
     });
     if ($('#motoggle')) $('#motoggle').addEventListener('click', function () { moWeek = !moWeek; paintMoodsLog(); });
+    if ($('#disguisebtn')) $('#disguisebtn').addEventListener('click', function () {
+      $('#tsheet').classList.remove('on');
+      $('#disguise').classList.remove('hidden');
+      var t = $('#disguisetx'); if (t) t.focus();
+    });
+    if ($('#disguiseoff')) $('#disguiseoff').addEventListener('click', function () { $('#disguise').classList.add('hidden'); });
     if ($('#tsheetx')) $('#tsheetx').addEventListener('click', function () { $('#tsheet').classList.remove('on'); });
     if ($('#tsheet')) $('#tsheet').addEventListener('click', function (e) { if (e.target.id === 'tsheet') $('#tsheet').classList.remove('on'); });
     $('#lclose').addEventListener('click', function () { $('#lsheet').classList.remove('on'); });
