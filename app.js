@@ -1040,6 +1040,43 @@ function timeOf(iso) {
     el.textContent = parts.join(' · ');
   }
 
+  /* اقتباس اليوم: رسالة حقيقية من كلامنا بتتغير كل يوم */
+  function paintQuote() {
+    var el = $('#chquote'); if (!el) return;
+    var pool = msgs.filter(function (m) {
+      return m.kind === 'text' && m.body && m.body.length >= 15 && m.body.length <= 90 && !/[\n]/.test(m.body);
+    });
+    if (pool.length < 3) { el.classList.add('hidden'); return; }
+    var d = new Date();
+    var seed = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000) + d.getFullYear();
+    var pick = pool[seed % pool.length];
+    el.classList.remove('hidden');
+    el.setAttribute('data-mid', pick.id);
+    el.innerHTML = '<span class="cq-k">اقتباس النهاردة</span><span class="cq-t">' + esc(pick.body) +
+      '</span><span class="cq-d">' + dayLabel(pick.created_at) + ' · ' + (pick.author_id === me.id ? 'أنت' : NAMES[pick.author_slug]) + '</span>';
+    el.onclick = function () {
+      var node = document.querySelector('#thread [data-mid="' + pick.id + '"]');
+      if (!node) { chQ = ''; var qi = $('#chq'); if (qi) qi.value = ''; chSearch = null; chF = 'all'; renderThread(); node = document.querySelector('#thread [data-mid="' + pick.id + '"]'); }
+      if (node) { node.scrollIntoView({ block: 'center', behavior: 'smooth' }); node.classList.add('hitday'); setTimeout(function () { node.classList.remove('hitday'); }, 1600); }
+    };
+  }
+
+  /* ردود سريعة: بتملا الكومبوزر ومش بتبعت لوحدها */
+  var REPS = ['وحشتيني', 'عاملة إيه؟', 'بحبك', 'يلا نتكلم شوية'];
+  function paintReps() {
+    var el = document.querySelector('.chacts'); if (!el || el.querySelector('.chrep')) return;
+    REPS.slice().reverse().forEach(function (r) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chfree chrep'; b.textContent = r;
+      b.onclick = function () {
+        var box = $('#box'); if (!box) return;
+        box.value = r; box.focus();
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      el.insertBefore(b, el.firstChild);
+    });
+  }
+
   function paintChatCal() {
     var el = $('#chatcal'); if (!el) return;
     var days = [], i;
@@ -1138,6 +1175,8 @@ function timeOf(iso) {
     t.innerHTML = html;
     paintChatCal();
     paintChatStat();
+    paintQuote();
+    paintReps();
     (function groupBubbles() {
       var prev = null;
       Array.prototype.forEach.call(t.querySelectorAll('.bub'), function (b) {
