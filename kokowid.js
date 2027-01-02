@@ -11,9 +11,15 @@
   }
   function ard(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
   function num(x, d) { return (typeof x === 'number') ? x : d; }
+  function cnt(n) { var m = n % 100; if (n === 1) return 'يوم واحد'; if (n === 2) return 'يومين'; return ard(n) + ' ' + ((m >= 3 && m <= 10) ? 'أيام' : 'يوم'); }
 
   function need(s) {
     if (!s) return null;
+    var t = +(s.t || 0);
+    if (t && (Date.now() - t) > 3 * 86400000) {
+      var dd = Math.floor((Date.now() - t) / 86400000);
+      return { need: true, line: 'وحشتوني — بقالي ' + cnt(dd) + ' لوحدي', face: 'sad' };
+    }
     if (s.sleeping) return { need: false, line: 'نايم دلوقتي', face: 'sleep' };
     if (num(s.hunger, 100) < 34) return { need: true, line: 'جعان — محتاج أكل', face: 'sad' };
     if (num(s.energy, 100) < 30) return { need: true, line: 'تعبان — محتاج ينام', face: 'sad' };
