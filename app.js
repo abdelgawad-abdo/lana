@@ -5238,8 +5238,32 @@ function timeOf(iso) {
     moved.forEach(function (x) { home.appendChild(x); });
   }
 
+  function paintTod() {
+    var h = new Date().getHours();
+    var k = h < 5 ? 'night' : h < 11 ? 'morning' : h < 16 ? 'day' : h < 19 ? 'sunset' : 'night';
+    document.body.setAttribute('data-tod', k);
+  }
+
+  function moveBanners() {
+    var box = document.querySelector('#tsheet .sheetbox');
+    if (!box) return;
+    ['notifbanner', 'installbanner'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.parentNode !== box) {
+        var t = document.createElement('div');
+        t.className = 'banner-sep';
+        var x = document.getElementById('tsheetx');
+        if (x && x.parentNode === box) { box.insertBefore(el, x); box.insertBefore(t, el); }
+        else { box.appendChild(t); box.appendChild(el); }
+      }
+    });
+  }
+
   function start() {
     homeTidy();
+    paintTod();
+    moveBanners();
+    setInterval(paintTod, 600000);
     wireAll();
     wireRadio();
     wireBook();
