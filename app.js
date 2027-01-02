@@ -1715,6 +1715,7 @@ function timeOf(iso) {
     if (!petRow) { card.classList.add('hidden'); return; }
     card.classList.remove('hidden');
     loadPetLog();
+    if (!kokoRecall.done) { kokoRecall.done = true; kokoRecall(); }
     var st = petCalc(petRow);
     var d = new Date();
     $('#pddate').textContent = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
@@ -1742,6 +1743,31 @@ function timeOf(iso) {
     if (st.fullness < 25) act = 'جعان ومش لاقي أكل';
     else if (st.mood < 25) act = 'زعلان ومستني حد يلعب معاه';
     $('#pdnow').textContent = 'دلوقتي: ' + act + (petStageProg ? ' · ' + petStageProg : '');
+  }
+
+  /* كوكو يفتكر: مناسبة النهاردة أو ذكرى قديمة */
+  function kokoRecall() {
+    var el = $('#pdrecall'); if (!el) return;
+    var d = new Date(); var md = d.getMonth() + '-' + d.getDate();
+    sb.from('countdowns').select('title,at,yearly').then(function (r) {
+      var rows = (r && r.data) || [];
+      for (var i = 0; i < rows.length; i++) {
+        var c = rows[i]; if (!c.at) continue;
+        var p = c.at.split('-');
+        if (c.yearly ? (Number(p[1]) - 1 + '-' + Number(p[2])) === md : c.at === dayKey(d)) {
+          el.textContent = 'النهاردة ' + c.title + ' — وأنا أول واحد يبارك.';
+          el.classList.remove('hidden'); return;
+        }
+      }
+      sb.from('memories').select('title,at').order('at', { ascending: true }).limit(200).then(function (m) {
+        var list = ((m && m.data) || []).filter(function (x) { return x.title && x.at && (Date.now() - new Date(x.at).getTime()) > 30 * 86400000; });
+        if (!list.length) { el.classList.add('hidden'); return; }
+        var pickMem = list[Math.floor(Date.now() / 86400000) % list.length];
+        var when = new Date(pickMem.at + 'T00:00:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+        el.textContent = 'فاكر لما ' + pickMem.title + '؟ كان ' + when + '.';
+        el.classList.remove('hidden');
+      }).catch(function () { el.classList.add('hidden'); });
+    }).catch(function () { el.classList.add('hidden'); });
   }
 
   /* سجل أنشطة كوكو: مين أكّله ومين لعّب معاه */
