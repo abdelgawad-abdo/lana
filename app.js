@@ -1096,7 +1096,23 @@ function timeOf(iso) {
   }
 
   var notifyLast = { k: '', t: 0 };
+  function dndUntil() { return Number(store('mb-dnd') || 0) || 0; }
+
+  function paintDnd() {
+    var b = $('#chdnd'); if (!b) return;
+    var left = dndUntil() - Date.now();
+    if (left > 0) {
+      var hh = Math.max(1, Math.round(left / 3600000));
+      b.textContent = 'ساكت (' + hh + ' س)';
+      b.classList.add('on');
+    } else {
+      b.textContent = 'اسكت ٣ ساعات';
+      b.classList.remove('on');
+    }
+  }
+
   function notify(kind, preview) {
+    if (Date.now() < dndUntil()) return;
     sb.auth.getSession().then(function (r) {
       var tok = r.data && r.data.session && r.data.session.access_token;
       if (!tok) return;
@@ -5360,6 +5376,13 @@ function timeOf(iso) {
     Array.prototype.forEach.call(document.querySelectorAll('#chatbggrid [data-cbg]'), function (x) {
       x.addEventListener('click', function () { store('mb-chatbg', x.getAttribute('data-cbg')); paintChatBg(); });
     });
+    var d = $('#chdnd');
+    if (d) d.addEventListener('click', function () {
+      if (dndUntil() > Date.now()) { store('mb-dnd', '0'); toast('رجعت الإشعارات'); }
+      else { store('mb-dnd', String(Date.now() + 3 * 3600000)); toast('الإشعارات ساكتة ٣ ساعات'); }
+      paintDnd();
+    });
+    paintDnd();
     var f = $('#chfree');
     if (f) f.addEventListener('click', function () {
       send(g('كلمني لما تفضى', 'كلميني لما تفضي'), 'miss');
