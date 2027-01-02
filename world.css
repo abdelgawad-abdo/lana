@@ -725,6 +725,6 @@ svg{display:block}
 .roomfriend img{width:100%;height:auto;display:block;animation:friendBob 4.4s ease-in-out infinite}
 .roomfriend:active img{transform:scale(.97)}
 .rf-dog{left:4.5%;bottom:11.5%;width:23%}
-.rf-rabbit{left:84%;bottom:17.5%;width:14%}
+.rf-rabbit{left:85.5%;bottom:20%;width:13%}
 .rf-rabbit img{animation-delay:1.2s}
 @keyframes friendBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
