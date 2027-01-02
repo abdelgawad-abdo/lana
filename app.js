@@ -1147,6 +1147,7 @@ function timeOf(iso) {
   }
 
   function renderThread() {
+    paintPetDiary();
     var t = $('#thread'), html = '', lastDay = '';
     var shown = chShown();
     var mark = chMarkAt(), markDone = false;
@@ -1688,6 +1689,32 @@ function timeOf(iso) {
       note = 'مستني أول أكل وأول لعب منكوا';
     }
     $('#petnote').textContent = note;
+    paintPetDiary();
+  }
+
+  /* مذكرات كوكو: سطر باللي حصل النهاردة من أرقامه الحقيقية */
+  function paintPetDiary() {
+    var card = $('#petdiary'); if (!card) return;
+    if (!petRow) { card.classList.add('hidden'); return; }
+    card.classList.remove('hidden');
+    var st = petCalc(petRow);
+    var d = new Date();
+    $('#pddate').textContent = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+    var dayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    var todayN = 0;
+    for (var i = 0; i < msgs.length; i++) { if (new Date(msgs[i].created_at).getTime() >= dayStart) todayN++; }
+    var out = [];
+    if (todayN > 0) out.push('النهاردة اتكلمتوا ' + ar(todayN) + ' مرة، وأنا قاعد أسمع.');
+    else out.push('النهاردة كان هادي، مفيش كلام بينكوا لسه.');
+    if (petRow.last_fed) out.push('آخر أكل كان ' + since(petRow.last_fed) + '.');
+    if (petRow.last_played) out.push('آخر مرة لعبتوا معايا ' + since(petRow.last_played) + '.');
+    if (st.fullness < 25) out.push('أنا جعان شوية.');
+    else if (st.fullness > 70) out.push('شبعان ومرتاح.');
+    if (st.mood < 25) out.push('مزاجي تعبان، نفسي حد يلعب معايا.');
+    else if (st.mood > 70) out.push('مزاجي حلو النهاردة.');
+    if (petRow.last_by && NAMES[petRow.last_by]) out.push('آخر واحد اهتم بيا ' + NAMES[petRow.last_by] + '.');
+    out.push('مستوى ' + ar(petRow.level || 1) + ' ولسه بيكبر.');
+    $('#pdtext').textContent = out.join(' ');
   }
 
   /* سيلفي كوكو: صورة بإطاره الحالي وتنزل PNG */
