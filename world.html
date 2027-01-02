@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="عالم كوكو">
 <title>عالم كوكو</title>
 <link rel="icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="./world.css?v=75">
+<link rel="stylesheet" href="./world.css?v=76">
 <link rel="stylesheet" href="./coco.css">
 </head>
 <body>
@@ -78,6 +78,8 @@
       <button class="occchip" id="occChip" type="button">مناسبة ✦</button>
       <img class="decor d-frame" id="dFrame" src="./media/w-decor-frame.webp" alt="" decoding="async" loading="lazy">
       <img class="decor d-plant" id="dPlant" src="./media/w-decor-plant.webp" alt="" decoding="async" loading="lazy">
+      <button class="roomfriend rf-dog" id="friendDog" type="button" aria-label="الكلب"><img src="./media/w-friend-dog.webp" alt="" decoding="async" loading="lazy"></button>
+      <button class="roomfriend rf-rabbit" id="friendRabbit" type="button" aria-label="الأرنب"><img src="./media/w-friend-rabbit.webp" alt="" decoding="async" loading="lazy"></button>
       <button class="giftbox" id="giftBox" type="button" aria-label="صندوق هدايا"><img src="./media/w-gift.webp" alt="" decoding="async" loading="lazy"></button>
       <button class="cakebox" id="cakeBox" type="button" aria-label="تورتة عيد ميلاد كوكو"><img src="./media/w-cake.webp" alt="" decoding="async" loading="lazy"></button>
     </div>
@@ -227,8 +229,6 @@
     <button class="map-sur" id="mapSur" type="button">مفاجأة</button>
     <button class="map-sur map-trip" id="mapTrip" type="button">رحلة</button>
     <button class="map-sur map-up" id="mapUp" type="button">طوّر البيت</button>
-    <button class="map-friend mf-dog" id="friendDog" type="button" aria-label="الكلب"><img src="./media/w-friend-dog.webp" alt="" decoding="async" loading="lazy"></button>
-    <button class="map-friend mf-rabbit" id="friendRabbit" type="button" aria-label="الأرنب"><img src="./media/w-friend-rabbit.webp" alt="" decoding="async" loading="lazy"></button>
     <img class="map-koko" src="./media/w-koko-sit.webp" alt="كوكو">
   </div>
 </div>
@@ -288,7 +288,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="./world.js?v=75"></script>
+<script src="./world.js?v=76"></script>
 <script>
 setTimeout(function(){var p=document.getElementById('portal'),w=document.getElementById('world');
 if(p&&!p.classList.contains('gone')){p.classList.add('gone');if(w)w.classList.add('on');}},2800);
