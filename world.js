@@ -75,7 +75,7 @@
     owned: ['collar'], worn: { head: null, face: null, neck: 'collar' },
     album: [], ach: [],
     feeds: 0, plays: 0, brushes: 0, teeth: 0, talks: 0, pets: 0, games: 0, sleeps: 0,
-    hot: {}, gift: '', intro: false, waters: 0, lastWater: 0, tint: 0
+    hot: {}, gift: '', intro: false, waters: 0, lastWater: 0, tint: 0, foods: {}
   };
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function load() {
@@ -352,7 +352,9 @@
     { k: 'bigfish', n: 'سمكة كبيرة', ic: '🐠', p: 15, h: 40, m: 15 }
   ];
   function feedSheet() {
-    var h = '<p class="sheet-sub">اختار حاجة كوكو ياكلها. السردين ببلاش، والباقي بدراهم.</p><div class="grid">';
+    var fav = favFood();
+    var h = '<p class="sheet-sub">اختار حاجة كوكو ياكلها. السردين ببلاش، والباقي بدراهم.</p>' +
+      (fav ? '<p class="sheet-sub fav">' + fav + '</p>' : '') + '<div class="grid">';
     FOODS.forEach(function (f) {
       h += '<button class="item' + (f.p > S.coins ? ' poor' : '') + '" data-food="' + f.k + '">' +
         '<span class="ic"><img src="./media/w-i-' + f.k + '.webp" alt=""></span><span class="nm">' + f.n + '</span>' +
@@ -380,6 +382,7 @@
       S.hunger = clamp(S.hunger + f.h, 0, 100);
       S.mood = clamp(S.mood + f.m, 0, 100);
       S.feeds++;
+      S.foods = S.foods || {}; S.foods[f.k] = (S.foods[f.k] || 0) + 1;
       addXP(7);
       $('#bowlFood').style.opacity = '.25';
       syncPush('eat');
@@ -581,8 +584,17 @@
     dressSheet();
     say(pick(['شكلي حلو؟', 'بص عليّ', 'لبست حاجة جديدة ✦']));
   }
+  function favFood() {
+    var f = S.foods || {}, best = null, n = 0;
+    for (var k in f) if (f[k] > n) { n = f[k]; best = k; }
+    if (!best) return '';
+    var food = FOODS.filter(function (x) { return x.k === best; })[0];
+    return food ? ('أكتر أكلة بيحبها: ' + food.n + ' (' + ard(n) + ' مرة)') : '';
+  }
   function shopSheet() {
+    var fav = favFood();
     var h = '<p class="sheet-sub">اللي معاك: ' + ard(S.coins) + ' درهم. اشتري أكل أو حاجات تلبسها.</p>' +
+      (fav ? '<p class="sheet-sub fav">' + fav + '</p>' : '') +
       '<div class="grid">';
     ACC.forEach(function (a) {
       var own = S.owned.indexOf(a.k) >= 0;
@@ -1358,7 +1370,7 @@
     var tr0 = $('#eatTray'); if (tr0) tr0.classList.remove('gone');
     var b = $('#eatBowl'); if (b) { b.classList.remove('placed', 'hot'); b.innerHTML = '<span>الطبق</span>'; }
     var h = $('#eatHint'); if (h) h.textContent = 'اسحب حاجة من الصينية وحطها في الطبق';
-    var n = $('#eatNote'); if (n) n.textContent = 'كل حاجة ليها سعرها… السردين ببلاش';
+    var n = $('#eatNote'); if (n) n.textContent = favFood() || 'كل حاجة ليها سعرها… السردين ببلاش';
     var tray = $('#eatTray');
     if (tray) {
       var html = '';
