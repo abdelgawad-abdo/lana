@@ -939,7 +939,7 @@
       <label class="mem-l">عنوان<input type="text" id="memTitle" placeholder="إيه اللي حصل؟"></label>
       <label class="mem-l">حكاية الذكرى<textarea id="memNote" rows="3" placeholder="اكتب اللي فاكره…"></textarea></label>
       <label class="mem-l">المكان<input type="text" id="memPlace" placeholder="فين؟"></label>
-      <div class="mem-f"><span id="memMsg"></span><button class="mem-save" id="memSave" type="button">احفظ الذكرى</button></div>
+      <div class="mem-f"><span id="memMsg"></span><button class="mem-del hidden" id="memDel" type="button">امسح الذكرى</button><button class="mem-save" id="memSave" type="button">احفظ الذكرى</button></div>
     </div>
   </div>
 </div>
@@ -1045,6 +1045,7 @@
 <div id="lb"><div class="x" id="lbx">×</div><div class="nav prev" id="lbprev">›</div><img id="lbimg" alt=""><div class="nav next" id="lbnext">‹</div></div>
 <div id="inot"></div>
 <div class="toast" id="toast"></div>
+<div class="undo-bar" id="undoBar"><span id="undoTx">الذكرى اتمسحت</span><button id="undoBtn" type="button">تراجع</button></div>
 
 <script>
   window.MB = {

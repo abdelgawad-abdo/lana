@@ -3461,10 +3461,12 @@ function timeOf(iso) {
     var sv = $('#memSave'); if (sv) sv.textContent = 'احفظ التعديل';
     var fn = $('#memPhotoName'); if (fn) fn.textContent = it.photo ? 'صورة محفوظة' : 'مفيش صورة';
     wireMemFields(); paintMemDate();
+    var dl = $('#memDel'); if (dl) { dl.classList.remove('hidden'); dl.classList.remove('confirm'); dl.textContent = 'امسح الذكرى'; }
     $('#memSheet').classList.add('on');
   }
   function resetMemSheet() {
     EDIT_ID = '';
+    var dl0 = $('#memDel'); if (dl0) { dl0.classList.add('hidden'); dl0.classList.remove('confirm'); dl0.textContent = 'امسح الذكرى'; }
     var fn = $('#memPhotoName'); if (fn) fn.textContent = 'مفيش صورة';
     wireMemFields(); paintMemDate();
     var h = $('#memSheetTitle'); if (h) h.textContent = 'ذكرى جديدة';
@@ -3513,6 +3515,48 @@ function timeOf(iso) {
       $('#memMsg').textContent = 'مش قادرين نحفظ، جرب تاني';
     });
   }
+  /* حذف ذكرى: تأكيد بضغطتين + مهلة تراجع ٣٠ ثانية قبل الحذف الفعلي */
+  var DELP = { id: '', item: null, timer: 0 };
+  function memDelClick() {
+    var dl = $('#memDel'); if (!dl || !EDIT_ID) return;
+    if (!dl.classList.contains('confirm')) {
+      dl.classList.add('confirm');
+      dl.textContent = 'متأكد؟ اضغط تاني';
+      return;
+    }
+    var id = EDIT_ID, it = null;
+    (ALBUM.items || []).forEach(function (i) { if (String(i.id) === String(id)) it = i; });
+    $('#memSheet').classList.remove('on');
+    resetMemSheet();
+    memDelSchedule(id, it);
+  }
+  function memDelSchedule(id, it) {
+    if (DELP.timer) clearTimeout(DELP.timer);
+    DELP.id = id; DELP.item = it;
+    ALBUM.items = (ALBUM.items || []).filter(function (i) { return String(i.id) !== String(id); });
+    drawAlbum();
+    var bar = $('#undoBar'); if (bar) bar.classList.add('on');
+    DELP.timer = setTimeout(function () {
+      DELP.timer = 0;
+      sb.from('memories').delete().eq('id', id).then(function (r) {
+        if (r && r.error) { toast('مش قادرين نمسحها'); }
+        else logAct('delete', 'memories', 'مسح ذكرى');
+        DELP.id = ''; DELP.item = null;
+        var b2 = $('#undoBar'); if (b2) b2.classList.remove('on');
+        loadAlbum();
+      });
+    }, 30000);
+  }
+  function memDelUndo() {
+    if (!DELP.timer) return;
+    clearTimeout(DELP.timer); DELP.timer = 0;
+    if (DELP.item) { ALBUM.items.push(DELP.item); ALBUM.items.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }); }
+    DELP.id = ''; DELP.item = null;
+    var bar = $('#undoBar'); if (bar) bar.classList.remove('on');
+    drawAlbum();
+    toast('رجعناها');
+  }
+
   function wireAlbum() {
     var w = $('#albumWrap'); if (!w) return;
     var en = $('#albumentry'); if (en) en.addEventListener('click', openAlbum);
@@ -3546,6 +3590,8 @@ function timeOf(iso) {
       $('#memSheet').classList.add('on');
     });
     $('#memX').addEventListener('click', function () { $('#memSheet').classList.remove('on'); resetMemSheet(); });
+    var mdl = $('#memDel'); if (mdl) mdl.addEventListener('click', memDelClick);
+    var ub = $('#undoBtn'); if (ub) ub.addEventListener('click', memDelUndo);
     $('#memSave').addEventListener('click', saveMemory);
     var db = $('#albDay'), dbb = $('#albDayBtn'), dbx = $('#albDayX');
     function paintDay() {
