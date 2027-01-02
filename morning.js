@@ -45,6 +45,7 @@
   }
 
   function due() {
+    if (window.MB_NP && !window.MB_NP.on('morning')) return false;
     if (get(OFF) === '1') return false;
     if (get(KEY) === today()) return false;
     var h = new Date().getHours();
