@@ -119,7 +119,9 @@ body[data-chatbg="warm"] #v-chat{background-image:radial-gradient(120% 60% at 50
 .chatcal .cc-d.lv1{border-color:rgba(226,196,139,.35);background:rgba(226,196,139,.14);color:#e8d9c2}
 .chatcal .cc-d.lv2{border-color:rgba(226,196,139,.55);background:rgba(226,196,139,.28);color:#f7ecdc}
 .chatcal .cc-d.lv3{border-color:rgba(226,196,139,.8);background:rgba(226,196,139,.45);color:#241318}
-.chacts{display:flex;gap:7px;padding:0 2px 8px}
+.chacts{display:flex;gap:7px;padding:0 2px 8px;overflow-x:auto;scrollbar-width:none}
+.chacts::-webkit-scrollbar{display:none}
+.chacts .chfree{flex:0 0 auto}
 .chstat{font-size:11px;color:#9c8b7d;padding:0 3px 8px;line-height:1.6}
 /* جرس الإشعارات + مركز الإشعارات */
 .bellbtn{position:relative}
@@ -135,6 +137,8 @@ body[data-chatbg="warm"] #v-chat{background-image:radial-gradient(120% 60% at 50
 .ngrid button{padding:10px 6px;border-radius:12px;border:1px solid rgba(226,196,139,.18);
   background:rgba(255,255,255,.03);color:#9c8b7d;font-family:inherit;font-size:12px}
 .ngrid button.on{border-color:rgba(226,196,139,.7);background:rgba(226,196,139,.14);color:var(--cream)}
+.bub.think{align-self:center;background:rgba(255,255,255,.04);border:1px dashed rgba(226,196,139,.35);
+  color:#c9b7a1;font-size:12px;padding:7px 13px}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,textarea{font-family:inherit}
 .hidden{display:none!important}
