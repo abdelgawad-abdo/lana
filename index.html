@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="preconnect" href="https://phoygqqnwwgxiyjbstho.supabase.co" crossorigin>
-<link rel="stylesheet" href="./styles.css?v=132">
+<link rel="stylesheet" href="./styles.css?v=134">
 <link rel="stylesheet" href="./system.css?v=104">
 <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
 </head>
@@ -480,7 +480,10 @@
     </div>
     <div class="grp" data-grp="play">
       <button class="grp-h" type="button"><span class="grp-n" data-t="g_play">نتعرف ونلعب</span><span class="grp-s">أسئلة، كوبونات، عجلة، أفلام، تحدي، ورسمة</span><span class="grp-c">6</span></button>
-      <div class="grp-b"><div class="card qzcard" id="quiz">
+      <div class="grp-b"><div class="card qzcard hidden" id="wherecard">
+      <div class="qz-h"><b>الصورة دي كانت فين؟</b><span id="whscore"></span></div>
+      <div class="qz-body" id="whbody"></div>
+    </div><div class="card qzcard" id="quiz">
       <div class="qz-h"><b>تعرفني قد إيه؟</b><span id="qzscore"></span></div>
       <div class="qz-body" id="qzbody"></div>
     </div><div class="card cpcard" id="coupons">
@@ -971,6 +974,6 @@
 <script src="./vendor/leaflet/leaflet.js"></script>
 <script src="./vendor/supabase.js"></script>
 <script src="./worlds.js?v=101"></script>
-<script src="./app.js?v=132"></script>
+<script src="./app.js?v=134"></script>
 </body>
 </html>
