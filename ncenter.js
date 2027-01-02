@@ -65,6 +65,7 @@
   }
 
   function extra() {
+    var np = window.MB_NP || { on: function () { return true; } };
     return Promise.all([
       get('countdowns?select=title,at,yearly,note'),
       get('story?select=title,at')
@@ -74,7 +75,7 @@
       var story = Array.isArray(res[1]) ? res[1] : [];
       var t = today0(), y = t.getFullYear();
 
-      cds.forEach(function (c) {
+      if (np.on('dates')) cds.forEach(function (c) {
         var n = nextOf(c);
         if (!n) return;
         var dd = Math.round((n - t) / 86400000);
@@ -83,14 +84,14 @@
         out.push({ ic: '◷', t: w + ' · ' + (c.title || '') + (c.note ? ' — ' + c.note : ''), go: 'home' });
       });
 
-      story.concat(cds.filter(function (c) { return c.yearly; })).forEach(function (x) {
+      if (np.on('dates')) story.concat(cds.filter(function (c) { return c.yearly; })).forEach(function (x) {
         var d = parseDay(x.at);
         if (!d || d.getFullYear() >= y) return;
         if (d.getMonth() !== t.getMonth() || d.getDate() !== t.getDate()) return;
         out.push({ ic: '♥', t: 'ذكرى النهاردة: ' + (x.title || '') + ' — ' + cnt(y - d.getFullYear(), 'سنة', 'سنتين', 'سنوات', 'سنة'), go: 'home' });
       });
 
-      var k = kokoEvent();
+      var k = np.on('koko') ? kokoEvent() : null;
       if (k) out.push(k);
       return out;
     }).catch(function () { return []; });

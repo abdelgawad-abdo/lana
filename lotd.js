@@ -109,6 +109,7 @@
   var busy = false;
   function tick() {
     var s = st();
+    if (window.MB_NP && !window.MB_NP.on('lotd')) return;
     if (s.off) return;
     var day = dayKey(), now = new Date();
     if (s.day !== day) { s = { day: day, at: targetMinute(day), shown: false }; sv(s); }
