@@ -5098,7 +5098,7 @@ function timeOf(iso) {
   }
 
   /* ---------- photos ---------- */
-  var PHOTOS = ['p17','p05','p09','p11','p13','p18','p14','p21','p16','p26','p23','p29','p24','p34','p07','p36','p06','p39'];
+  var PHOTOS = []; /* شالينا الصور التجريبية: الألبوم يعرض صورهم الحقيقية بس */
   var photoRows = [], signCache = {}, wallSrc = [];
   try { signCache = JSON.parse(localStorage.getItem('mb_sign') || '{}'); } catch (e) { signCache = {}; }
 
@@ -5129,7 +5129,19 @@ function timeOf(iso) {
       html += '<figure><img data-seed="' + nm + '" src="./media/photos/' + nm + '.jpg" loading="lazy" alt=""></figure>';
       wallSrc[n++] = './media/photos/' + nm + '.jpg';
     });
+    if (!photoRows.length && !PHOTOS.length) {
+      wall.innerHTML = '<div class="wall-empty"><div class="we-orn">✦</div>' +
+        '<div class="we-t">لسه مفيش صور هنا</div>' +
+        '<div class="we-s">أول صورة تحطوها هي اللي هتبدأ الحيط ده — من الموبايل على طول.</div>' +
+        '<button class="we-b" id="weadd" type="button">+ صورة من الموبايل</button></div>';
+      var wb = wall.querySelector('#weadd');
+      if (wb) wb.addEventListener('click', function () { var f = $('#photofile'); if (f) f.click(); });
+      $('#photocount').textContent = '';
+      var ap = $('#photoadd'); if (ap) ap.classList.add('hidden');
+      return;
+    }
     wall.innerHTML = html;
+    var ap2 = $('#photoadd'); if (ap2) ap2.classList.remove('hidden');
     $('#photocount').textContent = arCount(photoRows.length + PHOTOS.length, 'صورة واحدة', 'صورتين', 'صور', 'صورة');
     Array.prototype.forEach.call(wall.querySelectorAll('img'), function (img) {
       img.addEventListener('click', function () {
