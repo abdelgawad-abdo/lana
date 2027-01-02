@@ -38,7 +38,7 @@
     var nm = el('kwname'), ln = el('kwline'), im = el('kwimg');
     if (nm) nm.textContent = (s.name || 'كوكو') + ' · مستوى ' + ard(s.level || 1);
     if (ln) ln.textContent = st.line;
-    if (im) im.src = './media/w-koko-' + st.face + '.webp';
+    if (im) im.src = './media/w-koko-face-' + st.face + '.webp';
 
     var last = 0, off = '0';
     try {
