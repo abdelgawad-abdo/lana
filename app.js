@@ -5162,7 +5162,9 @@ function timeOf(iso) {
   function renderWall() {
     var wall = $('#wall'), html = '', n = 0;
     photoRows.forEach(function (p, i) {
-      html += '<figure class="new"><img data-up="' + i + '" alt=""></figure>';
+      var when = p.created_at ? albDate(String(p.created_at).slice(0, 10)) : '';
+      html += '<figure class="new"><img data-up="' + i + '" alt="">' +
+        (when ? '<figcaption class="ph-cap">' + esc(when) + '</figcaption>' : '') + '</figure>';
       wallSrc[n++] = '';
     });
     PHOTOS.forEach(function (nm) {
