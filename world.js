@@ -4,6 +4,14 @@
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   function ard(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+  /* عدّاد عربي صح: ١ / ٢ / ٣-١٠ / ١١+ */
+  function cnt(n, one, two, few, many) {
+    n = Number(n) || 0;
+    var m = n % 100;
+    if (n === 1) return one;
+    if (n === 2) return two;
+    return ard(n) + ' ' + ((m >= 3 && m <= 10) ? few : many);
+  }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -332,15 +340,15 @@
       .catch(function () { return []; });
   }
   function petGallerySheet() {
-    openSheet('صور الحيوانات', '<p class="sheet-sub">بنجهّز الصور…</p>');
+    openSheet('صور الحيوانات', '<p class="sheet-sub">جارٍ تجهيز الصور…</p>');
     petPhotos().then(function (rows) {
       if (!rows.length) {
-        openSheet('صور الحيوانات', '<p class="sheet-sub">لسه مفيش صور للحيوانات هنا.</p>' +
-          '<p class="sheet-sub">من التطبيق: افتح تاب كوكو ودوس «سيلفي لكوكو» — الصورة بتنزل في صورنا وبتبان هنا.</p>');
+        openSheet('صور الحيوانات', '<p class="sheet-sub">لا توجد صور للحيوانات بعد.</p>' +
+          '<p class="sheet-sub">من التطبيق: افتح تبويب كوكو واضغط «سيلفي كوكو» — تُحفظ الصورة في «صورنا» وتظهر هنا.</p>');
         return;
       }
       Promise.all(rows.map(function (x) { return signPath(x.path); })).then(function (urls) {
-        var h = '<p class="sheet-sub">' + ard(rows.length) + ' صورة للحيوانات.</p><div class="petgal">';
+        var h = '<p class="sheet-sub">' + cnt(rows.length, 'صورة واحدة للحيوانات', 'صورتان للحيوانات', 'صور للحيوانات', 'صورة للحيوانات') + '.</p><div class="petgal">';
         rows.forEach(function (x, i) {
           if (!urls[i]) return;
           h += '<a class="pg" href="' + urls[i] + '" target="_blank" rel="noopener">' +
@@ -659,7 +667,7 @@
     for (var k in f) if (f[k] > n) { n = f[k]; best = k; }
     if (!best) return '';
     var food = FOODS.filter(function (x) { return x.k === best; })[0];
-    return food ? ('أكتر أكلة بيحبها: ' + food.n + ' (' + ard(n) + ' مرة)') : '';
+    return food ? ('أكتر أكلة بيحبها: ' + food.n + ' (' + cnt(n, 'مرة واحدة', 'مرتين', 'مرات', 'مرة') + ')') : '';
   }
   function shopSheet() {
     var fav = favFood();
@@ -697,7 +705,7 @@
     var ad = adoptDate();
     if (ad) {
       h += '<p class="sheet-sub">عيد ميلاد كوكو: ' + ad.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) +
-        (bdayYears() > 1 ? ' · بقى ' + ard(bdayYears()) + ' سنة' : '') + '</p>';
+        (bdayYears() > 1 ? ' · بقى ' + cnt(bdayYears(), 'سنة واحدة', 'سنتين', 'سنوات', 'سنة') : '') + '</p>';
     }
     h += '<button class="galbtn" data-gallery="1" type="button">صور الحيوانات ✦</button>';
     h += '<p class="sheet-sub">مناسبات جاية</p>';
@@ -705,7 +713,7 @@
       var dd = daysTo(o.at);
       h += '<div class="occrow"><span class="ocn">' + o.n + '</span>' +
         '<span class="ocd">' + o.at.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) + '</span>' +
-        '<span class="ocw' + (dd === 0 ? ' now' : '') + '">' + (dd === 0 ? 'النهاردة' : dd === 1 ? 'بكرة' : 'بعد ' + ard(dd) + ' يوم') + '</span></div>';
+        '<span class="ocw' + (dd === 0 ? ' now' : '') + '">' + (dd === 0 ? 'النهاردة' : dd === 1 ? 'بكرة' : 'بعد ' + cnt(dd, 'يوم واحد', 'يومين', 'أيام', 'يوم')) + '</span></div>';
     });
     h += '<p class="sheet-sub">لحظات كوكو</p>' + momentsHtml();
     h += '</div><div class="ach">';
@@ -1904,7 +1912,7 @@
     var h = '<p class="sheet-sub">المناسبات اللي جاية في عالم كوكو.</p><div class="occlist">';
     list.forEach(function (o) {
       var dd = daysTo(o.at);
-      var when = dd === 0 ? 'النهاردة' : dd === 1 ? 'بكرة' : 'بعد ' + ard(dd) + ' يوم';
+      var when = dd === 0 ? 'النهاردة' : dd === 1 ? 'بكرة' : 'بعد ' + cnt(dd, 'يوم واحد', 'يومين', 'أيام', 'يوم');
       h += '<div class="occrow"><span class="ocn">' + o.n + '</span>' +
         '<span class="ocd">' + o.at.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) + '</span>' +
         '<span class="ocw' + (dd === 0 ? ' now' : '') + '">' + when + '</span></div>';
@@ -1915,7 +1923,7 @@
   function bdaySheet() {
     var h = '<img class="bdayimg" src="./media/w-cake.webp" alt="">' +
       '<p class="sheet-sub" style="text-align:center">النهاردة عيد ميلاد كوكو ✦</p>' +
-      '<p class="sheet-sub" style="text-align:center">كوكو بقى ' + ard(bdayYears()) + ' سنة معاك.</p>' +
+      '<p class="sheet-sub" style="text-align:center">كوكو بقى ' + cnt(bdayYears(), 'سنة واحدة', 'سنتين', 'سنوات', 'سنة') + ' معاك.</p>' +
       '<div class="giftwin"><button data-blow="1">اطفي الشموع</button></div>';
     openSheet('عيد ميلاد كوكو', h);
   }
