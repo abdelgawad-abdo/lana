@@ -1088,7 +1088,7 @@
   /* ================= عالم كوكو: الخريطة والأبواب ================= */
   var MAP = { on: false, back: false };
   var WORLDS = [
-    { k: 'teeth', n: 'الحمام', d: 'كوكو القطة', img: 'w-room-bath-cat.webp', open: function () { openBath(); } },
+    { k: 'teeth', n: 'الحمام', d: 'كوكو القطة', img: 'w-room-bath.webp', open: function () { openBath(); } },
     { k: 'eat', n: 'المطبخ', d: 'أكل وحاجة سخنة', img: 'w-kitchen.webp', open: function () { openEat(); } },
     { k: 'sleep', n: 'أوضة النوم', d: 'نوم وتغطية', img: 'w-room-night.webp', open: function () { openSleep(); } },
     { k: 'play', n: 'الجنينة', d: 'لعب وجري', img: 'w-room-garden.webp', open: function () { openPlay(); } },
