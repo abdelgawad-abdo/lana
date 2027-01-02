@@ -1363,6 +1363,8 @@ body.petlive .petimgwrap img{opacity:0!important}
 .undo-bar span{flex:1;font-size:var(--tx-12_5);color:var(--cream)}
 .undo-bar button{border:none;background:none;color:var(--gold);font-family:inherit;font-size:var(--tx-13);font-weight:700;padding:var(--sp-4) var(--sp-6)}
 .mem-month{font-size:var(--tx-11_5);color:var(--dim);letter-spacing:.04em;margin:var(--sp-10) 2px var(--sp-6)}
+.mem-stats{display:flex;gap:var(--sp-8);flex-wrap:wrap;margin:0 0 var(--sp-10);font-size:var(--tx-11_5);color:var(--dim)}
+.mem-stats span{padding:2px 9px;border-radius:var(--r-99px);border:1px solid var(--line)}
 .mem-top{display:flex;align-items:center;gap:var(--sp-8);flex-wrap:wrap;margin:0 0 var(--sp-10);font-size:var(--tx-12);color:var(--dim)}
 .mem-top b{color:var(--cream);font-size:var(--tx-13_5)}
 .mem-top i{font-style:normal;color:var(--gold);font-size:var(--tx-11_5)}

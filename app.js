@@ -3313,6 +3313,8 @@ function timeOf(iso) {
         if (pc[pl] > bn) { bn = pc[pl]; best = pl; }
       });
       if (bn >= 2) html += '<div class="mem-top"><span>أكتر مكان رحنا له</span><b>' + esc(best) + '</b><i>' + arCount(bn, 'مرة', 'مرتين', 'مرات', 'مرة') + '</i></div>';
+      var nPl = Object.keys(pc).length, nPh = ALBUM.items.filter(function (i) { return !!i.photo; }).length;
+      if (ALBUM.items.length >= 3) html += '<div class="mem-stats"><span>' + arCount(ALBUM.items.length, 'ذكرى', 'ذكرتين', 'ذكريات', 'ذكرى') + '</span><span>' + arCount(nPl, 'مكان واحد', 'مكانين', 'أماكن', 'مكان') + '</span><span>' + arCount(nPh, 'صورة واحدة', 'صورتين', 'صور', 'صورة') + '</span></div>';
     }
     /* ذكرى اليوم: نفس الذكرى للاتنين في نفس اليوم */
     if (f === 'all' && !q && !day && items.length > 1) {
