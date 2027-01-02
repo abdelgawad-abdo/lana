@@ -656,6 +656,7 @@
       '<button class="item" data-game="fish"><span class="ic">🐟</span><span class="nm">صيد السمك</span><span class="pr">دراهم</span></button>' +
       '<button class="item" data-game="ball"><span class="ic">🧶</span><span class="nm">كرة الصوف</span><span class="pr">دراهم</span></button>' +
       '<button class="item" data-game="fly"><span class="ic">🦋</span><span class="nm">الفراشة</span><span class="pr">دراهم</span></button>' +
+      '<button class="item" data-game="race"><span class="ic">🍽️</span><span class="nm">مين يأكل كوكو الأول</span><span class="pr">ببلاش</span></button>' +
       '<button class="item" data-game="pet"><span class="ic">💛</span><span class="nm">دلع كوكو</span><span class="pr">ببلاش</span></button>' +
       '</div>';
     openSheet('وقت اللعب', h);
@@ -706,7 +707,44 @@
     else if (kind === 'ball') gameBall();
     else if (kind === 'fly') gameFly();
     else if (kind === 'pet') { closeGame(); petCat(null, true); }
+    else if (kind === 'race') gameRace();
   }
+  /* مين يأكل كوكو الأول: ٥ لقيمات بأسرع وقت */
+  function gameRace() {
+    openGame('مين يأكل كوكو الأول', '٠', '');
+    var stage = $('#gameStage');
+    var got = 0, t0 = performance.now(), running = true, cur = null;
+    stage.innerHTML = '<div class="race-wrap"><img class="race-koko" src="./media/w-koko-open.webp" alt=""><div class="race-plate" id="racePlate"></div></div>';
+    $('#gameFoot').innerHTML = '<div class="gmsg">دوس على الأكل أول ما يظهر — أول ما تخلص ٥ لقيمات الوقت بيتسجل</div>';
+    function spawn() {
+      if (!running) return;
+      var plate = $('#racePlate'); if (!plate) return;
+      var f = pick(FOODS.slice(0, 5));
+      plate.innerHTML = '<button class="race-food" type="button"><img src="./media/w-i-' + f.k + '.webp" alt=""></button>';
+      cur = plate.firstChild;
+      cur.style.left = (10 + Math.random() * 60) + '%';
+      cur.style.top = (10 + Math.random() * 55) + '%';
+      cur.addEventListener('pointerdown', function (e) {
+        e.stopPropagation();
+        got++;
+        $('#gameScore').textContent = ard(got);
+        sfx.pop();
+        if (got >= 5) { finish(); } else { spawn(); }
+      });
+    }
+    function finish() {
+      running = false;
+      var ms = Math.round(performance.now() - t0);
+      var best = S.raceBest || 0;
+      var rec = !best || ms < best;
+      if (rec) S.raceBest = ms;
+      save();
+      gameEnd('خلصت في ' + (ms / 1000).toFixed(1) + ' ث', '', rec ? 6 : 3, rec);
+      if (rec) toast('رقم قياسي جديد');
+    }
+    spawn();
+  }
+
   /* صيد السمك */
   function gameFish() {
     openGame('صيد السمك', '٠', 'water');
