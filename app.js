@@ -3303,6 +3303,16 @@ function timeOf(iso) {
       return;
     }
     var html = '';
+    /* أكتر مكان رحنا له */
+    if (f === 'all' && !q && !day && !ALBUM.r30) {
+      var pc = {}, best = '', bn = 0;
+      ALBUM.items.forEach(function (i) {
+        var pl = String(i.place || '').trim(); if (!pl) return;
+        pc[pl] = (pc[pl] || 0) + 1;
+        if (pc[pl] > bn) { bn = pc[pl]; best = pl; }
+      });
+      if (bn >= 2) html += '<div class="mem-top"><span>أكتر مكان رحنا له</span><b>' + esc(best) + '</b><i>' + arCount(bn, 'مرة', 'مرتين', 'مرات', 'مرة') + '</i></div>';
+    }
     /* ذكرى اليوم: نفس الذكرى للاتنين في نفس اليوم */
     if (f === 'all' && !q && !day && items.length > 1) {
       var pool = items.filter(function (i) { return String(i.title || '').trim() || String(i.note || '').trim(); });
