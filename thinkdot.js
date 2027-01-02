@@ -67,7 +67,10 @@
     var el = document.createElement('div');
     el.className = 'thinkline';
     el.innerHTML = '<span class="tl-i">♥</span><span class="tl-t">' + ago(m.created_at) + ' حد افتكرك وابتسم</span>';
-    host.insertBefore(el, host.firstChild);
+    var head = host.querySelector('.chathead');
+    if (head && head.nextSibling) host.insertBefore(el, head.nextSibling);
+    else if (head) host.appendChild(el);
+    else host.insertBefore(el, host.firstChild);
     setTimeout(function () { el.classList.add('out'); setTimeout(function () { el.remove(); }, 400); }, 7000);
   }
 
