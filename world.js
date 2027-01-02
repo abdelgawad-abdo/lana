@@ -815,7 +815,7 @@
     openGame('مين يأكل كوكو الأول', '٠', '');
     var stage = $('#gameStage');
     var got = 0, t0 = performance.now(), running = true, cur = null;
-    stage.innerHTML = '<div class="race-wrap"><img class="race-koko" src="./media/w-koko-open.webp" alt=""><div class="race-plate" id="racePlate"></div></div>';
+    stage.innerHTML = '<div class="race-wrap"><img class="race-koko" src="./media/cat-sit.webp" alt=""><div class="race-plate" id="racePlate"></div></div>';
     $('#gameFoot').innerHTML = '<div class="gmsg">دوس على الأكل أول ما يظهر — أول ما تخلص ٥ لقيمات الوقت بيتسجل</div>';
     function spawn() {
       if (!running) return;
@@ -1229,7 +1229,7 @@
     BATH.on = true; BATH.prog = 0; BATH.ready = false; BATH.drag = false; BATH.strokes = 0;
     bathBar(0); bathTilt(0);
     var f = $('#foam'); if (f) f.innerHTML = '';
-    kokoSrc('w-koko-sit.webp');
+    kokoSrc('cat-sit.webp');
     var k = $('#sceneKoko'); if (k) k.classList.remove('scrub', 'shake');
     var tz = $('#tapZone'); if (tz) tz.classList.remove('on');
     var st = $('#wStream'); if (st) st.classList.remove('on');
@@ -1296,7 +1296,7 @@
     bathBar(BATH.prog);
     BATH.strokes++;
     /* بقّه مفتوح والفرشة جواه */
-    kokoSrc('w-koko-open.webp');
+    kokoSrc('cat-sit.webp');
     k.classList.add('scrub');
     bathTilt(Math.max(-3.2, Math.min(3.2, (dx / (r.width * 0.32)) * 3.2)));
     bathFoam(mx, my);
@@ -1304,11 +1304,11 @@
     sfx.scrub();
     if (BATH.strokes % 9 === 0) {
       k.classList.add('shake');
-      kokoSrc('w-koko-squint.webp');
+      kokoSrc('cat-sit.webp');
       setTimeout(function () {
         if (!BATH.on) return;
         k.classList.remove('shake');
-        if (!BATH.ready) kokoSrc('w-koko-open.webp');
+        if (!BATH.ready) kokoSrc('cat-sit.webp');
       }, 560);
     }
     clearTimeout(BATH.idle);
@@ -1316,7 +1316,7 @@
       if (!BATH.on || BATH.ready) return;
       k.classList.remove('scrub');
       bathTilt(0);
-      kokoSrc('w-koko-sit.webp');
+      kokoSrc('cat-sit.webp');
     }, 900);
     if (BATH.prog >= 100) {
       BATH.ready = true;
@@ -1353,9 +1353,9 @@
     var sp2 = setInterval(bathSplash, 340);
     var f = $('#foam'); if (f) f.innerHTML = '';
     var tz = $('#tapZone'); if (tz) tz.classList.remove('on');
-    kokoSrc('w-koko-squint.webp');
+    kokoSrc('cat-sit.webp');
     bathHint('مية بتجري… بشطف بقّه');
-    setTimeout(function () { kokoSrc('w-koko-happy.webp'); }, 700);
+    setTimeout(function () { kokoSrc('cat-sit.webp'); }, 700);
     setTimeout(function () { clearInterval(sp2); var s2 = $('#wStream'); if (s2) s2.classList.remove('on'); }, 1500);
     var n = $('#sceneNote'); if (n) n.textContent = 'نضافة +٢٥ · طاقة +٥';
     bathHint('خلصنا! سنان كوكو بقت لامعة');
@@ -1406,7 +1406,7 @@
   var DRS = { on: false, busy: false, count: 0 };
   function openDress() {
     DRS.on = true; DRS.busy = false; DRS.count = 0;
-    var k = $('#dressKoko'); if (k) { k.src = './media/w-koko-dress.webp'; k.classList.remove('pop'); }
+    var k = $('#dressKoko'); if (k) { k.src = './media/cat-sit.webp'; k.classList.remove('pop'); }
     var h = $('#dressHint'); if (h) h.textContent = 'دوس عشان يتبختر قدام المراية';
     var n = $('#dressNote'); if (n) n.textContent = '';
     $('#dressWrap').classList.add('on');
@@ -1455,7 +1455,7 @@
   var GRM = { on: false, busy: false, count: 0 };
   function openGroom() {
     GRM.on = true; GRM.busy = false; GRM.count = 0;
-    var k = $('#groomKoko'); if (k) { k.src = './media/w-koko-groom.webp'; k.classList.remove('shine'); }
+    var k = $('#groomKoko'); if (k) { k.src = './media/cat-sit.webp'; k.classList.remove('shine'); }
     var h = $('#groomHint'); if (h) h.textContent = 'دوس على الفرو عشان يتمشط';
     var n = $('#groomNote'); if (n) n.textContent = '';
     $('#groomWrap').classList.add('on');
@@ -1528,7 +1528,7 @@
   }
   function openPlay() {
     PLY.on = true; PLY.rounds = 0; PLY.busy = false;
-    var k = $('#playKoko'); if (k) { k.src = './media/w-koko-play.webp'; k.classList.remove('hop'); }
+    var k = $('#playKoko'); if (k) { k.src = './media/cat-sit.webp'; k.classList.remove('hop'); }
     var h = $('#playHint'); if (h) h.textContent = 'دوس على العشب يلعب';
     var n = $('#playNote'); if (n) n.textContent = '';
     $('#playWrap').classList.add('on');
@@ -1583,7 +1583,7 @@
   var SLP = { on: false, tucked: false, dark: false };
   function openSleep() {
     SLP.on = true; SLP.tucked = false; SLP.dark = false;
-    var k = $('#sleepKoko'); if (k) { k.src = './media/w-koko-sit.webp'; k.classList.remove('lie'); }
+    var k = $('#sleepKoko'); if (k) { k.src = './media/cat-sit.webp'; k.classList.remove('lie'); }
     var nd = $('#nightDim'); if (nd) nd.classList.remove('on');
     var lp = $('#lampBtn'); if (lp) lp.classList.remove('on');
     var zz = $('#zzz'); if (zz) zz.innerHTML = '';
@@ -1603,7 +1603,7 @@
   function sleepTuck() {
     if (!SLP.on || SLP.tucked) return;
     SLP.tucked = true;
-    var k = $('#sleepKoko'); if (k) { k.src = './media/w-koko-sleep-blanket.webp'; k.classList.add('lie'); }
+    var k = $('#sleepKoko'); if (k) { k.src = './media/cat-sit.webp'; k.classList.add('lie'); }
     var lp = $('#lampBtn'); if (lp) lp.classList.add('on');
     var h = $('#sleepHint'); if (h) h.textContent = 'خلاص نام… دوس على اللمبة';
     var n = $('#sleepNote'); if (n) n.textContent = 'طاقة +٢٠ · مزاج +٤';
@@ -1649,7 +1649,7 @@
   function openEat() {
     if (S.sleeping) { toast('كوكو نايم… صحّيه الأول'); return; }
     EAT.on = true; EAT.busy = false;
-    var k = $('#eatKoko'); if (k) { k.src = './media/w-koko-sit.webp'; k.classList.remove('eating'); }
+    var k = $('#eatKoko'); if (k) { k.src = './media/cat-sit.webp'; k.classList.remove('eating'); }
     var tr0 = $('#eatTray'); if (tr0) tr0.classList.remove('gone');
     var b = $('#eatBowl'); if (b) { b.classList.remove('placed', 'hot'); b.innerHTML = '<span>الطبق</span>'; }
     var h = $('#eatHint'); if (h) h.textContent = 'اسحب حاجة من الصينية وحطها في الطبق';
@@ -1683,7 +1683,7 @@
     S.coins -= f.p;
     var b = $('#eatBowl');
     if (b) { b.classList.add('placed'); b.innerHTML = '<span>حط هنا</span>'; }
-    var kk = $('#eatKoko'); if (kk) { kk.src = './media/w-koko-eat.webp'; kk.classList.add('eating'); }
+    var kk = $('#eatKoko'); if (kk) { kk.src = './media/cat-sit.webp'; kk.classList.add('eating'); }
     var tr = $('#eatTray'); if (tr) tr.classList.add('gone');
     var h = $('#eatHint'); if (h) h.textContent = 'كوكو بياكل… استنى شوية';
     var n = $('#eatNote'); if (n) n.textContent = f.n + ' · شبع +' + f.h + ' · مزاج +' + f.m;
@@ -1695,7 +1695,7 @@
     addXP(6); save(); render(); syncPush('eat');
     fx('💛', 50, 62, 4);
     setTimeout(function () {
-      if (kk) { kk.src = './media/w-koko-happy.webp'; kk.classList.remove('eating'); }
+      if (kk) { kk.src = './media/cat-sit.webp'; kk.classList.remove('eating'); }
       var tr2 = $('#eatTray'); if (tr2) tr2.classList.remove('gone');
       if (h) h.textContent = 'شبع! دوس على السهم ترجع للبيت';
       if (b) { b.classList.remove('placed'); b.innerHTML = '<span>حط هنا</span>'; }
@@ -2035,7 +2035,7 @@
     var img = $('#koko');
     if (!img) return;
     curPose = p;
-    img.src = './media/w-' + POSES[p] + '.webp';
+    img.src = './media/cat-sit.webp';
     var c = $('#cat');
     c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
   }
