@@ -3193,14 +3193,14 @@ function timeOf(iso) {
   }
 
   /* ---------- ألبوم الذكريات ---------- */
-  var ALBUM = { open: false, filter: 'all', items: [], q: '' };
+  var ALBUM = { open: false, filter: 'all', items: [], q: '', day: '' };
   var MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   function albDate(iso) {
     var d = new Date(String(iso || '') + 'T12:00:00');
     if (isNaN(d.getTime())) return String(iso || '');
     return ard(d.getDate()) + ' ' + MONTHS_AR[d.getMonth()] + ' ' + String(d.getFullYear()).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; });
   }
-  function openAlbum() { ALBUM.open = true; $('#albumWrap').classList.add('on'); loadAlbum(); }
+  function openAlbum() { ALBUM.open = true; ALBUM.day = ''; var dd = $('#albDay'); if (dd) dd.value = ''; var db2 = $('#albDayBtn'); if (db2) { db2.textContent = 'يوم معين'; db2.classList.remove('on'); } var dx2 = $('#albDayX'); if (dx2) dx2.classList.add('hidden'); $('#albumWrap').classList.add('on'); loadAlbum(); }
   function closeAlbum() {
     ALBUM.open = false;
     $('#albumWrap').classList.remove('on');
@@ -3245,8 +3245,11 @@ function timeOf(iso) {
     var list = $('#albumList'); if (!list) return;
     var f = ALBUM.filter;
     var q = String(ALBUM.q || '').trim().toLowerCase();
+    var day = ALBUM.day || '';
     var items = ALBUM.items.filter(function (i) {
-      if (f !== 'all' && i.kind !== f) return false;
+      if (f === 'abouda' || f === 'shosho') { if (String(i.who || '') !== f) return false; }
+      else if (f !== 'all' && i.kind !== f) return false;
+      if (day && String(i.at || '').slice(0, 10) !== day) return false;
       if (!q) return true;
       var hay = [i.title, i.note, i.place, albDate(i.at), String(i.at || '')].join(' ').toLowerCase();
       return hay.indexOf(q) >= 0;
@@ -3260,11 +3263,13 @@ function timeOf(iso) {
     if (!items.length) {
       list.innerHTML = q
         ? '<div class="album-empty-q">مفيش ذكرى فيها «' + esc(q) + '» — جرّب كلمة تانية</div>'
-        : '<div class="album-empty">لسه مفيش ذكريات هنا. دوس «ضيف ذكرى» وابدأ بأول واحدة — هتظهر على طول.</div>';
+        : (day ? '<div class="album-empty">مفيش حاجة محفوظة في ' + albDate(day) + '</div>'
+        : (f === 'abouda' || f === 'shosho' ? '<div class="album-empty">مفيش حاجة لسه باسم ' + esc(whoIs(f)) + '</div>'
+        : '<div class="album-empty">لسه مفيش ذكريات هنا. دوس «ضيف ذكرى» وابدأ بأول واحدة — هتظهر على طول.</div>'));
       return;
     }
     var html = '';
-    if (inc.length && f === 'all' && !q) {
+    if (inc.length && f === 'all' && !q && !day) {
       html += '<div class="mem-inc"><span>' + arCount(inc.length, 'ذكرى ناقصة واحدة', 'ذكرتين ناقصين', 'ذكريات ناقصة', 'ذكرى ناقصة') + ' — عنوان من غير حكاية ولا مكان</span><button type="button" data-inc="1">كمّلها</button></div>';
     }
     items.forEach(function (i) {
@@ -3454,6 +3459,21 @@ function timeOf(iso) {
     });
     $('#memX').addEventListener('click', function () { $('#memSheet').classList.remove('on'); resetMemSheet(); });
     $('#memSave').addEventListener('click', saveMemory);
+    var db = $('#albDay'), dbb = $('#albDayBtn'), dbx = $('#albDayX');
+    function paintDay() {
+      if (!dbb) return;
+      dbb.classList.toggle('on', !!ALBUM.day);
+      dbb.textContent = ALBUM.day ? albDate(ALBUM.day) : 'يوم معين';
+      if (dbx) dbx.classList.toggle('hidden', !ALBUM.day);
+    }
+    if (dbb && db) {
+      dbb.addEventListener('click', function () {
+        try { if (db.showPicker) { db.showPicker(); return; } } catch (err) {}
+        db.focus(); db.click();
+      });
+      db.addEventListener('change', function () { ALBUM.day = db.value || ''; paintDay(); drawAlbum(); });
+    }
+    if (dbx) dbx.addEventListener('click', function () { ALBUM.day = ''; if (db) db.value = ''; paintDay(); drawAlbum(); });
     $('#albumChips').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.achip') : null; if (!b) return;
       Array.prototype.forEach.call(document.querySelectorAll('.achip'), function (x) { x.classList.toggle('on', x === b); });
