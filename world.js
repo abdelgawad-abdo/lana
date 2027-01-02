@@ -75,7 +75,7 @@
     owned: ['collar'], worn: { head: null, face: null, neck: 'collar' },
     album: [], ach: [],
     feeds: 0, plays: 0, brushes: 0, teeth: 0, talks: 0, pets: 0, games: 0, sleeps: 0,
-    hot: {}, gift: '', intro: false, waters: 0, lastWater: 0, tint: 0, foods: {}
+    hot: {}, gift: '', intro: false, waters: 0, lastWater: 0, tint: 0, foods: {}, moments: []
   };
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function load() {
@@ -292,6 +292,21 @@
     el._t = setTimeout(function () { el.classList.remove('on'); }, 2200);
   }
 
+  /* ================= لحظات كوكو ================= */
+  function addMoment(t) {
+    S.moments = S.moments || [];
+    S.moments.unshift({ t: t, at: Date.now() });
+    S.moments = S.moments.slice(0, 40);
+  }
+  function momentsHtml() {
+    var m = S.moments || [];
+    if (!m.length) return '<p class="sheet-sub">لسه مفيش لحظات محفوظة.</p>';
+    return '<div class="moments">' + m.map(function (x) {
+      var d = new Date(x.at);
+      return '<div class="mo"><span>' + x.t + '</span><i>' + d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + '</i></div>';
+    }).join('') + '</div>';
+  }
+
   /* ================= التطور ================= */
   function addXP(n) {
     S.xp += n;
@@ -300,6 +315,7 @@
       S.level = lv;
       sfx.chime();
       toast('كوكو بقى مستوى ' + ard(lv) + ' ✦');
+      addMoment('كوكو بقى مستوى ' + ard(lv));
       fx('✨', 50, 45, 8);
       setTimeout(function () { say(pick(['كبرت! مستوى ' + ard(lv), 'شوفت؟ بقيت مستوى ' + ard(lv) + ' ✦'])); }, 900);
     }
@@ -623,6 +639,7 @@
       var on = S.album.indexOf(s.k) >= 0;
       h += '<div class="st' + (on ? '' : ' lock') + '"><span class="ic">' + (on ? s.ic : '❔') + '</span><span class="nm">' + (on ? s.n : 'مقفول') + '</span></div>';
     });
+    h += '</div><p class="sheet-sub">لحظات كوكو</p>' + momentsHtml();
     h += '</div><div class="ach">';
     ACH.forEach(function (a) {
       var on = S.ach.indexOf(a.k) >= 0;
@@ -669,6 +686,7 @@
     addCoins(coins); addXP(6 + coins);
     S.mood = clamp(S.mood + 10, 0, 100);
     if (win) { S.wins = (S.wins || 0) + 1; }
+    addMoment((win ? 'كسبنا في ' : 'لعبنا ') + title);
     sfx.coin();
     render(); checkAch(); syncPush('play'); save();
     $('#gameStage').innerHTML = '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px">' +

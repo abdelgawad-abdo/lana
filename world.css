@@ -652,3 +652,6 @@ svg{display:block}
 .tint{width:44px;height:44px;border-radius:50%;border:2px solid rgba(226,196,139,.35);background:rgba(255,255,255,.04);padding:0}
 .tint i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3c98b,#b5713a 70%)}
 .tint.on{border-color:#ffd479;box-shadow:0 0 0 3px rgba(255,212,121,.25)}
+.moments{margin:4px 0 10px;max-height:200px;overflow:auto}
+.mo{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(226,196,139,.12);font-size:12px;color:#f3e2c8}
+.mo i{font-style:normal;font-size:10.5px;color:#b09a80}
