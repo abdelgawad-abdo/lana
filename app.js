@@ -1715,7 +1715,7 @@ function timeOf(iso) {
     if (st.face !== petFaceShown) {
       var img = $('#petimg');
       img.style.opacity = '0.25';
-      setTimeout(function () { img.src = './media/w-koko-' + (PETFRAME[st.face] || 'sit') + '.webp'; img.style.opacity = '1'; }, 120);
+      setTimeout(function () { img.src = './media/cat-sit.webp'; img.style.opacity = '1'; }, 120);
       petFaceShown = st.face;
     }
     var lv = petRow.level || 1;
@@ -1928,7 +1928,7 @@ function timeOf(iso) {
       btn.disabled = false; btn.textContent = 'سيلفي لكوكو';
       toast('مقدرناش ناخد الصورة');
     };
-    im.src = './media/w-koko-' + frame + '.webp';
+    im.src = './media/cat-sit.webp';
   }
 
   /* شهادة تقدير لكوكو — من أرقامه الحقيقية */
