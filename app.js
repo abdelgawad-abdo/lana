@@ -1265,16 +1265,42 @@ function timeOf(iso) {
     h += '</div></div>';
     return { html: h, filled: filled };
   }
+  var moWeek = true;
+  function moWeekGrid(mine, label) {
+    var map = {}, filled = 0, out = [];
+    var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    var days = [];
+    for (var i = 6; i >= 0; i--) { var d = new Date(t0.getTime() - i * 86400000); days.push(d); }
+    var keys = {};
+    days.forEach(function (d) { keys[moKey(d.getFullYear(), d.getMonth(), d.getDate())] = 1; });
+    MO_ROWS.forEach(function (row) {
+      if ((row.uid === me.id) !== mine) return;
+      var k = String(row.day).slice(0, 10);
+      if (keys[k] && row.mood) { map[k] = row.mood; filled++; }
+    });
+    var DOW = ['أحد', 'اتنين', 'تلاتة', 'أربع', 'خميس', 'جمعة', 'سبت'];
+    var h = '<div class="mo-p"><div class="mo-n">' + label + '</div><div class="mo-g wk">';
+    days.forEach(function (d) {
+      var k = moKey(d.getFullYear(), d.getMonth(), d.getDate()), mv = map[k] || 0;
+      h += '<div class="mo-c' + (mv ? ' m' + mv : '') + '"><b>' + DOW[d.getDay()].slice(0, 3) + '</b>' + ard(d.getDate()) + '</div>';
+    });
+    h += '</div></div>';
+    return { html: h, filled: filled };
+  }
   function paintMoodsLog() {
     var host = $('#mogrids'); if (!host) return;
     var mm = moMonth();
     var dl = $('#moday');
-    if (dl) dl.textContent = new Date(mm.y, mm.m, 1).toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
-    var a = moGrid(true, 'إنت'), b = moGrid(false, pname(other));
+    if (dl) dl.textContent = moWeek ? 'آخر ٧ أيام' : new Date(mm.y, mm.m, 1).toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+    var a = moWeek ? moWeekGrid(true, 'إنت') : moGrid(true, 'إنت');
+    var b = moWeek ? moWeekGrid(false, pname(other)) : moGrid(false, pname(other));
     host.innerHTML = a.html + b.html;
+    var tg = document.getElementById('motoggle');
+    if (tg) tg.textContent = moWeek ? 'الشهر كله' : 'آخر أسبوع';
     var note = $('#monote');
     if (note) {
-      note.textContent = (a.filled ? 'سجلت ' + ar(a.filled) + ' يوم الشهر ده' : 'لسه مسجلتش ولا يوم الشهر ده') +
+      var span = moWeek ? ' آخر أسبوع' : ' الشهر ده';
+      note.textContent = (a.filled ? 'سجلت ' + ar(a.filled) + ' يوم' + span : 'لسه مسجلتش ولا يوم' + span) +
         ' · ' + (pname(other)) + ': ' + (b.filled ? ar(b.filled) + ' يوم' : 'لسه');
     }
   }
@@ -5087,6 +5113,7 @@ function timeOf(iso) {
         location.href = r.data.signedUrl;
       }).catch(function () { b.disabled = false; toast('مش قادر أجهز لينك التحميل دلوقتي'); });
     });
+    if ($('#motoggle')) $('#motoggle').addEventListener('click', function () { moWeek = !moWeek; paintMoodsLog(); });
     if ($('#tsheetx')) $('#tsheetx').addEventListener('click', function () { $('#tsheet').classList.remove('on'); });
     if ($('#tsheet')) $('#tsheet').addEventListener('click', function (e) { if (e.target.id === 'tsheet') $('#tsheet').classList.remove('on'); });
     $('#lclose').addEventListener('click', function () { $('#lsheet').classList.remove('on'); });
