@@ -40,6 +40,12 @@ body[data-tod="night"]{background:radial-gradient(120% 70% at 50% -15%,#221733 0
 .sp-body{display:flex;gap:11px;align-items:center}
 .sp-body img{width:74px;height:74px;border-radius:14px;object-fit:cover;border:1px solid rgba(226,196,139,.22);background:#1a1013}
 .sp-body .sp-tx{font-size:12.5px;color:#c9b7a1;line-height:1.7}
+/* محتاجك: أنواع الاحتياج */
+#needgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px}
+#needgrid button{border:1px solid rgba(226,196,139,.35);background:rgba(226,196,139,.08);color:var(--cream);
+  border-radius:14px;padding:13px 8px;font-size:14px;font-family:inherit}
+#needgrid button:last-child{grid-column:1 / -1}
+#needgrid button:active{transform:scale(.97)}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,textarea{font-family:inherit}
 .hidden{display:none!important}
@@ -135,7 +141,7 @@ input,textarea{font-family:inherit}
   border-bottom-left-radius:6px;font-weight:400}
 .bub .t{display:block;font-size:10px;opacity:.62;margin-top:3px;white-space:nowrap;letter-spacing:.02em}
 .bub.me .t{color:#4a2c22}
-.bub.miss{align-self:center;background:radial-gradient(120% 120% at 50% 0%,rgba(201,87,107,.28),rgba(201,87,107,.10));
+.bub.miss{align-self:center;background:radial-gradient(120% 120% at 50% 0%,rgba(214,164,150,.20),rgba(214,164,150,.07));
   border:1px solid rgba(201,87,107,.42);color:#ffd9df;font-family:"Aref";font-size:19px;text-align:center;
   padding:10px 20px;max-width:88%}
 .bub.miss .t{color:rgba(255,217,223,.7);text-align:center}
