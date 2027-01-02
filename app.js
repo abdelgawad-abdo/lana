@@ -5103,6 +5103,33 @@ function timeOf(iso) {
     Array.prototype.forEach.call(document.querySelectorAll('.toolsbtn'), function (b) {
       b.addEventListener('click', function () { var t = $('#tsheet'); if (t) t.classList.add('on'); loadAudit(); });
     });
+  function apkLinkBox(btn, url) {
+    var box = document.getElementById('apklink');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'apklink';
+      box.className = 'apklink';
+      btn.parentNode.insertBefore(box, btn.nextSibling);
+    }
+    box.textContent = '';
+    var t = document.createElement('div');
+    t.className = 'apk-t';
+    t.textContent = 'لو التحميل مبدأش، افتح اللينك ده في كروم:';
+    var a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = 'افتح اللينك في كروم';
+    var cp = document.createElement('button');
+    cp.type = 'button';
+    cp.textContent = 'انسخ اللينك';
+    cp.addEventListener('click', function () {
+      try { navigator.clipboard.writeText(url).then(function () { toast('اتنسخ، الصقه في كروم'); }, function () { toast('مش قادر أنسخ'); }); }
+      catch (e) { toast('مش قادر أنسخ'); }
+    });
+    box.appendChild(t); box.appendChild(a); box.appendChild(cp);
+  }
+
     if ($('#apkdl')) $('#apkdl').addEventListener('click', function () {
       var b = $('#apkdl');
       if (b.disabled) return;
@@ -5111,13 +5138,20 @@ function timeOf(iso) {
       sb.storage.from('media').createSignedUrl('Ma_Bayna_v6.apk', 600).then(function (r) {
         b.disabled = false;
         if (r.error || !r.data || !r.data.signedUrl) { toast('مش قادر أجهز لينك التحميل دلوقتي'); return; }
+        var u = r.data.signedUrl;
+        var wv = /; wv\)/.test(navigator.userAgent) || /Version\/\d+\.\d+.*Mobile Safari/.test(navigator.userAgent) && !/CriOS|FxiOS/.test(navigator.userAgent);
+        if (wv) {
+          // جوه ويب فيو التحميل بيتلغي، فبنجرب نفتحه في كروم بره التطبيق
+          try { location.href = 'intent://' + u.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; } catch (e) {}
+        }
         var a = document.createElement('a');
-        a.href = r.data.signedUrl;
+        a.href = u;
         a.setAttribute('download', 'Ma_Bayna.apk');
         a.rel = 'noopener';
         document.body.appendChild(a);
         a.click();
         setTimeout(function () { a.remove(); }, 1500);
+        apkLinkBox(b, u);
         toast('التحميل بدأ');
       }).catch(function () { b.disabled = false; toast('مش قادر أجهز لينك التحميل دلوقتي'); });
     });
