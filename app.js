@@ -1743,6 +1743,7 @@ function timeOf(iso) {
       kokoPaint();
     }, 83);
   }
+  window.__kokoPlay = function (n) { if (n === 'pounce') kokoPlay('pounce', 9, 12); };
   function kokoAnimStart() {
     var el = $('#petimg');
     if (!el || !el.classList || !el.classList.contains('kokosp')) return;
@@ -1815,6 +1816,7 @@ function timeOf(iso) {
       note = 'مستني أول أكل وأول لعب منكوا';
     }
     $('#petnote').textContent = note;
+    paintGift();
     paintPetDiary();
   }
 
@@ -2125,7 +2127,17 @@ function timeOf(iso) {
       last_action: action,
       updated_at: new Date().toISOString()
     };
+    var dnow = new Date().toDateString();
+    var fedWas = petRow.last_fed && new Date(petRow.last_fed).toDateString() === dnow;
+    var playWas = petRow.last_played && new Date(petRow.last_played).toDateString() === dnow;
     if (action === 'eat') row.last_fed = new Date().toISOString(); else row.last_played = new Date().toISOString();
+    var fedNow = action === 'eat' ? true : fedWas;
+    var playNow = action === 'play' ? true : playWas;
+    if (fedNow && playNow && !(fedWas && playWas)) {
+      row.xp = (row.xp || 0) + 10;
+      row.level = 1 + Math.floor(row.xp / 50);
+      setTimeout(function () { toast('مهمة النهاردة خلصت ✦ +١٠'); }, 450);
+    }
     petRow = Object.assign({}, petRow, row);
     paintPet();
     logAct(action, 'pet', '');
@@ -2133,6 +2145,27 @@ function timeOf(iso) {
     sb.from('pet').update(row).eq('id', 1).then(function (r) {
       if (r.error) toast('مش عارف أوصل');
     });
+  }
+
+  function giftDay() { return new Date().toDateString(); }
+  function giftDone() { try { return localStorage.getItem('koko-gift') === giftDay(); } catch (e) { return false; } }
+  function paintGift() {
+    var b = $('#giftbtn'); if (!b) return;
+    b.classList.toggle('done', giftDone());
+    b.setAttribute('aria-label', giftDone() ? 'الهدية اتفتحت النهاردة' : 'هدية النهاردة');
+  }
+  function giftOpen() {
+    if (!petRow) return;
+    if (giftDone()) { toast('هديتك النهاردة اتفتحت — استنى بكرة'); return; }
+    try { localStorage.setItem('koko-gift', giftDay()); } catch (e) {}
+    var st = petCalc(petRow);
+    var xp = (petRow.xp || 0) + 6;
+    var row = { xp: xp, level: 1 + Math.floor(xp / 50), mood: clamp(st.mood + 6, 0, 100), last_face: 'happy', last_face_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+    petRow = Object.assign({}, petRow, row);
+    paintPet(); paintGift();
+    if (window.__kokoPlay) window.__kokoPlay('pounce');
+    toast('فتحت هدية النهاردة ✦ +٦');
+    sb.from('pet').update(row).eq('id', 1).then(function (r) { if (r.error) toast('مش عارف أوصل'); });
   }
 
   function petRename() {
@@ -6379,6 +6412,7 @@ function timeOf(iso) {
     $('#askbtn').addEventListener('click', askOther);
     $('#feedbtn').addEventListener('click', function () { petAct('eat'); });
     $('#playbtn').addEventListener('click', function () { petAct('play'); });
+    var gb = $('#giftbtn'); if (gb) gb.addEventListener('click', giftOpen);
     var psf = $('#petselfie'); if (psf) psf.addEventListener('click', petSelfie);
     var pct = $('#petcert'); if (pct) pct.addEventListener('click', petCert);
     var pmb = $('#petmsgbtn'); if (pmb) pmb.addEventListener('click', function () {
