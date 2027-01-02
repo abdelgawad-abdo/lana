@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100a0c">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حديقتك">
+<title>حديقتك</title>
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./garden.css?v=1">
+</head>
+<body>
+
+<div class="gd-glow"></div>
+
+<header class="gd-top">
+  <a class="gd-back" href="./index.html" aria-label="رجوع">‹</a>
+  <div class="gd-ttl">
+    <h1 id="gdTitle">انت في عالم حيواناتك الأليفة</h1>
+    <p id="gdSub">كل حيوان ليه عالمه وحالته لوحده</p>
+  </div>
+</header>
+
+<main class="gd-list" id="gdList"></main>
+
+<button class="gd-add" id="gdAdd" type="button">
+  <span class="gd-plus">+</span>
+  <span>حيوان جديد</span>
+  <em>قريب</em>
+</button>
+
+<script>
+(function () {
+  var ME = 'abouda';
+  try {
+    var o = JSON.parse(localStorage.getItem('mb-open') || '{}');
+    if (o && o.who) ME = o.who;
+  } catch (e) {}
+  var male = ME === 'abouda';
+
+  var PETS = [
+    { id: 'cat', key: 'pet-cat-v1', old: 'koko-v1', name: 'كوكو', kind: 'القطة', img: 'w-koko-sit.webp', cls: 'cat' },
+    { id: 'dog', key: 'pet-dog-v1', old: '', name: 'الكلب', kind: 'الكلب', img: 'w-friend-dog.webp', cls: 'dog' },
+    { id: 'rabbit', key: 'pet-rabbit-v1', old: '', name: 'الأرنب', kind: 'الأرنب', img: 'w-friend-rabbit.webp', cls: 'rabbit' }
+  ];
+
+  function arNum(n) {
+    return String(n).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; });
+  }
+  function readPet(p) {
+    var raw = null;
+    try { raw = localStorage.getItem(p.key); } catch (e) {}
+    if (!raw && p.old) { try { raw = localStorage.getItem(p.old); } catch (e) {} }
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch (e) { return null; }
+  }
+  function decay(s) {
+    if (!s) return { hunger: 0, mood: 0, energy: 0, clean: 0 };
+    var dt = Math.max(0, Date.now() - (Number(s.t) || Date.now())) / 3600000;
+    function cut(v, rate) { return Math.max(0, Math.min(100, Math.round((Number(v) || 0) - dt * rate))); }
+    return { hunger: cut(s.hunger, 1.2), mood: cut(s.mood, 0.8), energy: cut(s.energy, 0.6), clean: cut(s.clean, 0.5) };
+  }
+  function word(st) {
+    if (st.hunger < 30) return male ? 'جعان' : 'جعانة';
+    if (st.energy < 25) return male ? 'نايم' : 'نايمة';
+    if (st.mood < 30) return male ? 'زهقان' : 'زهقانة';
+    if (st.clean < 30) return 'محتاج حمام';
+    return male ? 'مبسوط' : 'مبسوطة';
+  }
+
+  var list = document.getElementById('gdList');
+  var html = '';
+  PETS.forEach(function (p) {
+    var s = readPet(p);
+    var st = decay(s);
+    var nm = (s && s.name) ? s.name : p.name;
+    var lvl = (s && s.level) ? s.level : 1;
+    var line = s ? word(st) : (male ? 'لسه مستنيك' : 'لسه مستنياك');
+    var on = !!s;
+    html += '<a class="gd-card ' + p.cls + (on ? '' : ' off') + '" href="./world.html?pet=' + p.id + '">' +
+      '<span class="gd-art"><img src="./media/' + p.img + '" alt="' + nm + '" loading="lazy" decoding="async"></span>' +
+      '<span class="gd-tx">' +
+        '<b>' + nm + '</b>' +
+        '<i>' + p.kind + ' · مستوى ' + arNum(lvl) + '</i>' +
+        '<span class="gd-state">' + line + '</span>' +
+        '<span class="gd-bars">' +
+          '<span class="gd-bar"><i style="width:' + st.hunger + '%"></i></span>' +
+          '<span class="gd-bar m"><i style="width:' + st.mood + '%"></i></span>' +
+        '</span>' +
+      '</span>' +
+      '<span class="gd-go">‹</span>' +
+    '</a>';
+  });
+  list.innerHTML = html;
+
+  document.getElementById('gdTitle').textContent = male
+    ? 'انت في عالم حيواناتك الأليفة'
+    : 'إنتي في عالم حيواناتك الأليفة';
+  document.getElementById('gdSub').textContent = male
+    ? 'كل حيوان ليه عالمه وحالته لوحده'
+    : 'كل حيوان ليه عالمه وحالته لوحدها';
+
+  document.getElementById('gdAdd').addEventListener('click', function () {
+    var el = document.getElementById('gdAdd');
+    el.classList.add('nudge');
+    setTimeout(function () { el.classList.remove('nudge'); }, 600);
+  });
+})();
+</script>
+</body>
+</html>
