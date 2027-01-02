@@ -75,7 +75,7 @@
     owned: ['collar'], worn: { head: null, face: null, neck: 'collar' },
     album: [], ach: [],
     feeds: 0, plays: 0, brushes: 0, teeth: 0, talks: 0, pets: 0, games: 0, sleeps: 0,
-    hot: {}, gift: '', intro: false
+    hot: {}, gift: '', intro: false, waters: 0, lastWater: 0
   };
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function load() {
@@ -1179,12 +1179,35 @@
 
   /* ================= مشهد الجنينة ================= */
   var PLY = { on: false, rounds: 0, busy: false };
+  function plantDry() {
+    if (!S.lastWater) return true;
+    return (Date.now() - S.lastWater) > 8 * 3600000;
+  }
+  function paintPlant() {
+    var box = $('#plantBox'); if (!box) return;
+    var n = Math.min(4, S.waters || 0);
+    box.classList.remove('s2', 's3', 's4');
+    if (n >= 2) box.classList.add('s' + n);
+    var dry = plantDry();
+    box.classList.toggle('dry', dry);
+    var h = $('#playHint');
+    if (h) h.textContent = dry ? 'دوس على العشب يلعب · النبتة عطشانة' : 'دوس على العشب يلعب';
+  }
+  function waterPlant() {
+    if (!plantDry()) { say('لسه ريّانة، هاتسيها شوية'); return; }
+    S.lastWater = Date.now();
+    S.waters = (S.waters || 0) + 1;
+    addXP(3); save(); paintPlant();
+    sfx.water();
+    say(S.waters >= 4 ? 'شكرًا! النبتة بقت كبيرة ✦' : 'شكرًا! النبتة بقت أحلى');
+  }
   function openPlay() {
     PLY.on = true; PLY.rounds = 0; PLY.busy = false;
     var k = $('#playKoko'); if (k) { k.src = './media/w-koko-play.webp'; k.classList.remove('hop'); }
     var h = $('#playHint'); if (h) h.textContent = 'دوس على العشب يلعب';
     var n = $('#playNote'); if (n) n.textContent = '';
     $('#playWrap').classList.add('on');
+    paintPlant();
     $('#world').classList.add('in-scene');
     say('جنينة! يلا نجري 🎾', 3800);
     sfx.pop();
@@ -1221,9 +1244,12 @@
   function wirePlay() {
     var wrap = $('#playWrap'); if (!wrap) return;
     $('#playBack').addEventListener('click', closePlay);
+    var pb = $('#plantBox');
+    if (pb) pb.addEventListener('click', function (e) { e.stopPropagation(); waterPlant(); });
     var sc = $('#scenePlay');
     if (sc) sc.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('.scene-back')) return;
+      if (e.target.closest && e.target.closest('.plantbox')) return;
       playRound();
     });
   }

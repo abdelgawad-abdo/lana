@@ -635,3 +635,17 @@ svg{display:block}
 .roomart.season-eid .season{opacity:1;background:
   radial-gradient(100% 70% at 50% 10%,rgba(255,235,180,.16),transparent 62%),
   linear-gradient(180deg,rgba(180,140,60,.12),rgba(30,20,5,.16))}
+
+/* نبتة كوكو في الجنينة */
+.plantbox{position:absolute;left:8%;bottom:16%;z-index:5;width:54px;height:88px;border:0;background:none;padding:0;cursor:pointer}
+.plant-pot{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:34px;height:24px;border-radius:3px 3px 9px 9px;background:linear-gradient(#b9714a,#8c4f31)}
+.plant-stem{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:4px;height:18px;border-radius:3px;background:#4f8a4a;transition:height .4s ease,transform .4s ease}
+.plant-stem i{position:absolute;width:18px;height:11px;border-radius:60% 10% 60% 10%;background:#5ea355;display:block}
+.plant-stem i:nth-child(1){left:-17px;top:2px;transform:rotate(-14deg)}
+.plant-stem i:nth-child(2){left:3px;top:9px;transform:rotate(166deg)}
+.plantbox.s2 .plant-stem{height:26px}
+.plantbox.s3 .plant-stem{height:34px}
+.plantbox.s4 .plant-stem{height:42px}
+.plantbox.s4 .plant-stem i{width:22px;height:13px}
+.plantbox.dry .plant-stem{background:#8a7a4a;transform:translateX(-50%) rotate(9deg)}
+.plantbox.dry .plant-stem i{background:#93884f}
