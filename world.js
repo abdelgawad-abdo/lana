@@ -856,6 +856,20 @@
     });
     box.innerHTML = html;
   }
+  var SURPRISES = [
+    'لقيت تحت الكنبة كورة قديمة — لعبة سريعة؟',
+    'في ركن الأوضة ورقة صغيرة مكتوب عليها «بحبك».',
+    'كوكو خبّى حاجة حلوة ورا الوسادة.',
+    'لقيت عملة معدنية في جيب الباب — خدها.',
+    'شميت ريحة حاجة سخنة جاية من المطبخ.',
+  ];
+  function mapSurprise() {
+    var s = pick(SURPRISES);
+    addCoins(3);
+    say(s, 4200);
+    toast('+٣ عملات');
+    save();
+  }
   function openMap() {
     MAP.on = true;
     renderMap();
@@ -883,6 +897,7 @@
     var wrap = $('#mapWrap'); if (!wrap) return;
     var back = $('#mapBack'), doors = $('#mapDoors');
     if (back) back.addEventListener('click', function (e) { e.stopPropagation(); closeMap(); });
+    var sb = $('#mapSur'); if (sb) sb.addEventListener('click', function (e) { e.stopPropagation(); mapSurprise(); });
     if (doors) doors.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.door') : null;
       if (!b) return;
