@@ -1504,7 +1504,8 @@ function timeOf(iso) {
     var t = row ? (row.best || row.did || '') : '';
     return '<div class="dy-p' + (isMe ? ' me' : '') + '">' +
       '<div class="n">' + label + '</div>' +
-      (row ? ((m ? '<div class="m">' + m + '</div>' : '') + (t ? '<div class="t">' + esc(t) + '</div>' : ''))
+      (row ? ((m ? '<div class="m">' + m + '</div>' : '') + (t ? '<div class="t">' + esc(t) + '</div>'
+              : '<div class="e">' + (isMe ? 'لسه مكتبتش يومك' : 'لسه مكتبش') + '</div>'))
            : '<div class="e">' + (isMe ? 'لسه مكتبتش يومك' : 'لسه مكتبش') + '</div>') +
       '</div>';
   }
