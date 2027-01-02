@@ -1596,6 +1596,10 @@ function timeOf(iso) {
       var a = $('#spbtn'), i = $('#spimg');
       if (a && T.spotify_url) a.setAttribute('href', T.spotify_url);
       if (i && T.spotify_cover) i.setAttribute('src', T.spotify_cover);
+      Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) {
+        var v = T[el.getAttribute('data-t')];
+        if (v) el.textContent = v;
+      });
     }).catch(function () {});
   }
 
