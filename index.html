@@ -236,6 +236,9 @@
     <div class="chathead">
       <h2>كلامنا</h2>
       <div class="st" id="chatst"><i></i><span>مش هنا دلوقتي</span></div>
+      <button class="chdate" id="chdatebtn" type="button" aria-label="روح لتاريخ">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+      </button>
     </div>
     <div class="chbar" id="chbar">
       <div class="chsearch">
@@ -245,9 +248,11 @@
       </div>
       <div class="chfilters" id="chfilters">
         <button class="chf on" data-f="all" type="button">الكل</button>
-        <button class="chf" data-f="me" type="button">إنت</button>
-        <button class="chf" data-f="them" type="button" id="chfThem">شوشو</button>
+        <button class="chf" data-f="text" type="button">نصوص</button>
         <button class="chf" data-f="voice" type="button">صوتيات</button>
+        <button class="chf" data-f="photo" type="button">صور</button>
+        <button class="chf" data-f="miss" type="button">وحشتيني</button>
+        <input id="chdate" type="date" class="chdatein">
       </div>
       <div class="chcount" id="chcount"></div>
     </div>

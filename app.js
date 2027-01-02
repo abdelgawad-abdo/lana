@@ -770,12 +770,17 @@ function timeOf(iso) {
 
   /* ---------- thread ---------- */
   var chQ = '', chF = 'all', chSearch = null, chTimer = null;
+  var CH_MISS = { miss: 1, squeeze: 1, need_ok: 1 };
+  function chKindOf(m) {
+    if (m.kind === 'voice') return 'voice';
+    if (m.kind === 'photo') return 'photo';
+    if (CH_MISS[m.kind]) return 'miss';
+    return 'text';
+  }
   function chFiltered(list) {
     return list.filter(function (m) {
-      if (chF === 'me' && m.author_id !== me.id) return false;
-      if (chF === 'them' && m.author_id === me.id) return false;
-      if (chF === 'voice' && m.kind !== 'voice') return false;
-      return true;
+      if (chF === 'all') return true;
+      return chKindOf(m) === chF;
     });
   }
   function chShown() { return chFiltered(chSearch || msgs); }
@@ -806,10 +811,61 @@ function timeOf(iso) {
         renderThread(); paintChatCount();
       });
   }
+  function jumpToDate(dstr) {
+    if (!dstr) return;
+    var seps = document.querySelectorAll('#thread .daysep');
+    var target = null;
+    for (var i = 0; i < seps.length; i++) {
+      var d = seps[i].getAttribute('data-day') || '';
+      if (d >= dstr) { target = seps[i]; break; }
+    }
+    if (!target && seps.length) target = seps[seps.length - 1];
+    if (target) {
+      target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      target.classList.add('hitday');
+      setTimeout(function () { target.classList.remove('hitday'); }, 1600);
+    } else toast('مفيش كلام في اليوم ده');
+  }
+
+  var CH_MARK_KEY = 'mb-chatmark';
+  function chMarkAt() { try { return Number(store(CH_MARK_KEY) || 0); } catch (e) { return 0; } }
+  function chSetMark(ts) { try { store(CH_MARK_KEY, String(ts || 0)); } catch (e) {} }
+
+  /* بنلم الرسايل المتتالية من نفس الشخص في فقاعة واحدة */
+  function chGroups(list) {
+    var out = [], cur = null;
+    list.forEach(function (m) {
+      var k = chKindOf(m);
+      var mergeable = (k === 'text');
+      var same = cur && mergeable && cur.kind === 'text' && cur.author_id === m.author_id &&
+        dayOf(cur.items[cur.items.length - 1].created_at) === dayOf(m.created_at) &&
+        (new Date(m.created_at) - new Date(cur.items[cur.items.length - 1].created_at)) < 6 * 60000;
+      if (same) { cur.items.push(m); return; }
+      cur = { kind: k, author_id: m.author_id, author_slug: m.author_slug, items: [m] };
+      out.push(cur);
+    });
+    return out;
+  }
+
   function renderThread() {
     var t = $('#thread'), html = '', lastDay = '';
     var shown = chShown();
-    shown.forEach(function (m) {
+    var mark = chMarkAt(), markDone = false;
+    chGroups(shown).forEach(function (grp) {
+      var m = grp.items[grp.items.length - 1];
+      var first = grp.items[0];
+      var day = dayOf(first.created_at);
+      if (day !== lastDay) { html += '<div class="daysep" data-day="' + day + '"><span>' + dayLabel(first.created_at) + '</span></div>'; lastDay = day; }
+      if (mark && !markDone && new Date(first.created_at).getTime() > mark && chF === 'all' && !chQ.trim()) {
+        html += '<div class="newsep"><span>جديد</span></div>'; markDone = true;
+      }
+      var mine = grp.author_id === me.id;
+      if (grp.items.length > 1) {
+        var body = grp.items.map(function (x) { return '<span class="bt">' + chMark(x.body) + '</span>'; }).join('');
+        html += '<div data-mid="' + m.id + '" class="bub ' + (mine ? 'me' : 'them') + '">' + body +
+          '<span class="t">' + timeOf(m.created_at) + (mine ? tickOf(m) : '') + '</span></div>';
+        return;
+      }
       var day = dayOf(m.created_at);
       if (day !== lastDay) { html += '<div class="daysep"><span>' + dayLabel(m.created_at) + '</span></div>'; lastDay = day; }
       var mine = m.author_id === me.id;
@@ -4305,7 +4361,7 @@ function timeOf(iso) {
     });
     if (v === 'chat') setTimeout(scrollThread, 40);
     $('#composer').classList.toggle('on', v === 'chat');
-    if (v === 'chat') { markRead(); paintBadge(); setTimeout(scrollThread, 60); }
+    if (v === 'chat') { markRead(); paintBadge(); setTimeout(scrollThread, 60); setTimeout(function () { chSetMark(Date.now()); }, 1200); }
     else window.scrollTo(0, 0);
   }
 
@@ -4932,6 +4988,9 @@ function timeOf(iso) {
         clearTimeout(chTimer);
         chTimer = setTimeout(runSearch, 350);
       });
+      var dbtn = $('#chdatebtn'), din = $('#chdate');
+      if (dbtn && din) dbtn.addEventListener('click', function () { try { din.showPicker ? din.showPicker() : din.click(); } catch (e) { din.click(); } });
+      if (din) din.addEventListener('change', function () { jumpToDate(din.value); });
       if (x) x.addEventListener('click', function () {
         q.value = ''; chQ = ''; chSearch = null; x.classList.add('hidden');
         renderThread(); paintChatCount();
