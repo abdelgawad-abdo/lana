@@ -1797,6 +1797,27 @@ function timeOf(iso) {
         return '<div class="pd-row"><b>' + esc(w) + ' ' + esc(what) + '</b><span>' + agoShort(x.at) + '</span></div>';
       }).join('');
     }).catch(function () { box.innerHTML = ''; });
+    var race = $('#pdrace'); if (!race) return;
+    var d = new Date();
+    var wk = new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay()).toISOString();
+    sb.from('audit').select('who,act,note,at').eq('tbl', 'pet').gte('at', wk).limit(200).then(function (r) {
+      var rows = (r && r.data) || [];
+      var dog = 0, rab = 0, care = {};
+      var today = d.toDateString();
+      rows.forEach(function (x) {
+        if (x.act === 'guest') { if ((x.note || '').indexOf('كلب') >= 0) dog++; else if ((x.note || '').indexOf('رنب') >= 0) rab++; }
+        if ((x.act === 'eat' || x.act === 'play') && new Date(x.at).toDateString() === today) {
+          var k = x.who || '?';
+          if (!care[k]) care[k] = x.act === 'eat' ? 'أكّل' : 'لعب';
+        }
+      });
+      var bits = [];
+      if (dog || rab) bits.push('سباق الأسبوع: الكلب ' + ar(dog) + ' · الأرنب ' + ar(rab));
+      var cw = Object.keys(care);
+      if (cw.length) bits.push('رعاية النهاردة: ' + cw.map(function (k) { return whoIs(k) + ' ' + care[k]; }).join(' · '));
+      race.textContent = bits.join(' — ');
+      race.classList.toggle('hidden', !bits.length);
+    }).catch(function () { race.classList.add('hidden'); });
   }
 
   /* سيلفي كوكو: صورة بإطاره الحالي وتنزل PNG */
