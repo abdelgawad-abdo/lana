@@ -2073,3 +2073,8 @@ body:not([data-view="home"]) #app{display:none}
 .cardbtn{display:block;width:calc(100% - 24px);margin:8px auto 0;padding:11px;border-radius:13px;font-family:inherit;
   font-size:13px;cursor:pointer;border:1px solid rgba(226,196,139,.32);background:rgba(226,196,139,.08);color:var(--gold)}
 .cardbtn:disabled{opacity:.55}
+
+/* سيلفي كوكو */
+.petselfie{display:block;width:100%;margin:9px 0 0;padding:10px;border-radius:12px;font-family:inherit;font-size:12.5px;
+  cursor:pointer;border:1px solid rgba(226,196,139,.3);background:rgba(226,196,139,.08);color:var(--gold)}
+.petselfie:disabled{opacity:.55}
