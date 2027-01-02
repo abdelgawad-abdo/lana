@@ -3302,6 +3302,21 @@ function timeOf(iso) {
       return;
     }
     var html = '';
+    /* ذكرى اليوم: نفس الذكرى للاتنين في نفس اليوم */
+    if (f === 'all' && !q && !day && items.length > 1) {
+      var pool = items.filter(function (i) { return String(i.title || '').trim() || String(i.note || '').trim(); });
+      if (pool.length > 1) {
+        var k = dayKey(new Date()), h = 0;
+        for (var z = 0; z < k.length; z++) h = (h * 31 + k.charCodeAt(z)) >>> 0;
+        var pick = pool[h % pool.length];
+        ALBUM.today = pick;
+        html += '<div class="mem-day"><span class="md-k">ذكرى اليوم</span>' +
+          '<div class="mem-d">' + albDate(pick.at) + (pick.who ? ' · ' + esc(whoIs(pick.who)) : '') + '</div>' +
+          (pick.title ? '<b>' + esc(pick.title) + '</b>' : '') +
+          (pick.note ? '<p>' + esc(pick.note) + '</p>' : '') +
+          (pick.place ? '<span class="mem-place">' + esc(pick.place) + '</span>' : '') + '</div>';
+      }
+    }
     if (inc.length && f === 'all' && !q && !day) {
       html += '<div class="mem-inc"><span>' + arCount(inc.length, 'ذكرى ناقصة واحدة', 'ذكرتين ناقصين', 'ذكريات ناقصة', 'ذكرى ناقصة') + ' — عنوان من غير حكاية ولا مكان</span><button type="button" data-inc="1">كمّلها</button></div>';
     }

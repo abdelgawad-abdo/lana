@@ -1356,6 +1356,10 @@ body.petlive .petimgwrap img{opacity:0!important}
 #giftbtn.done{opacity:.62;color:#f1e2ce}
 .ptask-bonus{margin-top:6px;font-size:var(--tx-11_5);color:var(--gold)}
 .mem.rand{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 24px rgba(0,0,0,.35)}
+.mem-day{border:1px solid var(--gold-a_30);border-radius:var(--r-16px);padding:var(--sp-13) var(--sp-15);margin:0 0 var(--sp-12);background:linear-gradient(180deg,var(--gold-a_08),transparent)}
+.mem-day .md-k{display:block;font-size:var(--tx-11);color:var(--gold);margin-bottom:var(--sp-4)}
+.mem-day b{display:block;font-size:var(--tx-15);color:var(--cream);margin-bottom:var(--sp-3)}
+.mem-day p{margin:0;font-size:var(--tx-13);color:var(--dim);line-height:1.7}
 .petworld{display:flex;align-items:center;gap:var(--sp-10);margin-top:var(--sp-11);padding:var(--sp-14) var(--sp-16);border-radius:var(--r-18px);
   background:linear-gradient(135deg,#e9cd93,#cfa76b);
   border:1px solid rgba(120,80,30,.28);color:var(--ink);text-decoration:none;
