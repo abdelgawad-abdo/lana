@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=120">
+<link rel="stylesheet" href="./styles.css?v=121">
 <link rel="stylesheet" href="./system.css?v=104">
 <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
 </head>
@@ -44,6 +44,9 @@
         <div class="kick">ما بينّا</div>
         <div class="hi" id="greet"></div>
       </div>
+    <button class="toolsbtn bellbtn" id="bellbtn" type="button" aria-label="الإشعارات">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="beldot hidden" id="beldot"></i>
+    </button>
     <button class="toolsbtn" type="button" aria-label="أدوات">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button></div>
@@ -626,6 +629,13 @@
         <button type="button" data-cbg="stars"><i class="sw sw-stars"></i><span>نجوم</span></button>
         <button type="button" data-cbg="warm"><i class="sw sw-cwarm"></i><span>دافي</span></button>
       </div>
+      <div class="bk-h" style="margin-top:12px"><b>الإشعارات</b><i>اختار اللي يوصلك</i></div>
+      <div class="ngrid" id="notifgrid">
+        <button type="button" data-nk="text">رسايل</button>
+        <button type="button" data-nk="miss">وحشتيني ومحتاجك</button>
+        <button type="button" data-nk="photo">صور</button>
+        <button type="button" data-nk="occ">مناسبات</button>
+      </div>
       <div class="themegrid" id="themegrid">
         <button type="button" data-theme="auto"><i class="sw sw-auto"></i><span>حسب الوقت</span></button>
         <button type="button" data-theme="warm"><i class="sw sw-warm"></i><span>دافي</span></button>
@@ -712,6 +722,14 @@
   </div>
 </div>
 
+<div class="sheet" id="notifsheet">
+  <div class="sheetbox">
+    <div class="sheet-h">آخر اللي حصل</div>
+    <div class="sheet-s">كل حاجة جديدة في مكان واحد</div>
+    <div class="nc-list" id="nclist"></div>
+    <button class="sheetx" id="notifsheetx" type="button">تمام</button>
+  </div>
+</div>
 <div class="sheet" id="pinsheet">
   <div class="sheetbox">
     <div class="sheet-h">الرسالة دي</div>
@@ -935,6 +953,6 @@
 <script src="./vendor/leaflet/leaflet.js"></script>
 <script src="./vendor/supabase.js"></script>
 <script src="./worlds.js?v=101"></script>
-<script src="./app.js?v=120"></script>
+<script src="./app.js?v=122"></script>
 </body>
 </html>
