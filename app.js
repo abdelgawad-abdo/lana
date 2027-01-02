@@ -3226,14 +3226,14 @@ function timeOf(iso) {
   }
 
   /* ---------- ألبوم الذكريات ---------- */
-  var ALBUM = { open: false, filter: 'all', items: [], q: '', day: '', rand: '', r30: false };
+  var ALBUM = { open: false, filter: 'all', items: [], q: '', day: '', rand: '', r30: false, asc: false };
   var MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   function albDate(iso) {
     var d = new Date(String(iso || '') + 'T12:00:00');
     if (isNaN(d.getTime())) return String(iso || '');
     return ard(d.getDate()) + ' ' + MONTHS_AR[d.getMonth()] + ' ' + String(d.getFullYear()).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; });
   }
-  function openAlbum() { ALBUM.open = true; ALBUM.day = ''; ALBUM.r30 = false; var b30 = $('#alb30'); if (b30) b30.classList.remove('on'); var dd = $('#albDay'); if (dd) dd.value = ''; var db2 = $('#albDayBtn'); if (db2) { db2.textContent = 'يوم معين'; db2.classList.remove('on'); } var dx2 = $('#albDayX'); if (dx2) dx2.classList.add('hidden'); $('#albumWrap').classList.add('on'); loadAlbum(); }
+  function openAlbum() { ALBUM.open = true; ALBUM.day = ''; ALBUM.r30 = false; ALBUM.asc = false; var bsr = $('#albSort'); if (bsr) { bsr.classList.remove('on'); bsr.textContent = 'الأقدم الأول'; } var b30 = $('#alb30'); if (b30) b30.classList.remove('on'); var dd = $('#albDay'); if (dd) dd.value = ''; var db2 = $('#albDayBtn'); if (db2) { db2.textContent = 'يوم معين'; db2.classList.remove('on'); } var dx2 = $('#albDayX'); if (dx2) dx2.classList.add('hidden'); $('#albumWrap').classList.add('on'); loadAlbum(); }
   function closeAlbum() {
     ALBUM.open = false;
     $('#albumWrap').classList.remove('on');
@@ -3288,6 +3288,7 @@ function timeOf(iso) {
       var hay = [i.title, i.note, i.place, albDate(i.at), String(i.at || '')].join(' ').toLowerCase();
       return hay.indexOf(q) >= 0;
     });
+    if (ALBUM.asc) items = items.slice().reverse();
     var c = $('#albumCount');
     if (c) c.textContent = items.length ? arCount(items.length, 'ذكرى واحدة', 'ذكرتين', 'ذكريات', 'ذكرى') : '';
     var inc = items.filter(function (i) {
@@ -3565,6 +3566,7 @@ function timeOf(iso) {
       var b = e.target.closest ? e.target.closest('.achip') : null; if (!b) return;
       if (b.id === 'albRand') { albumRandom(); return; }
       if (b.id === 'alb30') { ALBUM.r30 = !ALBUM.r30; b.classList.toggle('on', ALBUM.r30); drawAlbum(); return; }
+      if (b.id === 'albSort') { ALBUM.asc = !ALBUM.asc; b.classList.toggle('on', ALBUM.asc); b.textContent = ALBUM.asc ? 'الأحدث الأول' : 'الأقدم الأول'; drawAlbum(); return; }
       if (b.id === 'albDayX' || b.id === 'albDayBtn') return;
       Array.prototype.forEach.call(document.querySelectorAll('.achip'), function (x) { x.classList.toggle('on', x === b); });
       ALBUM.filter = b.getAttribute('data-f');
