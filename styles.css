@@ -121,6 +121,20 @@ body[data-chatbg="warm"] #v-chat{background-image:radial-gradient(120% 60% at 50
 .chatcal .cc-d.lv3{border-color:rgba(226,196,139,.8);background:rgba(226,196,139,.45);color:#241318}
 .chacts{display:flex;gap:7px;padding:0 2px 8px}
 .chstat{font-size:11px;color:#9c8b7d;padding:0 3px 8px;line-height:1.6}
+/* جرس الإشعارات + مركز الإشعارات */
+.bellbtn{position:relative}
+.beldot{position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:#e06b7f;display:block}
+.nc-list{max-height:56vh;overflow-y:auto;display:flex;flex-direction:column;gap:7px;margin-top:8px;-webkit-overflow-scrolling:touch}
+.nc-row{display:flex;align-items:center;gap:9px;width:100%;text-align:right;padding:10px 11px;border-radius:13px;
+  border:1px solid rgba(226,196,139,.16);background:rgba(255,255,255,.03);color:var(--cream);font-family:inherit;font-size:12.5px}
+.nc-row .nc-ic{font-size:14px;color:var(--gold)}
+.nc-row .nc-t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc-row .nc-w{font-size:10.5px;color:#9c8b7d}
+.nc-empty{font-size:12.5px;color:#9c8b7d;text-align:center;padding:14px 0}
+.ngrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.ngrid button{padding:10px 6px;border-radius:12px;border:1px solid rgba(226,196,139,.18);
+  background:rgba(255,255,255,.03);color:#9c8b7d;font-family:inherit;font-size:12px}
+.ngrid button.on{border-color:rgba(226,196,139,.7);background:rgba(226,196,139,.14);color:var(--cream)}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,textarea{font-family:inherit}
 .hidden{display:none!important}
