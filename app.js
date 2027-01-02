@@ -363,6 +363,9 @@ function timeOf(iso) {
         store(STORE, JSON.stringify({ who: pickedWho, session: res.data.session }));
         gateMsg('تمام', true);
         boot(res.data.session, pickedWho);
+      } else if (res.status === 429 || (res.data && res.data.error === 'locked')) {
+        var mins = Math.max(1, Math.ceil(((res.data && res.data.retry_after) || 900) / 60));
+        gateMsg('حاولت كتير — استنى ' + mins + ' دقيقة وجرب تاني');
       } else if (res.data && res.data.error === 'wrong') {
         gateMsg('الكلمة غلط، جرب تاني');
         $('#pwin').value = '';
