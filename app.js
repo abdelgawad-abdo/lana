@@ -66,7 +66,7 @@
   function inotKey(o) { return (o.t || '') + '|' + (o.b || '') + '|' + (o.view || ''); }
   function inotify(o) {
     var now = Date.now();
-    /* مسح الذاكرة كل ١٠ دقايق */
+    /* مسح الذاكرة كل ١٠ دقائق */
     if (now - inotSeenAt > 600000) { inotSeen = {}; inotSeenAt = now; }
     var k = inotKey(o);
     if (inotSeen[k] && now - inotSeen[k] < 60000) return;   /* نفس الإشعار خلال دقيقة */
@@ -2243,7 +2243,7 @@ function timeOf(iso) {
     var d = Date.now() - new Date(iso).getTime();
     if (!(d >= 0)) return '';
     if (d < 60000) return 'دلوقتي';
-    var m = Math.floor(d / 60000); if (m < 60) return 'من ' + arCount(m, 'دقيقة واحدة', 'دقيقتين', 'دقايق', 'دقيقة');
+    var m = Math.floor(d / 60000); if (m < 60) return 'من ' + arCount(m, 'دقيقة واحدة', 'دقيقتين', 'دقائق', 'دقيقة');
     var h = Math.floor(m / 60); if (h < 24) return 'من ' + arCount(h, 'ساعة واحدة', 'ساعتين', 'ساعات', 'ساعة');
     var dd = Math.floor(h / 24); return dd === 1 ? 'إمبارح' : 'من ' + arCount(dd, 'يوم واحد', 'يومين', 'أيام', 'يوم');
   }
@@ -6419,7 +6419,6 @@ function timeOf(iso) {
     });
   }
 
-  var SEED_PHOTOS = ['p17','p05','p09','p11','p13','p18','p14','p21','p16','p26','p23','p29','p24','p34','p07','p36','p06','p39'];
 
   function paintTheme() {
     var t = store('mb-theme') || 'auto';
@@ -6472,7 +6471,7 @@ function timeOf(iso) {
     });
     var sos = $('#chsos');
     if (sos) sos.addEventListener('click', function () {
-      send('اتصل بيا بعد ٥ دقايق', 'miss');
+      send('اتصل بيا بعد ٥ دقائق', 'miss');
       toast('وصلتلها إشارة النجدة');
     });
     var fb = $('#chfirst');
@@ -6563,15 +6562,20 @@ function timeOf(iso) {
 
   function paintSurprise() {
     var el = $('#surprisecard'); if (!el) return;
+    var rows = (photoRows || []).filter(function (p) { return p && p.path; });
+    if (!rows.length) { el.classList.add('hidden'); return; }   // مفيش صور حقيقية = مفيش كارت
     var now = new Date();
     var doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
-    var nm = SEED_PHOTOS[doy % SEED_PHOTOS.length];
-    var src = './media/photos/' + nm + '.jpg';
+    var pickRow = rows[doy % rows.length];
     var img = $('#spphoto');
-    img.src = src;
-    $('#spdayx').textContent = String(now.getDate()) + '/' + (now.getMonth() + 1);
+    $('#spdayx').textContent = ard(now.getDate()) + '/' + ard(now.getMonth() + 1);
     $('#sptx').textContent = 'صورة من أيامنا — دوس عليها تكبر';
-    el.addEventListener('click', function () { showLbUrl(src); });
+    signedUrl(pickRow.path).then(function (u) {
+      if (!u) { el.classList.add('hidden'); return; }
+      img.src = u;
+      el.classList.remove('hidden');
+      el.addEventListener('click', function () { showLbUrl(u); });
+    });
   }
 
   function start() {
