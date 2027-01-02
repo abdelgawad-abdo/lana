@@ -1190,6 +1190,8 @@
     if (n >= 2) box.classList.add('s' + n);
     var dry = plantDry();
     box.classList.toggle('dry', dry);
+    var im = $('#plantImg');
+    if (im) im.src = dry ? './media/w-plant-dry.webp' : './media/w-plant.webp';
     var h = $('#playHint');
     if (h) h.textContent = dry ? 'دوس على العشب يلعب · النبتة عطشانة' : 'دوس على العشب يلعب';
   }
