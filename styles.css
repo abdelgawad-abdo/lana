@@ -1859,7 +1859,7 @@ footer button,footer a{font-size:var(--tx-11_5)!important;text-decoration:none!i
 .achip.on{background:linear-gradient(180deg,var(--gold-a_22),var(--gold-a_08));
   border-color:var(--gold-a_5);color:var(--cream)}
 .album-list{flex:1;overflow-y:auto;display:grid;gap:var(--sp-11);padding-bottom:78px;-webkit-overflow-scrolling:touch}
-.mem{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:var(--r-16px);overflow:hidden}
+.mem{position:relative;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:var(--r-16px);overflow:hidden}
 .mem-ph{display:block;width:100%;height:170px;object-fit:cover;background:rgba(255,255,255,.04)}
 .mem-tx{padding:9px 12px 11px}
 .mem-d{font-size:var(--tx-10_5);color:var(--gold);letter-spacing:.02em}
@@ -2209,3 +2209,8 @@ body:not([data-view="home"]) #app{display:none}
   background:rgba(255,255,255,.05);color:#cbb392;font-size:var(--tx-13);line-height:1;padding:0;opacity:.8}
 .kwx:active{opacity:1}
 @keyframes kwIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.mem-edit{position:absolute;inset-inline-end:8px;top:8px;z-index:2;display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:99px;border:1px solid rgba(226,196,139,.35);background:rgba(20,12,15,.72);color:var(--gold);font-size:13px;line-height:1;font-family:inherit}
+.mem-edit:active{transform:scale(.94)}
+.mem-inc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:14px;border:1px dashed rgba(226,196,139,.35);background:rgba(226,196,139,.06);color:var(--dim);font-size:12px;line-height:1.7}
+.mem-inc button{flex:0 0 auto;padding:6px 12px;border-radius:99px;border:1px solid rgba(226,196,139,.45);background:rgba(226,196,139,.14);color:var(--cream);font-size:11.5px;font-family:inherit}
