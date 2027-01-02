@@ -663,3 +663,23 @@ svg{display:block}
 .race-plate{position:absolute;left:6%;right:6%;top:8%;bottom:36%;border-radius:20px;background:rgba(0,0,0,.18)}
 .race-food{position:absolute;width:64px;height:64px;border-radius:50%;border:0;background:rgba(255,255,255,.08);padding:6px}
 .race-food img{width:100%;height:100%;object-fit:contain}
+
+/* صندوق الهدايا وتورتة عيد الميلاد */
+.giftbox,.cakebox{position:absolute;bottom:9.5%;z-index:6;border:0;background:none;padding:0;width:92px;height:92px;display:none;cursor:pointer}
+.giftbox{left:69%}
+.cakebox{left:23%}
+.giftbox img,.cakebox img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.giftbox.on,.cakebox.on{display:block;animation:bob 2.6s ease-in-out infinite}
+.giftbox.on::after{content:"";position:absolute;inset:-6px;border-radius:50%;box-shadow:0 0 0 0 rgba(255,212,121,.55);animation:gpulse 2.2s ease-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+@keyframes gpulse{0%{box-shadow:0 0 0 0 rgba(255,212,121,.5)}100%{box-shadow:0 0 0 22px rgba(255,212,121,0)}}
+.giftgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 6px}
+.giftpick{border:1px solid rgba(226,196,139,.3);background:linear-gradient(180deg,rgba(52,30,34,.9),rgba(30,16,20,.9));border-radius:16px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;color:#ffe6b8;font-family:inherit;font-size:12px;font-weight:600}
+.giftpick svg{width:34px;height:34px;stroke:#e8c37a;fill:none;stroke-width:1.6}
+.giftpick:active{transform:scale(.96)}
+.giftwin{text-align:center;padding:18px 10px 8px}
+.giftwin .gw-ic{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe9bd,#c99a4f 70%);display:flex;align-items:center;justify-content:center;font-size:26px;color:#3a2118;font-weight:700}
+.giftwin b{display:block;font-size:17px;color:#ffe6b8;margin-bottom:6px}
+.giftwin span{font-size:13px;color:#e8d3b4}
+.giftwin button{margin-top:16px;width:100%;border:0;border-radius:14px;padding:13px;background:linear-gradient(180deg,#ffd479,#d9a13e);color:#3a2118;font-family:inherit;font-weight:700;font-size:14px}
+.bdayimg{width:150px;height:150px;object-fit:contain;display:block;margin:6px auto 10px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}

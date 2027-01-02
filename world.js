@@ -75,7 +75,8 @@
     owned: ['collar'], worn: { head: null, face: null, neck: 'collar' },
     album: [], ach: [],
     feeds: 0, plays: 0, brushes: 0, teeth: 0, talks: 0, pets: 0, games: 0, sleeps: 0,
-    hot: {}, gift: '', intro: false, waters: 0, lastWater: 0, tint: 0, foods: {}, moments: []
+    hot: {}, gift: '', intro: false, waters: 0, lastWater: 0, tint: 0, foods: {}, moments: [],
+    adopt: '', bday: 0
   };
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function load() {
@@ -225,6 +226,7 @@
     face();
     accessories();
     applyTint();
+    paintGift();
     need();
   }
   function need() {
@@ -639,7 +641,13 @@
       var on = S.album.indexOf(s.k) >= 0;
       h += '<div class="st' + (on ? '' : ' lock') + '"><span class="ic">' + (on ? s.ic : '❔') + '</span><span class="nm">' + (on ? s.n : 'مقفول') + '</span></div>';
     });
-    h += '</div><p class="sheet-sub">لحظات كوكو</p>' + momentsHtml();
+    h += '</div>';
+    var ad = adoptDate();
+    if (ad) {
+      h += '<p class="sheet-sub">عيد ميلاد كوكو: ' + ad.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) +
+        (bdayYears() > 1 ? ' · بقى ' + ard(bdayYears()) + ' سنة' : '') + '</p>';
+    }
+    h += '<p class="sheet-sub">لحظات كوكو</p>' + momentsHtml();
     h += '</div><div class="ach">';
     ACH.forEach(function (a) {
       var on = S.ach.indexOf(a.k) >= 0;
@@ -1567,6 +1575,10 @@
       var a = $('#needBub').getAttribute('data-act');
       if (a) act(a);
     });
+    var gb = $('#giftBox');
+    if (gb) gb.addEventListener('click', function (e) { e.stopPropagation(); giftSheet(); });
+    var cb = $('#cakeBox');
+    if (cb) cb.addEventListener('click', function (e) { e.stopPropagation(); bdaySheet(); });
     $('#sheetX').addEventListener('click', closeSheet);
     $('#sheetBack').addEventListener('click', closeSheet);
     $('#gameX').addEventListener('click', closeGame);
@@ -1578,9 +1590,12 @@
     });
     // تفويض داخل الشيت
     $('#sheetBody').addEventListener('click', function (e) {
-      var t = e.target.closest('[data-food],[data-acc],[data-buy],[data-game],[data-tint]');
+      var t = e.target.closest('[data-food],[data-acc],[data-buy],[data-game],[data-tint],[data-giftbox],[data-giftclose],[data-blow]');
       if (!t) return;
-      if (t.hasAttribute('data-tint')) doTint(t.getAttribute('data-tint'));
+      if (t.hasAttribute('data-giftclose')) closeSheet();
+      else if (t.hasAttribute('data-blow')) blowCandles();
+      else if (t.hasAttribute('data-giftbox')) openGift();
+      else if (t.hasAttribute('data-tint')) doTint(t.getAttribute('data-tint'));
       else if (t.hasAttribute('data-food')) doFeed(t.getAttribute('data-food'));
       else if (t.hasAttribute('data-acc')) doDress(t.getAttribute('data-acc'));
       else if (t.hasAttribute('data-buy')) buy(t.getAttribute('data-buy'));
@@ -1617,16 +1632,93 @@
     }, 26000);
   }
 
-  function gift() {
-    var today = new Date().toDateString();
-    if (S.gift === today) return;
-    S.gift = today;
-    S.coins += 25;
-    setTimeout(function () { toast('هدية النهاردة: ٢٥ درهم ✦'); sfx.coin(); render(); save(); }, 1800);
+  /* ================= صندوق الهدايا ================= */
+  function todayKey() { return new Date().toDateString(); }
+  function giftReady() { return S.gift !== todayKey(); }
+  function bdayToday() {
+    if (!S.adopt) return false;
+    var a = new Date(S.adopt), n = new Date();
+    if (isNaN(a.getTime())) return false;
+    if (n.getFullYear() <= a.getFullYear()) return false;
+    return n.getMonth() === a.getMonth() && n.getDate() === a.getDate() && S.bday !== n.getFullYear();
+  }
+  function paintGift() {
+    var g = $('#giftBox'); if (g) g.classList.toggle('on', giftReady() && !S.sleeping);
+    var ck = $('#cakeBox'); if (ck) ck.classList.toggle('on', bdayToday() && !S.sleeping);
+  }
+  var GIFTS = [
+    { k: 'coins', ic: 'coin', n: 'دراهم', amt: 35 },
+    { k: 'xp', ic: 'star', n: 'خبرة', amt: 14 },
+    { k: 'treat', ic: 'treat', n: 'حاجة حلوة', amt: 1 }
+  ];
+  var GICON = {
+    coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.8v8.4M9.6 10.4h4.8M9.6 13.6h4.8"/></svg>',
+    box: '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M3.4 7.6h17.2v3.2H3.4zM12 7.6v12.4"/><path d="M12 7.4C10.4 4.6 7 4.4 7 6.3c0 1.6 3 1.3 5 1.1zM12 7.4c1.6-2.8 5-3 5-1.1 0 1.6-3 1.3-5 1.1z"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><path d="M12 4l2.4 5.1 5.6.7-4.1 3.9 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.8l5.6-.7z"/></svg>',
+    treat: '<svg viewBox="0 0 24 24"><path d="M6 9h12l-1.6 8.2a3 3 0 0 1-2.9 2.4h-3a3 3 0 0 1-2.9-2.4z"/><path d="M9 9c0-2 1.3-3 3-3s3 1 3 3"/></svg>'
+  };
+  function giftSheet() {
+    if (!giftReady()) { toast('هدية النهاردة خلصت، تعالى بكرة ✦'); return; }
+    var h = '<p class="sheet-sub">هدية النهاردة مستنياك. اختار صندوق واحد وافتحه.</p><div class="giftgrid">';
+    for (var i = 0; i < 3; i++) {
+      h += '<button class="giftpick" data-giftbox="' + i + '">' + GICON.box + '<span>صندوق ' + ard(i + 1) + '</span></button>';
+    }
+    h += '</div>';
+    openSheet('صندوق هدايا', h);
+  }
+  function openGift() {
+    if (!giftReady()) return;
+    S.gift = todayKey();
+    var g = pick(GIFTS);
+    var title = '', sub = '';
+    if (g.k === 'coins') { addCoins(g.amt); title = 'خدت ' + ard(g.amt) + ' درهم'; sub = 'الدراهم بتشتري أكل وحاجات تلبسها.'; }
+    else if (g.k === 'xp') { addXP(g.amt); title = 'خدت ' + ard(g.amt) + ' خبرة'; sub = 'كوكو قرّب يطلع مستوى جديد.'; }
+    else { S.hunger = clamp(S.hunger + 18, 0, 100); S.mood = clamp(S.mood + 10, 0, 100); title = 'حاجة حلوة لكوكو'; sub = 'أكلها وفرحان، شبع ومزاجه عالي.'; }
+    sfx.coin();
+    addMoment('فتحت هدية النهاردة');
+    render(); save();
+    var h = '<div class="giftwin"><div class="gw-ic">✦</div><b>' + title + '</b><span>' + sub + '</span>' +
+      '<button data-giftclose="1">تمام</button></div>';
+    openSheet('هدية النهاردة', h);
+    say(pick(['شكراً يا سيدي ✦', 'أنا مبسوط!', 'أحلى هدية ♥']), 4200);
+  }
+
+  /* ================= عيد ميلاد كوكو ================= */
+  function adoptDate() {
+    var a = new Date(S.adopt);
+    return isNaN(a.getTime()) ? null : a;
+  }
+  function bdayYears() {
+    var a = adoptDate(); if (!a) return 1;
+    return Math.max(1, new Date().getFullYear() - a.getFullYear());
+  }
+  function bdaySheet() {
+    var h = '<img class="bdayimg" src="./media/w-cake.webp" alt="">' +
+      '<p class="sheet-sub" style="text-align:center">النهاردة عيد ميلاد كوكو ✦</p>' +
+      '<p class="sheet-sub" style="text-align:center">كوكو بقى ' + ard(bdayYears()) + ' سنة معاك.</p>' +
+      '<div class="giftwin"><button data-blow="1">اطفي الشموع</button></div>';
+    openSheet('عيد ميلاد كوكو', h);
+  }
+  function blowCandles() {
+    var n = new Date().getFullYear();
+    if (S.bday === n) return;
+    S.bday = n;
+    addCoins(100);
+    S.mood = clamp(S.mood + 25, 0, 100);
+    addMoment('عيد ميلاد كوكو — سنة ' + bdayYears());
+    addXP(25);
+    sfx.coin();
+    fx('spark', 50, 45, 14);
+    fx('✨', 50, 40, 8);
+    say('كل سنة وأنا معاك ✦', 5200);
+    render(); save();
+    closeSheet();
+    toast('كل سنة وكوكو معاك ✦ +١٠٠ درهم');
   }
 
   function boot() {
     load();
+    if (!S.adopt) { S.adopt = new Date().toISOString(); save(); }
     try { muted = localStorage.getItem('koko-mute') === '1'; } catch (e) {}
     $('#sndBtn').classList.toggle('muted', muted);
     decay();
@@ -1670,7 +1762,12 @@
         sfx.meow();
       }, 700);
     }, 1250);
-    gift();
+    paintGift();
+    if (bdayToday()) {
+      setTimeout(function () { say('النهاردة عيد ميلادي ✦', 5200); }, 2600);
+    } else if (giftReady()) {
+      setTimeout(function () { say('في هدية مستنياك تحت ✦', 4600); }, 2600);
+    }
   }
 
   /* ================= المشهد الحي ================= */
