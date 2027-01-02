@@ -660,7 +660,7 @@
   </div>
 
   <div class="sheet" id="stsheet"><div class="sheetbox"><div class="sheet-h">حالتك دلوقتي</div><div class="sheet-s">اختار حالة، وهي اللي <span data-t="name_shosho"></span> هتشوفها</div><div class="slots" id="slotgrid"></div><button class="sheetx" id="stsheetx" type="button">تمام</button></div></div>
-<div class="sheet" id="tsheet"><div class="sheetbox"><div class="sheet-h">الأدوات</div><div class="tlist"><div class="card backupcard">
+<div class="sheet" id="tsheet"><div class="sheetbox"><div class="sheet-h">الأدوات</div><div class="tlist"><div class="card backupcard"><div class="bk-h"><b>وضع التمويه</b><i>يقلب الشاشة لصفحة ملاحظات عادية بضغطة</i></div><button class="bkbtn" id="disguisebtn" type="button">شغّل وضع التمويه</button></div><div class="card backupcard">
       <div class="bk-h"><b>ذكرياتنا في ملف</b><i>نسخة كاملة تقدر تحتفظ بيها بره التطبيق</i></div>
       <button class="bkbtn" id="exportbtn">نزّل نسخة احتياطية</button>
       <label class="bkbtn bkbtn2" for="restorefile">رجّع من نسخة</label>
@@ -1014,5 +1014,9 @@
 <script src="./vendor/supabase.js"></script>
 <script src="./worlds.js?v=101"></script>
 <script src="./app.js?v=136"></script>
+<div class="disguise hidden" id="disguise" role="dialog" aria-label="ملاحظات">
+  <div class="dg-top"><b>ملاحظات</b><button id="disguiseoff" type="button">إغلاق</button></div>
+  <textarea class="dg-tx" id="disguisetx" placeholder="اكتب ملاحظة…"></textarea>
+</div>
 </body>
 </html>
