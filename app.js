@@ -5020,6 +5020,16 @@ function timeOf(iso) {
     Array.prototype.forEach.call(document.querySelectorAll('.toolsbtn'), function (b) {
       b.addEventListener('click', function () { var t = $('#tsheet'); if (t) t.classList.add('on'); loadAudit(); });
     });
+    if ($('#apkdl')) $('#apkdl').addEventListener('click', function () {
+      var b = $('#apkdl');
+      if (b.disabled) return;
+      b.disabled = true;
+      sb.storage.from('media').createSignedUrl('Ma_Bayna_v6.apk', 600).then(function (r) {
+        b.disabled = false;
+        if (r.error || !r.data || !r.data.signedUrl) { toast('مش قادر أجهز لينك التحميل دلوقتي'); return; }
+        location.href = r.data.signedUrl;
+      }).catch(function () { b.disabled = false; toast('مش قادر أجهز لينك التحميل دلوقتي'); });
+    });
     if ($('#tsheetx')) $('#tsheetx').addEventListener('click', function () { $('#tsheet').classList.remove('on'); });
     if ($('#tsheet')) $('#tsheet').addEventListener('click', function (e) { if (e.target.id === 'tsheet') $('#tsheet').classList.remove('on'); });
     $('#lclose').addEventListener('click', function () { $('#lsheet').classList.remove('on'); });
