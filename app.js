@@ -3100,7 +3100,7 @@ function timeOf(iso) {
   function albDate(iso) {
     var d = new Date(String(iso || '') + 'T12:00:00');
     if (isNaN(d.getTime())) return String(iso || '');
-    return ard(d.getDate()) + ' ' + MONTHS_AR[d.getMonth()] + ' ' + d.getFullYear();
+    return ard(d.getDate()) + ' ' + MONTHS_AR[d.getMonth()] + ' ' + String(d.getFullYear()).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; });
   }
   function openAlbum() { ALBUM.open = true; $('#albumWrap').classList.add('on'); loadAlbum(); }
   function closeAlbum() {
@@ -3232,6 +3232,30 @@ function timeOf(iso) {
   }
 
   var EDIT_ID = '';
+  function paintMemDate() {
+    var b = $('#memAtBtn'), v = $('#memAt') ? $('#memAt').value : '';
+    if (b) b.textContent = v ? albDate(v) : 'اختار التاريخ';
+  }
+  function wireMemFields() {
+    var d = $('#memAt');
+    if (d && !d._wired) {
+      d._wired = 1;
+      d.addEventListener('change', paintMemDate);
+      var btn = $('#memAtBtn');
+      if (btn) btn.addEventListener('click', function () {
+        try { if (d.showPicker) { d.showPicker(); return; } } catch (e) {}
+        d.focus(); d.click();
+      });
+    }
+    var ph = $('#memPhoto');
+    if (ph && !ph._wired) {
+      ph._wired = 1;
+      ph.addEventListener('change', function () {
+        var f = (ph.files || [])[0], n = $('#memPhotoName');
+        if (n) n.textContent = f ? (f.name || 'صورة جاهزة') : 'مفيش صورة';
+      });
+    }
+  }
   function openMemEdit(id) {
     var it = null;
     (ALBUM.items || []).forEach(function (i) { if (String(i.id) === String(id)) it = i; });
@@ -3244,10 +3268,14 @@ function timeOf(iso) {
     $('#memMsg').textContent = '';
     var h = $('#memSheetTitle'); if (h) h.textContent = 'عدّل الذكرى';
     var sv = $('#memSave'); if (sv) sv.textContent = 'احفظ التعديل';
+    var fn = $('#memPhotoName'); if (fn) fn.textContent = it.photo ? 'صورة محفوظة' : 'مفيش صورة';
+    wireMemFields(); paintMemDate();
     $('#memSheet').classList.add('on');
   }
   function resetMemSheet() {
     EDIT_ID = '';
+    var fn = $('#memPhotoName'); if (fn) fn.textContent = 'مفيش صورة';
+    wireMemFields(); paintMemDate();
     var h = $('#memSheetTitle'); if (h) h.textContent = 'ذكرى جديدة';
     var sv = $('#memSave'); if (sv) sv.textContent = 'احفظ الذكرى';
     $('#memMsg').textContent = '';
@@ -3267,7 +3295,7 @@ function timeOf(iso) {
         $('#memSave').disabled = false;
         $('#memSheet').classList.remove('on');
         resetMemSheet();
-        toast('التعديل اتحفظ');
+        toast('اتحفظ');
         loadAlbum();
       }).catch(function () {
         $('#memSave').disabled = false;
@@ -3323,6 +3351,7 @@ function timeOf(iso) {
       resetMemSheet();
       $('#memAt').value = new Date().toISOString().slice(0, 10);
       $('#memMsg').textContent = '';
+      wireMemFields(); paintMemDate();
       $('#memSheet').classList.add('on');
     });
     $('#memX').addEventListener('click', function () { $('#memSheet').classList.remove('on'); resetMemSheet(); });
