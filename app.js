@@ -773,9 +773,24 @@ function timeOf(iso) {
     ['pointerup', 'pointercancel', 'scroll'].forEach(function (ev) {
       t.addEventListener(ev, function () { clearTimeout(timer); }, { passive: true });
     });
-    var act = $('#pinact'), cl = $('#pinclose');
+    var act = $('#pinact'), cl = $('#pinclose'), rp = $('#pinreply');
     if (act) act.addEventListener('click', togglePin);
     if (cl) cl.addEventListener('click', closePinSheet);
+    if (rp) rp.addEventListener('click', function () {
+      var id = pinTarget;
+      var m = msgs.filter(function (x) { return String(x.id) === String(id); })[0];
+      if (m) { replyTo = { id: m.id, slug: m.author_slug, body: m.body || '' }; paintReply(); }
+      closePinSheet();
+      var inp = $('#msg'); if (inp) inp.focus();
+    });
+    var rxr = $('#rxrow');
+    if (rxr) rxr.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-rx]') : null;
+      if (!b) return;
+      var v = b.getAttribute('data-rx');
+      if (pinTarget) setReaction(pinTarget, v || null);
+      closePinSheet();
+    });
   }
 
   /* ---------- thread ---------- */
@@ -857,6 +872,38 @@ function timeOf(iso) {
     return out;
   }
 
+  var replyTo = null;
+
+  function paintReply() {
+    var st = $('#replystrip'), tx = $('#replytxt');
+    if (!st) return;
+    if (!replyTo) { st.classList.add('hidden'); return; }
+    var who = pname(replyTo.slug) || '';
+    tx.textContent = (who ? who + ': ' : '') + (replyTo.body || '').slice(0, 60);
+    st.classList.remove('hidden');
+  }
+
+  function quoteOf(m) {
+    if (!m.reply_to) return '';
+    var p = msgs.filter(function (x) { return String(x.id) === String(m.reply_to); })[0];
+    var t = p ? ((p.author_slug === me.who ? 'إنت' : pname(p.author_slug)) + ': ' + (p.body || '')) : 'رسالة قديمة';
+    return '<span class="rq">↩ ' + esc(t.slice(0, 70)) + '</span>';
+  }
+
+  function reactionOf(m) {
+    return m.reaction ? '<span class="rx">' + esc(m.reaction) + '</span>' : '';
+  }
+
+  function setReaction(id, emoji) {
+    var m = msgs.filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!m) return;
+    m.reaction = emoji;
+    renderThread();
+    sb.from('messages').update({ reaction: emoji }).eq('id', id).then(function (r) {
+      if (r.error) toast('الريأكشن مبعتتش');
+    });
+  }
+
   function renderThread() {
     var t = $('#thread'), html = '', lastDay = '';
     var shown = chShown();
@@ -902,7 +949,7 @@ function timeOf(iso) {
       } else if (m.kind === 'miss') {
         html += '<div data-mid="' + m.id + '" class="bub miss">' + esc(m.body || '♥') + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
       } else {
-        html += '<div data-mid="' + m.id + '" class="bub ' + (mine ? 'me' : 'them') + '">' + chMark(m.body) +
+        html += '<div data-mid="' + m.id + '" class="bub ' + (mine ? 'me' : 'them') + '">' + quoteOf(m) + chMark(m.body) + reactionOf(m) +
           '<span class="t">' + timeOf(m.created_at) + (mine ? tickOf(m) : '') + '</span></div>';
       }
     });
@@ -1026,11 +1073,13 @@ function timeOf(iso) {
     var body = (text || '').trim();
     if (!body) return;
     var row = { author_id: me.id, author_slug: me.who, kind: kind || 'text', body: body };
+    if (replyTo && replyTo.id) row.reply_to = replyTo.id;
     sb.from('messages').insert(row).select().then(function (r) {
       if (r.error) { toast('الرسالة مبعتتش'); return; }
       var m = r.data && r.data[0];
       if (m && !msgs.some(function (x) { return x.id === m.id; })) { msgs.push(m); renderThread(); renderLast(); }
       notify(kind || 'text', body);
+      if (replyTo) { replyTo = null; paintReply(); }
     });
   }
 
