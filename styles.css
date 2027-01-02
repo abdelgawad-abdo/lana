@@ -10,7 +10,7 @@
   --safe-t:env(safe-area-inset-top);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;width:100%;overflow-x:hidden;background:var(--bg)}
+html,body{margin:0;padding:0;width:100%;overflow-x:clip;background:var(--bg)}
 body{
   font-family:"Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--cream);
   line-height:1.85;-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;
