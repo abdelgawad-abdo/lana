@@ -2920,6 +2920,7 @@ function timeOf(iso) {
   function wireAlbum() {
     var w = $('#albumWrap'); if (!w) return;
     var en = $('#albumentry'); if (en) en.addEventListener('click', openAlbum);
+    wireDayCap();
     $('#albumX').addEventListener('click', closeAlbum);
     var ex = $('#albumExp'); if (ex) ex.addEventListener('click', exportAlbum);
     var q = $('#albumQ'), qx = $('#albumQx');
@@ -4797,6 +4798,32 @@ function timeOf(iso) {
           }, 500);
         };
       }).catch(function () { card.classList.add('hidden'); });
+  }
+
+  /* حاجة حصلت النهاردة → ذكرى بسطر واحد */
+  function wireDayCap() {
+    var b = $('#dcsave'); if (!b) return;
+    var d = new Date();
+    $('#dcday').textContent = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+    var last = '';
+    try { last = store('mb-daycap') || ''; } catch (e) {}
+    var today = d.toISOString().slice(0, 10);
+    if (last === today) { $('#dchint').textContent = 'سجلت النهاردة ✦'; b.disabled = true; }
+    b.addEventListener('click', function () {
+      var inp = $('#dcin'), txt = (inp.value || '').trim();
+      if (!txt) { inp.focus(); return; }
+      b.disabled = true;
+      $('#dchint').textContent = 'بنحفظ…';
+      sb.from('memories').insert({ at: today, title: txt.slice(0, 120), note: '', place: '', photo: '', who: me.who }).then(function (r) {
+        if (r.error) { b.disabled = false; $('#dchint').textContent = 'مقدرناش نحفظ — جرّب تاني'; return; }
+        try { store('mb-daycap', today); } catch (e) {}
+        inp.value = '';
+        $('#dchint').textContent = 'دخلت ذكرياتنا ✦';
+        toast('بقيت ذكرى');
+        loadForgot();
+        if (ALBUM.open) loadAlbum();
+      });
+    });
   }
 
   function loadForgot() {

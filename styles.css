@@ -2041,3 +2041,17 @@ body:not([data-view="home"]) #app{display:none}
 .wall figure{position:relative}
 .ph-cap{position:absolute;bottom:6px;right:7px;padding:2px 7px;border-radius:8px;font-size:9.5px;color:#f0e2c8;
   background:rgba(16,10,12,.62);backdrop-filter:blur(4px);pointer-events:none}
+
+/* سطر النهاردة → ذكرى */
+.daycap{margin:0 0 14px;padding:13px 14px}
+.dc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.dc-h b{font-size:12.5px;color:var(--gold)}
+.dc-h span{font-size:10.5px;color:#9c8b7d}
+.daycap input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;font-family:inherit;font-size:13px;
+  border:1px solid rgba(226,196,139,.22);background:rgba(0,0,0,.28);color:var(--cream);outline:none}
+.daycap input::placeholder{color:#8d7c70}
+.dc-row{display:flex;align-items:center;gap:9px;margin-top:9px}
+.dc-row button{padding:9px 15px;border-radius:11px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+  border:1px solid rgba(226,196,139,.45);background:rgba(226,196,139,.12);color:var(--gold)}
+.dc-row button:disabled{opacity:.55}
+.dc-hint{font-size:11px;color:#9c8b7d}
