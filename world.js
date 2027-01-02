@@ -306,6 +306,52 @@
     S.moments.unshift({ t: t, at: Date.now() });
     S.moments = S.moments.slice(0, 40);
   }
+  /* ================= معرض صور الحيوانات ================= */
+  function signPath(path) {
+    var s = session(); if (!s) return Promise.resolve(null);
+    return fetch(CFG.url + '/storage/v1/object/sign/media/' + path, {
+      method: 'POST',
+      headers: {
+        apikey: CFG.anon,
+        Authorization: 'Bearer ' + s.session.access_token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ expiresIn: 604800 })
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.signedURL) return null;
+        return CFG.url + '/storage/v1' + j.signedURL;
+      }).catch(function () { return null; });
+  }
+  function petPhotos() {
+    var s = session(); if (!s) return Promise.resolve([]);
+    return fetch(CFG.url + '/rest/v1/photos?select=path,who,created_at&path=like.*koko*&order=created_at.desc&limit=18', {
+      headers: { apikey: CFG.anon, Authorization: 'Bearer ' + s.session.access_token }
+    }).then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) { return Array.isArray(rows) ? rows : []; })
+      .catch(function () { return []; });
+  }
+  function petGallerySheet() {
+    openSheet('صور الحيوانات', '<p class="sheet-sub">بنجهّز الصور…</p>');
+    petPhotos().then(function (rows) {
+      if (!rows.length) {
+        openSheet('صور الحيوانات', '<p class="sheet-sub">لسه مفيش صور للحيوانات هنا.</p>' +
+          '<p class="sheet-sub">من التطبيق: افتح تاب كوكو ودوس «سيلفي لكوكو» — الصورة بتنزل في صورنا وبتبان هنا.</p>');
+        return;
+      }
+      Promise.all(rows.map(function (x) { return signPath(x.path); })).then(function (urls) {
+        var h = '<p class="sheet-sub">' + ard(rows.length) + ' صورة للحيوانات.</p><div class="petgal">';
+        rows.forEach(function (x, i) {
+          if (!urls[i]) return;
+          h += '<a class="pg" href="' + urls[i] + '" target="_blank" rel="noopener">' +
+            '<img src="' + urls[i] + '" alt="" loading="lazy"></a>';
+        });
+        h += '</div>';
+        openSheet('صور الحيوانات', h);
+      });
+    });
+  }
+
   function momentsHtml() {
     var m = S.moments || [];
     if (!m.length) return '<p class="sheet-sub">لسه مفيش لحظات محفوظة.</p>';
@@ -524,7 +570,7 @@
       stopMode();
       S.clean = 100;
       S.mood = clamp(S.mood + (m === 'brush' ? 9 : 6), 0, 100);
-      if (m === 'brush') { S.brushes++; unlock('flower'); fx('💛', 50, 45, 5); say('شعري بقى حرير ✦'); }
+      if (m === 'brush') { S.brushes++; if (roomLevel('groom') >= 2) S.mood = clamp(S.mood + 3, 0, 100); unlock('flower'); fx('💛', 50, 45, 5); say('شعري بقى حرير ✦'); }
       else { S.teeth++; unlock('tooth'); fx('✨', 50, 45, 5); say('سناني لامعة! ✨'); }
       addXP(8); sfx.chime(); render(); checkAch(); syncPush('care'); save();
     }
@@ -653,6 +699,7 @@
       h += '<p class="sheet-sub">عيد ميلاد كوكو: ' + ad.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) +
         (bdayYears() > 1 ? ' · بقى ' + ard(bdayYears()) + ' سنة' : '') + '</p>';
     }
+    h += '<button class="galbtn" data-gallery="1" type="button">صور الحيوانات ✦</button>';
     h += '<p class="sheet-sub">مناسبات جاية</p>';
     occasions().forEach(function (o) {
       var dd = daysTo(o.at);
@@ -1015,6 +1062,21 @@
     { k: 'groom', n: 'التسريح', d: 'تمشيط الفرو', img: 'w-room-groom.webp', open: function () { openGroom(); } },
     { k: 'dress', n: 'الدولاب', d: 'لبس وطوق', img: 'w-room-dress.webp', open: function () { openDress(); } },
   ];
+  /* مستويات الغرف — البيت بيكبر مع الاستخدام */
+  var ROOMLV = {
+    teeth: function () { return S.teeth || 0; },
+    eat: function () { return S.feeds || 0; },
+    sleep: function () { return S.sleeps || 0; },
+    play: function () { return S.plays || 0; },
+    groom: function () { return S.grooms || 0; },
+    dress: function () { return S.dresses || 0; }
+  };
+  function roomLevel(k) {
+    var f = ROOMLV[k]; if (!f) return 1;
+    return Math.min(3, 1 + Math.floor(f() / 4));
+  }
+  function stars(n) { var s = ''; for (var i = 0; i < 3; i++) s += i < n ? '★' : '☆'; return s; }
+
   function renderMap() {
     var box = $('#mapDoors'); if (!box) return;
     var html = '';
@@ -1022,7 +1084,8 @@
       html += '<button class="door' + (w.soon ? ' locked' : '') + '" data-world="' + w.k + '" type="button">' +
         (w.soon ? '' : '<img src="./media/' + w.img + '" alt="">') +
         (w.soon ? '<span class="soon">قريب</span>' : '') +
-        '<span class="door-tx"><b>' + w.n + '</b><span>' + (w.soon ? 'لسه بتتبني' : w.d) + '</span></span>' +
+        '<span class="door-tx"><b>' + w.n + '</b><span>' + (w.soon ? 'لسه بتتبني' : w.d) + '</span>' +
+        (w.soon ? '' : '<span class="door-lv">' + stars(roomLevel(w.k)) + '</span>') + '</span>' +
         '</button>';
     });
     box.innerHTML = html;
@@ -1700,9 +1763,10 @@
     });
     // تفويض داخل الشيت
     $('#sheetBody').addEventListener('click', function (e) {
-      var t = e.target.closest('[data-food],[data-acc],[data-buy],[data-game],[data-tint],[data-giftbox],[data-giftclose],[data-blow],[data-up],[data-decor]');
+      var t = e.target.closest('[data-food],[data-acc],[data-buy],[data-game],[data-tint],[data-giftbox],[data-giftclose],[data-blow],[data-up],[data-decor],[data-gallery]');
       if (!t) return;
-      if (t.hasAttribute('data-decor')) buyDecor(t.getAttribute('data-decor'));
+      if (t.hasAttribute('data-gallery')) petGallerySheet();
+      else if (t.hasAttribute('data-decor')) buyDecor(t.getAttribute('data-decor'));
       else if (t.hasAttribute('data-up')) buyUp(t.getAttribute('data-up'));
       else if (t.hasAttribute('data-giftclose')) closeSheet();
       else if (t.hasAttribute('data-blow')) blowCandles();
