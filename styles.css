@@ -2036,3 +2036,8 @@ body:not([data-view="home"]) #app{display:none}
   border:1px solid rgba(226,196,139,.45);background:rgba(226,196,139,.12);color:var(--gold)}
 .year-exp:disabled{opacity:.55}
 .yearwrap .year-body{padding-bottom:76px}
+
+/* تاريخ على كل صورة */
+.wall figure{position:relative}
+.ph-cap{position:absolute;bottom:6px;right:7px;padding:2px 7px;border-radius:8px;font-size:9.5px;color:#f0e2c8;
+  background:rgba(16,10,12,.62);backdrop-filter:blur(4px);pointer-events:none}
