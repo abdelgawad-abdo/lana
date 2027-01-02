@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="preconnect" href="https://phoygqqnwwgxiyjbstho.supabase.co" crossorigin>
-<link rel="stylesheet" href="./styles.css?v=134">
+<link rel="stylesheet" href="./styles.css?v=135">
 <link rel="stylesheet" href="./system.css?v=104">
 <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
 </head>
@@ -838,6 +838,11 @@
     <button class="album-x" id="albumX" type="button" aria-label="اقفل">✕</button>
     <div class="album-ttl"><b>ألبوم الذكريات</b><span id="albumCount"></span></div>
   </div>
+  <div class="album-search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+    <input id="albumQ" type="search" placeholder="دوّر في ذكرياتنا… (كلمة، مكان، تاريخ)" autocomplete="off">
+    <button id="albumQx" type="button" class="hidden" aria-label="امسح">×</button>
+  </div>
   <div class="album-chips" id="albumChips">
     <button class="achip on" data-f="all" type="button">الكل</button>
     <button class="achip" data-f="photos" type="button">صور</button>
@@ -974,6 +979,6 @@
 <script src="./vendor/leaflet/leaflet.js"></script>
 <script src="./vendor/supabase.js"></script>
 <script src="./worlds.js?v=101"></script>
-<script src="./app.js?v=134"></script>
+<script src="./app.js?v=135"></script>
 </body>
 </html>

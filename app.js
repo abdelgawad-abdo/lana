@@ -2718,7 +2718,7 @@ function timeOf(iso) {
   }
 
   /* ---------- ألبوم الذكريات ---------- */
-  var ALBUM = { open: false, filter: 'all', items: [] };
+  var ALBUM = { open: false, filter: 'all', items: [], q: '' };
   var MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   function albDate(iso) {
     var d = new Date(String(iso || '') + 'T12:00:00');
@@ -2769,11 +2769,19 @@ function timeOf(iso) {
   function drawAlbum() {
     var list = $('#albumList'); if (!list) return;
     var f = ALBUM.filter;
-    var items = ALBUM.items.filter(function (i) { return f === 'all' || i.kind === f; });
+    var q = String(ALBUM.q || '').trim().toLowerCase();
+    var items = ALBUM.items.filter(function (i) {
+      if (f !== 'all' && i.kind !== f) return false;
+      if (!q) return true;
+      var hay = [i.title, i.note, i.place, albDate(i.at), String(i.at || '')].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
     var c = $('#albumCount');
     if (c) c.textContent = items.length ? arCount(items.length, 'ذكرى واحدة', 'ذكرتين', 'ذكريات', 'ذكرى') : '';
     if (!items.length) {
-      list.innerHTML = '<div class="album-empty">لسه مفيش ذكريات هنا. دوس «ضيف ذكرى» وابدأ بأول واحدة — هتظهر على طول.</div>';
+      list.innerHTML = q
+        ? '<div class="album-empty-q">مفيش ذكرى فيها «' + esc(q) + '» — جرّب كلمة تانية</div>'
+        : '<div class="album-empty">لسه مفيش ذكريات هنا. دوس «ضيف ذكرى» وابدأ بأول واحدة — هتظهر على طول.</div>';
       return;
     }
     var html = '';
@@ -2870,6 +2878,18 @@ function timeOf(iso) {
     var en = $('#albumentry'); if (en) en.addEventListener('click', openAlbum);
     $('#albumX').addEventListener('click', closeAlbum);
     var ex = $('#albumExp'); if (ex) ex.addEventListener('click', exportAlbum);
+    var q = $('#albumQ'), qx = $('#albumQx');
+    if (q) {
+      q.addEventListener('input', function () {
+        ALBUM.q = q.value;
+        if (qx) qx.classList.toggle('hidden', !q.value);
+        drawAlbum();
+      });
+    }
+    if (qx) qx.addEventListener('click', function () {
+      if (q) q.value = '';
+      ALBUM.q = ''; qx.classList.add('hidden'); drawAlbum();
+    });
     $('#albumAdd').addEventListener('click', function () {
       $('#memAt').value = new Date().toISOString().slice(0, 10);
       $('#memMsg').textContent = '';
