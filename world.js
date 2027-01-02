@@ -913,6 +913,22 @@
     toast('+٣ عملات');
     save();
   }
+  var TRIPS = [
+    ['المطبخ', 'علبة توابل قديمة'],
+    ['الجنينة', 'ورقة شجر لامعة'],
+    ['الحمام', 'فقاعة صابون كبيرة'],
+    ['أوضة النوم', 'ريشة من المخدة'],
+    ['التسريح', 'مشط صغير'],
+    ['الدولاب', 'زرار دهبي'],
+  ];
+  function mapTrip() {
+    var t = pick(TRIPS);
+    addMoment('راح ' + t[0] + ' وجاب ' + t[1]);
+    addXP(4); addCoins(2);
+    say('رحت ' + t[0] + ' وجبتلك ' + t[1], 4200);
+    toast('رحلة جديدة ✦');
+    save();
+  }
   function openMap() {
     MAP.on = true;
     renderMap();
@@ -941,6 +957,7 @@
     var back = $('#mapBack'), doors = $('#mapDoors');
     if (back) back.addEventListener('click', function (e) { e.stopPropagation(); closeMap(); });
     var sb = $('#mapSur'); if (sb) sb.addEventListener('click', function (e) { e.stopPropagation(); mapSurprise(); });
+    var tb = $('#mapTrip'); if (tb) tb.addEventListener('click', function (e) { e.stopPropagation(); mapTrip(); });
     if (doors) doors.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.door') : null;
       if (!b) return;

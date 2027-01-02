@@ -655,3 +655,5 @@ svg{display:block}
 .moments{margin:4px 0 10px;max-height:200px;overflow:auto}
 .mo{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(226,196,139,.12);font-size:12px;color:#f3e2c8}
 .mo i{font-style:normal;font-size:10.5px;color:#b09a80}
+
+.map-trip{left:auto;right:16px}
