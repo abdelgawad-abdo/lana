@@ -1726,7 +1726,7 @@ function timeOf(iso) {
       var d = new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
       x.fillText(d, W / 2, top + box + 78);
       cv.toBlob(function (blob) {
-        btn.disabled = false; btn.textContent = 'سيلفي لكوكو 📸';
+        btn.disabled = false; btn.textContent = 'سيلفي لكوكو';
         if (!blob) return;
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
@@ -1738,7 +1738,7 @@ function timeOf(iso) {
       }, 'image/png');
     };
     im.onerror = function () {
-      btn.disabled = false; btn.textContent = 'سيلفي لكوكو 📸';
+      btn.disabled = false; btn.textContent = 'سيلفي لكوكو';
       toast('مقدرناش ناخد الصورة');
     };
     im.src = './media/w-koko-' + frame + '.webp';
@@ -5112,7 +5112,7 @@ function timeOf(iso) {
       WH.score++;
       try { store('mb-whscore', String(WH.score)); } catch (e) {}
       var sc = $('#whscore'); if (sc) sc.textContent = 'نقطتك ' + ar(WH.score);
-      toast('صح 👏');
+      toast('صح');
     } else {
       toast('لأ، كانت في ' + right);
     }
@@ -5272,6 +5272,14 @@ function timeOf(iso) {
     Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-view') === v);
     });
+    var sv = document.getElementById('v-' + v);
+    if (sv) {
+      sv.classList.remove('enter');
+      void sv.offsetWidth;
+      sv.classList.add('enter');
+      clearTimeout(go._t);
+      go._t = setTimeout(function () { sv.classList.remove('enter'); }, 700);
+    }
     if (v === 'chat') setTimeout(scrollThread, 40);
     $('#composer').classList.toggle('on', v === 'chat');
     if (v === 'chat') { markRead(); paintBadge(); setTimeout(scrollThread, 60); setTimeout(function () { chSetMark(Date.now()); }, 1200); }
