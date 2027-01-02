@@ -612,3 +612,11 @@ svg{display:block}
   0%{transform:scale(1)}
   45%{transform:scale(1.06) rotate(-3deg)}
   100%{transform:scale(1)}}
+
+/* الحمام: القطة جوه الصورة نفسها */
+.scene.catart .scene-koko,.scene.catart .brush,.scene.catart .tapzone,
+.scene.catart .foam,.scene.catart .wstream{display:none!important}
+.scene.catart.purr .scene-bg{animation:catNudge .5s ease}
+@keyframes catNudge{0%{transform:scale(1)}45%{transform:scale(1.015)}100%{transform:scale(1)}}
+
+.scene.catart .scene-bar{display:none}
