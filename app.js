@@ -1703,7 +1703,65 @@ function timeOf(iso) {
     return { fullness: Math.round(fullness), mood: Math.round(mood), face: face };
   }
 
+  /* حركة كوكو: sprite sheet بدل صورة ساكنة */
+  var KOKO_ANIM = { el: null, i: 0, n: 24, t: 0, timer: 0, acting: false };
+  function kokoFrameWidth() {
+    var el = KOKO_ANIM.el; if (!el) return 0;
+    return el.clientWidth;
+  }
+  function kokoPaint() {
+    var el = KOKO_ANIM.el; if (!el) return;
+    var fw = kokoFrameWidth();
+    el.style.backgroundSize = (fw * KOKO_ANIM.n) + 'px auto';
+    el.style.backgroundPosition = (-KOKO_ANIM.i * fw) + 'px 100%';
+  }
+  function kokoPlay(name, frames, fps, thenIdle) {
+    var el = KOKO_ANIM.el; if (!el) return;
+    KOKO_ANIM.acting = true;
+    el.style.backgroundImage = 'url(./media/anim-' + name + '.webp)';
+    KOKO_ANIM.n = frames; KOKO_ANIM.i = 0; kokoPaint();
+    clearInterval(KOKO_ANIM.timer);
+    KOKO_ANIM.timer = setInterval(function () {
+      KOKO_ANIM.i++;
+      if (KOKO_ANIM.i >= frames) {
+        clearInterval(KOKO_ANIM.timer);
+        KOKO_ANIM.acting = false;
+        if (thenIdle !== false) kokoIdle();
+        return;
+      }
+      kokoPaint();
+    }, Math.round(1000 / fps));
+  }
+  function kokoIdle() {
+    var el = KOKO_ANIM.el; if (!el) return;
+    el.style.backgroundImage = 'url(./media/anim-idle.webp)';
+    KOKO_ANIM.n = 24; KOKO_ANIM.i = 0; kokoPaint();
+    clearInterval(KOKO_ANIM.timer);
+    KOKO_ANIM.timer = setInterval(function () {
+      if (KOKO_ANIM.acting) return;
+      KOKO_ANIM.i = (KOKO_ANIM.i + 1) % KOKO_ANIM.n;
+      kokoPaint();
+    }, 83);
+  }
+  function kokoAnimStart() {
+    var el = $('#petimg');
+    if (!el || !el.classList || !el.classList.contains('kokosp')) return;
+    KOKO_ANIM.el = el;
+    kokoIdle();
+    window.addEventListener('resize', kokoPaint);
+    el.addEventListener('click', function () { if (!KOKO_ANIM.acting) kokoPlay('pounce', 9, 12); });
+    var act = ['pounce', 'stretch'];
+    var k = 0;
+    setTimeout(function tick() {
+      if (!document.hidden) {
+        kokoPlay(act[k % act.length], act[k % act.length] === 'pounce' ? 9 : 6, 12);
+        k++;
+      }
+      setTimeout(tick, 9000 + Math.random() * 4000);
+    }, 6000);
+  }
   function loadPet() {
+    kokoAnimStart();
     sb.from('pet').select('*').eq('id', 1).maybeSingle().then(function (r) {
       if (r.data) { petRow = r.data; paintPet(); }
     });

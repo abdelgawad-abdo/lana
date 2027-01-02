@@ -494,6 +494,8 @@ footer button,footer a{font-size:var(--tx-11);color:var(--dim);text-decoration:u
 .petcard{padding:0;overflow:hidden;position:relative}
 .petimgwrap{position:relative;width:100%;aspect-ratio:1/1;max-height:300px;overflow:hidden;background:#160c10}
 .petimgwrap img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .45s}
+.kokosp{position:absolute;inset:0;background-repeat:no-repeat;background-position:0 100%;background-size:100% auto;
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,.55));will-change:background-position}
 .petimgwrap:after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(16,10,12,.35) 0%,transparent 28%,transparent 62%,rgba(16,10,12,.92) 100%)}
 .petbadge{position:absolute;top:12px;right:12px;z-index:2;border:1px solid var(--gold-a_45);
