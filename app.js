@@ -758,6 +758,21 @@ function timeOf(iso) {
       toast('ثبتت فوق ✦');
     }
   }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand && document.execCommand('copy');
+      ta.remove();
+      toast(ok ? 'اتنسخ' : 'النسخ مش مسموح هنا');
+    } catch (e) { toast('النسخ مش مسموح هنا'); }
+  }
+
   function wirePinPress() {
     var t = $('#thread'); if (!t) return;
     var timer = null, sx = 0, sy = 0;
@@ -795,6 +810,17 @@ function timeOf(iso) {
         toast('دخلت البرطمان ✦');
         if (typeof loadMoments === 'function') loadMoments();
       });
+    });
+    var cp = $('#pincopy');
+    if (cp) cp.addEventListener('click', function () {
+      var id = pinTarget;
+      var m = msgs.filter(function (x) { return String(x.id) === String(id); })[0];
+      closePinSheet();
+      if (!m || !m.body) { toast('مفيش كلام يتنسخ'); return; }
+      var done = function () { toast('اتنسخ'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(m.body).then(done).catch(function () { legacyCopy(m.body); });
+      } else legacyCopy(m.body);
     });
     var rxr = $('#rxrow');
     if (rxr) rxr.addEventListener('click', function (e) {
