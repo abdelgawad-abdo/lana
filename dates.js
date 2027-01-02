@@ -92,10 +92,14 @@
         var dd = Math.round((n - t) / 86400000);
         if (dd > 3) return;
         var pl = placeIn((c.title || '') + ' ' + (c.note || ''), places);
+        var inTitle = pl && (c.title || '').indexOf(pl) > -1;
+        var sub = '';
+        if (pl && !inTitle) sub = 'المكان: ' + pl;
+        else if (c.note && (!pl || c.note.indexOf(pl) === -1)) sub = c.note;
         rows.push({
           k: 'موعد',
           t: whenText(dd) + ' · ' + (c.title || ''),
-          s: pl ? 'المكان: ' + pl : (c.note || '')
+          s: sub
         });
       });
 
