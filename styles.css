@@ -110,6 +110,7 @@ body[data-chatbg="warm"] #v-chat{background-image:radial-gradient(120% 60% at 50
 .rxrow button:active{transform:scale(.96)}
 #pinsheet .lrow{flex-wrap:wrap}
 #pinsheet .lrow button{flex:1 1 auto}
+.chdnd.on{border-color:rgba(226,196,139,.75);background:rgba(226,196,139,.2)}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,textarea{font-family:inherit}
 .hidden{display:none!important}
