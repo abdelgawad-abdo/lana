@@ -671,7 +671,7 @@
   }
   function shopSheet() {
     var fav = favFood();
-    var h = '<p class="sheet-sub">اللي معاك: ' + ard(S.coins) + ' درهم. اشتري أكل أو حاجات تلبسها.</p>' +
+    var h = '<p class="sheet-sub">اللي معاك: ' + cnt(S.coins, 'درهم واحد', 'درهمين', 'دراهم', 'درهم') + '. اشتري أكل أو حاجات تلبسها.</p>' +
       (fav ? '<p class="sheet-sub fav">' + fav + '</p>' : '') +
       '<div class="grid">';
     ACC.forEach(function (a) {
@@ -769,7 +769,7 @@
     $('#gameStage').innerHTML = '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px">' +
       '<div style="font-family:Aref;font-size:26px;color:#fdf3e2">' + title + '</div>' +
       '<div style="font-size:13px;color:#c3ae97">' + score + '</div>' +
-      '<div style="font-size:15px;color:#e2c48b;margin-top:6px">+' + ard(coins) + ' درهم ✦</div></div>';
+      '<div style="font-size:15px;color:#e2c48b;margin-top:6px">+' + cnt(coins, 'درهم واحد', 'درهمين', 'دراهم', 'درهم') + ' ✦</div></div>';
     $('#gameFoot').innerHTML = '<div class="gmsg">عايز تلعب تاني؟</div>' +
       '<button class="gbtn" id="againBtn">تاني</button><button class="gbtn ghost" id="doneBtn">خلصنا</button>';
     var again = $('#againBtn'), done = $('#doneBtn');
@@ -863,7 +863,7 @@
       fish.style.transform = 'translate(-50%,-50%) scaleX(' + (dir > 0 ? -1 : 1) + ')';
       var left = Math.max(0, 22 - el);
       $('#gameScore').textContent = ard(caught) + ' · ' + ard(Math.ceil(left)) + 'ث';
-      if (left <= 0) { running = false; stage.removeEventListener('pointerdown', hit); gameEnd('خلص الوقت', 'صطت ' + ard(caught) + ' سمكة', caught * 4, caught > 0); return; }
+      if (left <= 0) { running = false; stage.removeEventListener('pointerdown', hit); gameEnd('خلص الوقت', 'صطت ' + cnt(caught, 'سمكة واحدة', 'سمكتين', 'سمكات', 'سمكة'), caught * 4, caught > 0); return; }
       requestAnimationFrame(loop);
     }
     game = { stop: function () { running = false; stage.removeEventListener('pointerdown', hit); } };
@@ -905,7 +905,7 @@
       if (y > floor) {
         y = floor; misses++; vy = 0; vx = 0;
         sfx.pop();
-        if (misses >= 3) { running = false; stage.removeEventListener('pointerdown', tap); gameEnd('الكرة وقعت', 'ضربتها ' + ard(score) + ' مرة', Math.max(2, Math.round(score / 2)), score > 10); return; }
+        if (misses >= 3) { running = false; stage.removeEventListener('pointerdown', tap); gameEnd('الكرة وقعت', 'ضربتها ' + cnt(score, 'مرة واحدة', 'مرتين', 'مرات', 'مرة'), Math.max(2, Math.round(score / 2)), score > 10); return; }
         $('#gameScore').textContent = ard(score) + ' · ♥ ' + ard(3 - misses);
         started = false;
       }
@@ -956,7 +956,7 @@
       fly.style.left = x + '%'; fly.style.top = y + '%';
       var left = Math.max(0, 20 - el);
       $('#gameScore').textContent = ard(taps) + ' · ' + ard(Math.ceil(left)) + 'ث';
-      if (left <= 0) { running = false; stage.removeEventListener('pointerdown', hit); gameEnd('طارت', 'لمستها ' + ard(taps) + ' مرة', taps * 2, false); return; }
+      if (left <= 0) { running = false; stage.removeEventListener('pointerdown', hit); gameEnd('طارت', 'لمستها ' + cnt(taps, 'مرة واحدة', 'مرتين', 'مرات', 'مرة'), taps * 2, false); return; }
       requestAnimationFrame(loop);
     }
     game = { stop: function () { running = false; stage.removeEventListener('pointerdown', hit); } };
@@ -1023,13 +1023,13 @@
   }
 
   function upSheet() {
-    var h = '<p class="sheet-sub">اللي معاك: ' + ard(S.coins) + ' درهم. كل تطوير بيغيّر حاجة حقيقية في البيت.</p><div class="upgrid">';
+    var h = '<p class="sheet-sub">اللي معاك: ' + cnt(S.coins, 'درهم واحد', 'درهمين', 'دراهم', 'درهم') + '. كل تطوير بيغيّر حاجة حقيقية في البيت.</p><div class="upgrid">';
     UPG.forEach(function (u) {
       var on = upOn(u.k);
       h += '<button class="up' + (on ? ' done' : '') + '" data-up="' + u.k + '" type="button">' +
         '<span class="uic">' + u.ic + '</span>' +
         '<span class="utx"><b>' + u.n + '</b><span>' + u.d + '</span></span>' +
-        '<span class="upr">' + (on ? 'متطبّق ✦' : ard(u.p) + ' درهم') + '</span></button>';
+        '<span class="upr">' + (on ? 'متطبّق ✦' : cnt(u.p, 'درهم واحد', 'درهمين', 'دراهم', 'درهم')) + '</span></button>';
     });
     h += '</div><p class="sheet-sub">التطويرات بتفضل معاك على طول.</p>';
     h += '<p class="upsec">ديكور البيت</p><div class="upgrid">';
@@ -1038,7 +1038,7 @@
       h += '<button class="up' + (on ? ' done' : '') + (soon ? ' soon' : '') + '" data-decor="' + d.k + '" type="button">' +
         '<span class="uic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 15l3-4 3 3 2-2 2 3"/></svg></span>' +
         '<span class="utx"><b>' + d.n + '</b><span>' + d.d + '</span></span>' +
-        '<span class="upr">' + (on ? 'في البيت ✦' : soon ? 'مستوى ' + ard(d.lvl) : ard(d.p) + ' درهم') + '</span></button>';
+        '<span class="upr">' + (on ? 'في البيت ✦' : soon ? 'مستوى ' + ard(d.lvl) : cnt(d.p, 'درهم واحد', 'درهمين', 'دراهم', 'درهم')) + '</span></button>';
     });
     h += '</div>';
     openSheet('تطوير البيت', h);
@@ -1120,7 +1120,7 @@
       addXP(3);
       S.mood = clamp(S.mood + 4, 0, 100);
       sfx.pop();
-      toast(line + ' · +٢ درهم');
+      toast(line + ' · +درهمين');
     } else {
       toast(line);
     }
@@ -1855,7 +1855,7 @@
     S.gift = todayKey();
     var g = pick(GIFTS);
     var title = '', sub = '';
-    if (g.k === 'coins') { addCoins(g.amt); title = 'خدت ' + ard(g.amt) + ' درهم'; sub = 'الدراهم بتشتري أكل وحاجات تلبسها.'; }
+    if (g.k === 'coins') { addCoins(g.amt); title = 'خدت ' + cnt(g.amt, 'درهم واحد', 'درهمين', 'دراهم', 'درهم'); sub = 'الدراهم بتشتري أكل وحاجات تلبسها.'; }
     else if (g.k === 'xp') { addXP(g.amt); title = 'خدت ' + ard(g.amt) + ' خبرة'; sub = 'كوكو قرّب يطلع مستوى جديد.'; }
     else { S.hunger = clamp(S.hunger + 18, 0, 100); S.mood = clamp(S.mood + 10, 0, 100); title = 'حاجة حلوة لكوكو'; sub = 'أكلها وفرحان، شبع ومزاجه عالي.'; }
     sfx.coin();
