@@ -1,4 +1,4 @@
-const CACHE = 'mabayna-v100';
+const CACHE = 'mabayna-v101';
 const SUPA = 'https://phoygqqnwwgxiyjbstho.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBob3lncXFud3dneGl5amJzdGhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1ODQ4OTksImV4cCI6MjExNDE2MDg5OX0.B9oMV60yZ4AgBkcTHFy3ZynB9ZScrycVK_K0NnlMDaU';
 const SHELL = [
@@ -38,6 +38,18 @@ self.addEventListener('fetch', (e) => {
       }
       return r;
     }).catch(() => caches.match(isShell ? './index.html' : req).then((h) => h || caches.match('./index.html'))));
+    return;
+  }
+  const isCode = /\.(css|js|html|webmanifest)$/.test(url.pathname);
+  if (isCode) {
+    // الكود بيتجاب من الشبكة الأول دايمًا، والكاش بس لو مفيش نت (عشان مفيش نسخة قديمة تتخزن على الجهاز)
+    e.respondWith(fetch(req).then((r) => {
+      if (r.ok) {
+        const copy = r.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy));
+      }
+      return r;
+    }).catch(() => caches.match(req).then((h) => h || caches.match('./index.html'))));
     return;
   }
   e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => {
