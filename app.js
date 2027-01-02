@@ -389,6 +389,7 @@ function timeOf(iso) {
         me = { who: who, name: NAMES[who], id: (u && u.id) || session.user_id };
         setTimeout(paintMissed, 2000);
         setTimeout(paintHouse, 2200);
+        setTimeout(function () { paintHeat(); paintStarter(); }, 2400);
         var mb = document.querySelector('#missbtn span'); if (mb) mb.textContent = g('وحشتيني', 'وحشتني');
         startGender();
         other = who === 'abouda' ? 'shosho' : 'abouda';
@@ -991,6 +992,33 @@ function timeOf(iso) {
     list.innerHTML = evs.map(function (e) {
       return '<button type="button" class="nc-row" data-go="' + e.go + '"><span class="nc-ic">' + e.ic + '</span><span class="nc-t">' + esc(e.t) + '</span><span class="nc-w">' + timeOf(e.at) + '</span></button>';
     }).join('');
+  }
+
+  function paintHeat() {
+    var el = $('#heatmap'); if (!el) return;
+    var days = 84, out = [], base = new Date(); base.setHours(0, 0, 0, 0);
+    var counts = {};
+    function bump(d) { if (!d || isNaN(d)) return; var k = d.toDateString(); counts[k] = (counts[k] || 0) + 1; }
+    msgs.forEach(function (m) { bump(new Date(m.created_at)); });
+    if (typeof photoRows !== 'undefined' && photoRows) photoRows.forEach(function (p) { bump(new Date(p.created_at)); });
+    for (var i = days - 1; i >= 0; i--) {
+      var d = new Date(base.getTime() - i * 86400000);
+      var n = counts[d.toDateString()] || 0;
+      var lv = n === 0 ? 0 : n < 4 ? 1 : n < 12 ? 2 : 3;
+      out.push('<i class="hm-d lv' + lv + '" title="' + d.getDate() + '/' + (d.getMonth() + 1) + ' — ' + n + '"></i>');
+    }
+    el.innerHTML = out.join('');
+  }
+
+  function paintStarter() {
+    var el = $('#starterline'); if (!el) return;
+    var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    var today = msgs.filter(function (m) { return m && m.created_at && new Date(m.created_at) >= t0; })
+      .sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+    if (!today.length) { el.textContent = 'لسه محدش بدأ الكلام النهاردة'; return; }
+    var first = today[0];
+    var who = first.author_id === me.id ? 'إنت' : (pname(first.author_slug) || 'الطرف التاني');
+    el.textContent = who + ' بدأ الكلام النهاردة الساعة ' + timeOf(first.created_at) + ' — ' + arCount(today.length, 'رسالة واحدة', 'رسالتين', 'رسايل', 'رسالة') + ' لحد دلوقتي';
   }
 
   function paintChatStat() {
