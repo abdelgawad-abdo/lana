@@ -2101,8 +2101,8 @@ body:not([data-view="home"]) #app{display:none}
 @media (prefers-reduced-motion:reduce){.view.enter .card{animation:none}}
 
 /* مذكرات كوكو */
-.petdiary{margin-top:9px;padding:11px 12px;border-radius:13px;border:1px solid rgba(226,196,139,.22);background:rgba(255,255,255,.025)}
+.petdiary{margin-top:9px;padding:11px 12px;border-radius:13px;border:1px dashed rgba(226,196,139,.35);background:rgba(226,196,139,.05)}
 .pd-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
 .pd-h b{font-size:12px;color:var(--gold)}
 .pd-h span{font-size:10px;color:#9c8b7d}
-.pd-t{margin:0;font-size:12px;line-height:1.85;color:#d9c9b6}
+.pd-t{margin:0;font-size:12px;line-height:1.85;color:#2a1118}
