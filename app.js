@@ -1690,6 +1690,60 @@ function timeOf(iso) {
     $('#petnote').textContent = note;
   }
 
+  /* سيلفي كوكو: صورة بإطاره الحالي وتنزل PNG */
+  function petSelfie() {
+    var btn = $('#petselfie'); if (!btn || !petRow) return;
+    var st = petCalc(petRow);
+    var frame = PETFRAME[st.face] || 'sit';
+    btn.disabled = true; btn.textContent = 'بناخد الصورة…';
+    var im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = function () {
+      var W = 1080, H = 1080;
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var x = cv.getContext('2d');
+      var g = x.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#1b1410'); g.addColorStop(1, '#0f0b09');
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      var pad = 90, box = 810, top = 140;
+      x.save();
+      x.beginPath();
+      (x.roundRect ? x.roundRect(pad, top, box, box, 40) : x.rect(pad, top, box, box));
+      x.clip();
+      var s = Math.max(box / im.width, box / im.height);
+      x.drawImage(im, pad + (box - im.width * s) / 2, top + (box - im.height * s) / 2, im.width * s, im.height * s);
+      x.restore();
+      x.strokeStyle = 'rgba(226,196,139,.6)'; x.lineWidth = 4;
+      x.beginPath();
+      (x.roundRect ? x.roundRect(pad, top, box, box, 40) : x.rect(pad, top, box, box));
+      x.stroke();
+      x.textAlign = 'center';
+      x.fillStyle = '#e2c48b';
+      x.font = '700 54px system-ui, "Segoe UI", Tahoma, sans-serif';
+      x.fillText(petRow.name || 'كوكو', W / 2, 96);
+      x.fillStyle = '#cbb79a';
+      x.font = '400 30px system-ui, "Segoe UI", Tahoma, sans-serif';
+      var d = new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+      x.fillText(d, W / 2, top + box + 78);
+      cv.toBlob(function (blob) {
+        btn.disabled = false; btn.textContent = 'سيلفي لكوكو 📸';
+        if (!blob) return;
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'koko-selfie-' + new Date().toISOString().slice(0, 10) + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+        toast('السيلفي نزل');
+      }, 'image/png');
+    };
+    im.onerror = function () {
+      btn.disabled = false; btn.textContent = 'سيلفي لكوكو 📸';
+      toast('مقدرناش ناخد الصورة');
+    };
+    im.src = './media/w-koko-' + frame + '.webp';
+  }
+
   function petAct(action) {
     if (!petRow) return;
     var st = petCalc(petRow);
@@ -5839,6 +5893,7 @@ function timeOf(iso) {
     $('#askbtn').addEventListener('click', askOther);
     $('#feedbtn').addEventListener('click', function () { petAct('eat'); });
     $('#playbtn').addEventListener('click', function () { petAct('play'); });
+    var psf = $('#petselfie'); if (psf) psf.addEventListener('click', petSelfie);
     $('#petrename').addEventListener('click', petRename);
     $('#sqbtn').addEventListener('click', squeeze);
     $('#dqsend').addEventListener('click', saveDq);
