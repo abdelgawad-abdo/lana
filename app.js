@@ -1056,7 +1056,7 @@ function timeOf(iso) {
     if (!today.length) { el.textContent = 'لسه محدش بدأ الكلام النهاردة'; return; }
     var first = today[0];
     var who = first.author_id === me.id ? 'إنت' : (pname(first.author_slug) || 'الطرف التاني');
-    el.textContent = who + ' بدأ الكلام النهاردة الساعة ' + timeOf(first.created_at) + ' — ' + arCount(today.length, 'رسالة واحدة', 'رسالتين', 'رسايل', 'رسالة') + ' لحد دلوقتي';
+    el.textContent = who + ' بدأ الكلام النهاردة الساعة ' + timeOf(first.created_at) + ' — ' + arCount(today.length, 'رسالة واحدة', 'رسالتين', 'رسائل', 'رسالة') + ' لحد دلوقتي';
   }
 
   function paintChatStat() {
@@ -1071,10 +1071,10 @@ function timeOf(iso) {
     });
     var best = 0, bestK = '';
     Object.keys(byDay).forEach(function (k) { if (byDay[k] > best) { best = byDay[k]; bestK = k; } });
-    var parts = [arCount(msgs.length, 'رسالة واحدة', 'رسالتين', 'رسايل', 'رسالة')];
+    var parts = [arCount(msgs.length, 'رسالة واحدة', 'رسالتين', 'رسائل', 'رسالة')];
     if (v) parts.push(arCount(v, 'صوتية', 'صوتيتين', 'صوتيات', 'صوتية'));
     if (ph) parts.push(arCount(ph, 'صورة', 'صورتين', 'صور', 'صورة'));
-    if (best) parts.push('أكتر يوم ' + best + ' رسالة');
+    if (best) parts.push('أكتر يوم ' + arCount(best, 'رسالة واحدة', 'رسالتين', 'رسائل', 'رسالة'));
     el.textContent = parts.join(' · ');
   }
 
@@ -6520,7 +6520,7 @@ function timeOf(iso) {
     var nMsg = msgs.filter(function (m) { return m && m.created_at && new Date(m.created_at) >= t0; }).length;
     var nPh = (typeof photoRows !== 'undefined' && photoRows) ? photoRows.filter(function (p) { return p && p.created_at && new Date(p.created_at) >= t0; }).length : 0;
     var parts = [];
-    if (nMsg) parts.push(arCount(nMsg, 'رسالة واحدة', 'رسالتين', 'رسايل', 'رسالة'));
+    if (nMsg) parts.push(arCount(nMsg, 'رسالة واحدة', 'رسالتين', 'رسائل', 'رسالة'));
     if (nPh) parts.push(arCount(nPh, 'صورة واحدة', 'صورتين', 'صور', 'صورة'));
     $('#hcval').textContent = parts.length ? ('النهاردة ' + parts.join(' و ')) : 'لسه مفيش حاجة النهاردة — ابدأ بكلمة';
     Array.prototype.forEach.call(el.querySelectorAll('[data-go]'), function (b) {
@@ -6547,7 +6547,7 @@ function timeOf(iso) {
     var who = pname(last.author_slug || (last.author_id === me.id ? me.who : other));
     var body = (last.body || (last.kind === 'voice' ? 'رسالة صوتية' : last.kind === 'miss' ? 'وحشتيني' : 'حاجة جديدة'));
     if (body.length > 40) body = body.slice(0, 40) + '…';
-    $('#mcnum').textContent = arCount(nw.length, 'رسالة واحدة', 'رسالتين', 'رسايل', 'رسالة') + ' من ' + who;
+    $('#mcnum').textContent = arCount(nw.length, 'رسالة واحدة', 'رسالتين', 'رسائل', 'رسالة') + ' من ' + who;
     $('#mcline').textContent = 'من آخر مرة فتحت: «' + body + '»';
     el.classList.remove('hidden');
   }
