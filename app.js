@@ -1074,7 +1074,7 @@ function timeOf(iso) {
     var parts = [arCount(msgs.length, 'رسالة واحدة', 'رسالتين', 'رسايل', 'رسالة')];
     if (v) parts.push(arCount(v, 'صوتية', 'صوتيتين', 'صوتيات', 'صوتية'));
     if (ph) parts.push(arCount(ph, 'صورة', 'صورتين', 'صور', 'صورة'));
-    if (best) parts.push('أكتر يوم ' + best + ' رسالة');
+    if (best) parts.push('أكتر يوم ' + arCount(best, 'رسالة واحدة', 'رسالتين', 'رسايل', 'رسالة'));
     el.textContent = parts.join(' · ');
   }
 
