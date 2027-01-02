@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=112">
+<link rel="stylesheet" href="./styles.css?v=115">
 <link rel="stylesheet" href="./system.css?v=104">
 <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
 </head>
@@ -597,7 +597,8 @@
     </div>
   </section>
 
-  <div class="composer" id="composer">
+  <div class="replystrip hidden" id="replystrip"><span class="rq-ic">↩</span><span id="replytxt"></span><button type="button" id="replyx" aria-label="إلغاء">×</button></div>
+<div class="composer" id="composer">
     <textarea id="box" rows="1" placeholder="اكتب…" enterkeyhint="send"></textarea>
     <button class="mic" id="micbtn" aria-label="ريكورد">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
@@ -715,7 +716,15 @@
     <div class="sheet-s" id="pinbody"></div>
     <div class="lrow">
       <button class="primary" id="pinact" type="button">ثبّتها فوق</button>
+      <button id="pinreply" type="button">رد عليها</button>
       <button id="pinclose" type="button">اقفل</button>
+    </div>
+    <div class="rxrow" id="rxrow">
+      <button type="button" data-rx="حب">حب ♥</button>
+      <button type="button" data-rx="ضحك">ضحك</button>
+      <button type="button" data-rx="زعل">زعل</button>
+      <button type="button" data-rx="مندهش">مندهش</button>
+      <button type="button" data-rx="">مسح</button>
     </div>
   </div>
 </div>
@@ -923,6 +932,6 @@
 <script src="./vendor/leaflet/leaflet.js"></script>
 <script src="./vendor/supabase.js"></script>
 <script src="./worlds.js?v=101"></script>
-<script src="./app.js?v=112"></script>
+<script src="./app.js?v=114"></script>
 </body>
 </html>
