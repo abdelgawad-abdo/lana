@@ -929,6 +929,15 @@ function timeOf(iso) {
     return '<span class="rq">↩ ' + esc(t.slice(0, 70)) + '</span>';
   }
 
+  var FX_WORDS = ['بحبك', 'وحشتيني', 'وحشتينى', 'بحبك أوي'];
+  function fxWords(html) {
+    if (!html) return html;
+    FX_WORDS.forEach(function (w) {
+      html = html.split(w).join('<span class="fx-w">' + w + '</span>');
+    });
+    return html;
+  }
+
   function reactionOf(m) {
     return m.reaction ? '<span class="rx">' + esc(m.reaction) + '</span>' : '';
   }
@@ -1151,7 +1160,7 @@ function timeOf(iso) {
       }
       var mine = grp.author_id === me.id;
       if (grp.items.length > 1) {
-        var body = grp.items.map(function (x) { return '<span class="bt">' + chMark(x.body) + '</span>'; }).join('');
+        var body = grp.items.map(function (x) { return '<span class="bt">' + fxWords(chMark(x.body)) + '</span>'; }).join('');
         html += '<div data-mid="' + m.id + '" class="bub ' + (mine ? 'me' : 'them') + '">' + body +
           '<span class="t">' + timeOf(m.created_at) + (mine ? tickOf(m) : '') + '</span></div>';
         return;
@@ -1170,6 +1179,7 @@ function timeOf(iso) {
           '<button class="vplay" aria-label="شغل"><svg viewBox="0 0 24 24"><path class="ic-play" d="M8 5v14l11-7z"/></svg></button>' +
           '<span class="vwave"><span class="vbar"><i></i></span><canvas></canvas></span>' +
           '<span class="dur">' + ar(m.dur || 0) + '″</span>' +
+          '<button class="vrate" type="button" aria-label="سرعة التشغيل">1×</button>' +
           '<audio preload="none" data-path="' + esc(m.media_path || '') + '"></audio></div>';
       } else if (m.kind === 'dq') {
         html += '<div data-mid="' + m.id + '" class="bub ask">' + esc(m.body) + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
@@ -1185,7 +1195,7 @@ function timeOf(iso) {
       } else if (m.kind === 'miss') {
         html += '<div data-mid="' + m.id + '" class="bub miss">' + esc(m.body || '♥') + '<span class="t">' + timeOf(m.created_at) + '</span></div>';
       } else {
-        html += '<div data-mid="' + m.id + '" class="bub ' + (mine ? 'me' : 'them') + '">' + quoteOf(m) + chMark(m.body) + reactionOf(m) +
+        html += '<div data-mid="' + m.id + '" class="bub ' + (mine ? 'me' : 'them') + '">' + quoteOf(m) + fxWords(chMark(m.body)) + reactionOf(m) +
           '<span class="t">' + timeOf(m.created_at) + (mine ? tickOf(m) : '') + '</span></div>';
       }
     });
@@ -1223,6 +1233,14 @@ function timeOf(iso) {
     });
     Array.prototype.forEach.call(t.querySelectorAll('.bub.voice'), function (wrap) {
       var btn = wrap.querySelector('.vplay'), a = wrap.querySelector('audio'), wv = wrap.querySelector('.vwave');
+      var rt = wrap.querySelector('.vrate');
+      if (rt) rt.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var fast = a.playbackRate > 1.2;
+        a.playbackRate = fast ? 1 : 1.5;
+        rt.textContent = fast ? '1×' : '1.5×';
+        rt.classList.toggle('on', !fast);
+      });
       if (!btn || !a) return;
       var frac = 0;
       var paint = function () {

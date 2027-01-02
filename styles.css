@@ -2013,3 +2013,11 @@ body:not([data-view="home"]) #app{display:none}
 .mm-h span{font-size:10.5px;color:#9c8b7d}
 .mm-body{font-size:14px;line-height:1.85;color:var(--cream);padding:2px 11px 2px 2px;border-right:2px solid rgba(226,196,139,.45);border-radius:2px}
 .mm-who{display:block;margin-top:8px;font-size:11px;color:#9c8b7d}
+
+/* تأثير خفيف على كلمات معينة */
+.fx-w{background:linear-gradient(90deg,rgba(226,196,139,.28),rgba(226,196,139,.10));
+  border-radius:6px;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+/* سرعة الفويس */
+.vrate{flex:0 0 auto;margin-right:2px;padding:2px 6px;border-radius:8px;font-family:inherit;font-size:10.5px;
+  border:1px solid rgba(226,196,139,.35);background:rgba(0,0,0,.25);color:#cbb79a;cursor:pointer;line-height:1.5}
+.vrate.on{border-color:rgba(226,196,139,.8);color:#f0e2c8;background:rgba(226,196,139,.18)}
