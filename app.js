@@ -1505,8 +1505,8 @@ function timeOf(iso) {
     return '<div class="dy-p' + (isMe ? ' me' : '') + '">' +
       '<div class="n">' + label + '</div>' +
       (row ? ((m ? '<div class="m">' + m + '</div>' : '') + (t ? '<div class="t">' + esc(t) + '</div>'
-              : '<div class="e">' + (isMe ? 'لسه مكتبتش يومك' : 'لسه مكتبش') + '</div>'))
-           : '<div class="e">' + (isMe ? 'لسه مكتبتش يومك' : 'لسه مكتبش') + '</div>') +
+              : '<div class="e">' + (isMe ? 'لسه مكتبتش يومك' : 'لسه مكتبتش يومها') + '</div>'))
+           : '<div class="e">' + (isMe ? 'لسه مكتبتش يومك' : 'لسه مكتبتش يومها') + '</div>') +
       '</div>';
   }
   function paintDiary() {
