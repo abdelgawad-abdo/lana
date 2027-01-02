@@ -2021,3 +2021,11 @@ body:not([data-view="home"]) #app{display:none}
 .vrate{flex:0 0 auto;margin-right:2px;padding:2px 6px;border-radius:8px;font-family:inherit;font-size:10.5px;
   border:1px solid rgba(226,196,139,.35);background:rgba(0,0,0,.25);color:#cbb79a;cursor:pointer;line-height:1.5}
 .vrate.on{border-color:rgba(226,196,139,.8);color:#f0e2c8;background:rgba(226,196,139,.18)}
+
+/* صورنا: حالة فاضية حقيقية */
+.wall-empty{grid-column:1/-1;text-align:center;padding:40px 16px 30px}
+.wall-empty .we-orn{font-size:22px;color:rgba(226,196,139,.6);margin-bottom:10px}
+.wall-empty .we-t{font-size:15px;color:var(--cream);margin-bottom:7px}
+.wall-empty .we-s{font-size:12.5px;line-height:1.8;color:#9c8b7d;margin:0 auto 16px;max-width:260px}
+.wall-empty .we-b{padding:11px 18px;border-radius:13px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
+  border:1px solid rgba(226,196,139,.45);background:rgba(226,196,139,.12);color:var(--gold)}
