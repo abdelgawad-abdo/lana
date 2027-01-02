@@ -410,7 +410,7 @@ function timeOf(iso) {
         loadDq();
         loadLetters();
         loadLines();
-        loadRecap(); loadForgot(); loadWhere();
+        loadRecap(); loadForgot(); loadWhere(); loadMsgMonth();
         loadLists();
         loadJar();
         loadSafa();
@@ -651,7 +651,7 @@ function timeOf(iso) {
         }
       }],
       ['dayline', function (p) {
-        loadLines(); loadRecap(); loadForgot(); loadWhere();
+        loadLines(); loadRecap(); loadForgot(); loadWhere(); loadMsgMonth();
         if (p.new && p.new.who && p.new.who !== me.who) {
           inotify({ ic: 'leaf', t: whoIs(p.new.who) + ' ' + byActor(p.new.who, 'كتب', 'كتبت') + ' سطر النهاردة', b: p.new.line || '', view: 'story' });
         }
@@ -4686,6 +4686,35 @@ function timeOf(iso) {
     return (m >= 3 && m <= 10) ? 'صور' : 'صورة';
   }
   /* ذكرى منسية: ذكرى قديمة بتطلع مرة كل شهر، بنفس الاختيار مهما فتحت */
+  /* رسالة الشهر: أقوى رسالة حقيقية في الشهر — بالريأكشن، وبعدها الأطول */
+  function loadMsgMonth() {
+    var card = $('#msgmonth'); if (!card) return;
+    var d = new Date();
+    var start = new Date(d.getFullYear(), d.getMonth(), 1).toISOString();
+    sb.from('messages').select('id,author_id,author_slug,body,kind,created_at,reaction')
+      .gte('created_at', start).eq('kind', 'text').order('created_at', { ascending: false }).limit(400)
+      .then(function (r) {
+        var rows = (r.data || []).filter(function (m) { return m.body && m.body.trim().length >= 12 && m.body.length <= 220; });
+        if (!rows.length) { card.classList.add('hidden'); return; }
+        var best = rows[0], bestScore = -1;
+        rows.forEach(function (m) {
+          var score = (m.reaction ? 6 : 0) + Math.min(m.body.length / 20, 6);
+          if (score > bestScore) { bestScore = score; best = m; }
+        });
+        card.classList.remove('hidden');
+        $('#mmwhen').textContent = d.toLocaleDateString('ar-EG', { month: 'long' });
+        $('#mmbody').innerHTML = esc(best.body.trim()) +
+          '<span class="mm-who">' + esc(whoIs(best.author_slug)) + ' · ' + albDate(String(best.created_at || '').slice(0, 10)) + '</span>';
+        card.onclick = function () {
+          go('chat');
+          setTimeout(function () {
+            var node = document.querySelector('#thread [data-mid="' + best.id + '"]');
+            if (node) { node.scrollIntoView({ block: 'center', behavior: 'smooth' }); node.classList.add('hitday'); setTimeout(function () { node.classList.remove('hitday'); }, 1600); }
+          }, 500);
+        };
+      }).catch(function () { card.classList.add('hidden'); });
+  }
+
   function loadForgot() {
     var card = $('#forgotcard'); if (!card) return;
     Promise.all([
