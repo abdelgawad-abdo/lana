@@ -862,9 +862,9 @@ function timeOf(iso) {
     var el = $('#chcount'); if (!el) return;
     var n = chShown().length;
     var parts = [];
-    if (chQ.trim()) parts.push(n ? ar(n) + ' نتيجة' : 'مفيش نتيجة لـ«' + chQ.trim() + '»');
-    else if (chF !== 'all') parts.push(n ? ar(n) + ' رسالة' : 'مفيش رسايل بالفلتر ده');
-    else if (chSearch) parts.push(ar(n) + ' نتيجة');
+    if (chQ.trim()) parts.push(n ? arCount(n, 'نتيجة واحدة', 'نتيجتين', 'نتائج', 'نتيجة') : 'مفيش نتيجة لـ«' + chQ.trim() + '»');
+    else if (chF !== 'all') parts.push(n ? arCount(n, 'رسالة واحدة', 'رسالتين', 'رسائل', 'رسالة') : 'مفيش رسائل بالفلتر ده');
+    else if (chSearch) parts.push(arCount(n, 'نتيجة واحدة', 'نتيجتين', 'نتائج', 'نتيجة'));
     el.textContent = parts.join(' · ');
   }
   function runSearch() {
@@ -898,7 +898,7 @@ function timeOf(iso) {
   function chMarkAt() { try { return Number(store(CH_MARK_KEY) || 0); } catch (e) { return 0; } }
   function chSetMark(ts) { try { store(CH_MARK_KEY, String(ts || 0)); } catch (e) {} }
 
-  /* بنلم الرسايل المتتالية من نفس الشخص في فقاعة واحدة */
+  /* بنلم الرسائل المتتالية من نفس الشخص في فقاعة واحدة */
   function chGroups(list) {
     var out = [], cur = null;
     list.forEach(function (m) {
@@ -1205,7 +1205,7 @@ function timeOf(iso) {
     });
     if (!shown.length) {
       html = '<div class="chatempty"><div class="ce-orn">✦</div><div class="ce-t">' +
-        (chQ.trim() ? 'مفيش رسالة فيها «' + esc(chQ.trim()) + '»' : (msgs.length ? 'مفيش رسايل بالفلتر ده' : 'لسه مفيش كلام بينا')) +
+        (chQ.trim() ? 'مفيش رسالة فيها «' + esc(chQ.trim()) + '»' : (msgs.length ? 'مفيش رسائل بالفلتر ده' : 'لسه مفيش كلام بينا')) +
         '</div><div class="ce-s">' + (chQ.trim() || chF !== 'all' ? 'جرّب كلمة تانية أو شيل الفلتر' : g('اكتب أول حاجة على بالك', 'اكتبي أول حاجة على بالك')) +
         '</div></div>' + html;
     } else if (shown.length < 3 && !chQ.trim() && chF === 'all') {
@@ -1301,7 +1301,7 @@ function timeOf(iso) {
 
   function countMiss() {
     var n = msgs.filter(function (m) { return m.kind === 'miss' && m.author_id !== me.id; }).length;
-    $('#misscount').textContent = n ? 'وصلتك ' + ar(n) + ' مرة' : '';
+    $('#misscount').textContent = n ? 'وصلتك ' + arCount(n, 'مرة واحدة', 'مرتين', 'مرات', 'مرة') : '';
   }
 
   function markRead() {
@@ -1632,8 +1632,8 @@ function timeOf(iso) {
     var note = $('#monote');
     if (note) {
       var span = moWeek ? ' آخر أسبوع' : ' الشهر ده';
-      note.textContent = (a.filled ? 'سجلت ' + ar(a.filled) + ' يوم' + span : 'لسه مسجلتش ولا يوم' + span) +
-        ' · ' + (pname(other)) + ': ' + (b.filled ? ar(b.filled) + ' يوم' : 'لسه');
+      note.textContent = (a.filled ? 'سجلت ' + arCount(a.filled, 'يوم واحد', 'يومين', 'أيام', 'يوم') + span : 'لسه مسجلتش ولا يوم' + span) +
+        ' · ' + (pname(other)) + ': ' + (b.filled ? arCount(b.filled, 'يوم واحد', 'يومين', 'أيام', 'يوم') : 'لسه');
     }
   }
 
@@ -1728,7 +1728,7 @@ function timeOf(iso) {
     var todayN = 0;
     for (var i = 0; i < msgs.length; i++) { if (new Date(msgs[i].created_at).getTime() >= dayStart) todayN++; }
     var out = [];
-    if (todayN > 0) out.push('النهاردة اتكلمتوا ' + ar(todayN) + ' مرة، وأنا قاعد أسمع.');
+    if (todayN > 0) out.push('النهاردة اتكلمتوا ' + arCount(todayN, 'مرة واحدة', 'مرتين', 'مرات', 'مرة') + '، وأنا قاعد أسمع.');
     else out.push('النهاردة كان هادي، مفيش كلام بينكوا لسه.');
     if (petRow.last_fed) out.push('آخر أكل كان ' + since(petRow.last_fed) + '.');
     if (petRow.last_played) out.push('آخر مرة لعبتوا معايا ' + since(petRow.last_played) + '.');
@@ -2243,9 +2243,9 @@ function timeOf(iso) {
     var d = Date.now() - new Date(iso).getTime();
     if (!(d >= 0)) return '';
     if (d < 60000) return 'دلوقتي';
-    var m = Math.floor(d / 60000); if (m < 60) return 'من ' + ar(m) + ' دقيقة';
-    var h = Math.floor(m / 60); if (h < 24) return 'من ' + ar(h) + ' ساعة';
-    var dd = Math.floor(h / 24); return dd === 1 ? 'إمبارح' : 'من ' + ar(dd) + ' يوم';
+    var m = Math.floor(d / 60000); if (m < 60) return 'من ' + arCount(m, 'دقيقة واحدة', 'دقيقتين', 'دقايق', 'دقيقة');
+    var h = Math.floor(m / 60); if (h < 24) return 'من ' + arCount(h, 'ساعة واحدة', 'ساعتين', 'ساعات', 'ساعة');
+    var dd = Math.floor(h / 24); return dd === 1 ? 'إمبارح' : 'من ' + arCount(dd, 'يوم واحد', 'يومين', 'أيام', 'يوم');
   }
   var auditDone = false;
   function loadAudit() {
@@ -2393,7 +2393,7 @@ function timeOf(iso) {
       a.download = 'mabayna-' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '.json';
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      if (st) st.textContent = 'نزلت: ' + ar(rows) + ' سطر من ' + ar(got) + ' جدول. الصور نفسها في التخزين الخاص، ومساراتها جوه الملف.';
+      if (st) st.textContent = 'نزلت: ' + arCount(rows, 'سطر واحد', 'سطرين', 'سطور', 'سطر') + ' من ' + arCount(got, 'جدول واحد', 'جدولين', 'جداول', 'جدول') + '. الصور نفسها في التخزين الخاص، ومساراتها جوه الملف.';
       if (btn) btn.disabled = false;
     }).catch(function () {
       if (st) st.textContent = 'مش عارف أعمل النسخة دلوقتي';
@@ -3199,7 +3199,7 @@ function timeOf(iso) {
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
       btn.disabled = false; btn.textContent = 'صدّر ذكرياتنا';
-      toast('نزل ملف فيه ' + ar(items.length) + ' ذكرى');
+      toast('نزل ملف فيه ' + arCount(items.length, 'ذكرى واحدة', 'ذكرى', 'ذكريات', 'ذكرى') + '');
     }).catch(function () {
       btn.disabled = false; btn.textContent = 'صدّر ذكرياتنا';
       toast('التصدير مش شغال دلوقتي');
@@ -3726,9 +3726,9 @@ function timeOf(iso) {
   function paintVoice() {
     var list = $('#voiceList'); if (!list) return;
     var c = $('#voiceCount');
-    if (c) c.textContent = VOICE.rows.length ? arCount(VOICE.rows.length, 'رسالة صوتية', 'رسالتين', 'رسايل صوتية', 'رسالة صوتية') : '';
+    if (c) c.textContent = VOICE.rows.length ? arCount(VOICE.rows.length, 'رسالة صوتية', 'رسالتين', 'رسائل صوتية', 'رسالة صوتية') : '';
     if (!VOICE.rows.length) {
-      list.innerHTML = '<div class="vempty">لسه مفيش رسايل صوتية بينكوا.<br>أول ما تسجّلوا واحدة هتظهر هنا بوقتها.' +
+      list.innerHTML = '<div class="vempty">لسه مفيش رسائل صوتية بينكوا.<br>أول ما تسجّلوا واحدة هتظهر هنا بوقتها.' +
         '<br><button id="voiceGoChat" type="button">سجّل من «كلامنا»</button></div>';
       var g = $('#voiceGoChat');
       if (g) g.addEventListener('click', function () { closeVoice(); go('chat'); });
@@ -4638,7 +4638,7 @@ function timeOf(iso) {
     if (days < 0) return 'فات ميعادها';
     if (days === 0) return 'النهاردة';
     if (days === 1) return 'بكرة';
-    return 'بعد ' + ar(days) + ' يوم';
+    return 'بعد ' + arCount(days, 'يوم واحد', 'يومين', 'أيام', 'يوم');
   }
 
   function hmPaint() {
@@ -5215,9 +5215,9 @@ function timeOf(iso) {
     if (isNaN(d)) return '';
     var days = Math.floor((Date.now() - d.getTime()) / 86400000);
     if (days < 1) return 'النهاردة';
-    if (days < 30) return 'من ' + ar(days) + ' يوم';
+    if (days < 30) return 'من ' + arCount(days, 'يوم واحد', 'يومين', 'أيام', 'يوم');
     var months = Math.floor(days / 30);
-    if (months < 12) return 'من ' + ar(months) + ' شهر';
+    if (months < 12) return 'من ' + arCount(months, 'شهر واحد', 'شهرين', 'شهور', 'شهر');
     return 'من ' + ar(Math.floor(months / 12)) + ' سنة';
   }
 
@@ -5351,7 +5351,7 @@ function timeOf(iso) {
       var days = Math.ceil((new Date(C.opens_at).getTime() - Date.now()) / 86400000);
       if (days > 0) {
         $('#capsule').insertAdjacentHTML('afterbegin',
-          '<div class="cap" style="margin-bottom:9px"><div class="n">' + ar(days) + '</div><div class="u">' + (days === 1 ? 'يوم فاضل' : 'يوم') +
+          '<div class="cap" style="margin-bottom:9px"><div class="n">' + ar(days) + '</div><div class="u">' + (days === 1 ? 'يوم فاضل' : (days >= 3 && days <= 10 ? 'أيام فاضلة' : 'يوم')) +
           '</div><div class="t">بتتفتح ٢٨ فبراير ٢٠٢٧</div><div class="s">' + (C.status === 'sealed' ? 'مقفولة ومختومة' : 'لسه بتتكتب') + '</div></div>');
       }
     }
@@ -5730,7 +5730,7 @@ function timeOf(iso) {
     var start = new Date(d.getFullYear(), d.getMonth(), 1).toISOString();
     sb.from('messages').select('id', { count: 'exact', head: true }).gte('created_at', start).then(function (r) {
       var n = (r && r.count) || 0;
-      $('#booksub').textContent = n ? (ar(n) + ' رسالة الشهر ده · افتحه وشوفه') : 'شهركوا كله في صفحات';
+      $('#booksub').textContent = n ? (arCount(n, 'رسالة واحدة الشهر ده · افتحه وشوفه', 'رسالتين الشهر ده · افتحه وشوفه', 'رسائل الشهر ده · افتحه وشوفه', 'رسالة الشهر ده · افتحه وشوفه')) : 'شهركوا كله في صفحات';
     });
   }
   function openBook() {
