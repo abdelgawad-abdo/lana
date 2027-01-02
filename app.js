@@ -1697,6 +1697,7 @@ function timeOf(iso) {
     var card = $('#petdiary'); if (!card) return;
     if (!petRow) { card.classList.add('hidden'); return; }
     card.classList.remove('hidden');
+    loadPetLog();
     var st = petCalc(petRow);
     var d = new Date();
     $('#pddate').textContent = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
@@ -1715,6 +1716,30 @@ function timeOf(iso) {
     if (petRow.last_by && NAMES[petRow.last_by]) out.push('آخر واحد اهتم بيا ' + NAMES[petRow.last_by] + '.');
     out.push('مستوى ' + ar(petRow.level || 1) + ' ولسه بيكبر.');
     $('#pdtext').textContent = out.join(' ');
+    var hr = d.getHours();
+    var act = hr >= 6 && hr < 10 ? 'صاحي وبيفطر'
+      : hr >= 10 && hr < 14 ? 'بيلعب في الجنينة'
+      : hr >= 14 && hr < 18 ? 'وقت القيلولة'
+      : hr >= 18 && hr < 22 ? 'سهران معاكوا'
+      : 'نايم دلوقتي';
+    if (st.fullness < 25) act = 'جعان ومش لاقي أكل';
+    else if (st.mood < 25) act = 'زعلان ومستني حد يلعب معاه';
+    $('#pdnow').textContent = 'دلوقتي: ' + act;
+  }
+
+  /* سجل أنشطة كوكو: مين أكّله ومين لعّب معاه */
+  function loadPetLog() {
+    var box = $('#pdlog'); if (!box) return;
+    sb.from('audit').select('who,act,tbl,note,at').eq('tbl', 'pet').order('at', { ascending: false }).limit(5).then(function (r) {
+      if (r.error) { box.innerHTML = ''; return; }
+      var rows = r.data || [];
+      if (!rows.length) { box.innerHTML = ''; return; }
+      box.innerHTML = rows.map(function (x) {
+        var w = whoIs(x.who);
+        var what = x.act === 'eat' ? 'أكّله' : x.act === 'play' ? 'لعب معاه' : x.act === 'guest' ? 'قدّمله أكل' : (x.note || x.act || 'اهتم بيه');
+        return '<div class="pd-row"><b>' + esc(w) + ' ' + esc(what) + '</b><span>' + agoShort(x.at) + '</span></div>';
+      }).join('');
+    }).catch(function () { box.innerHTML = ''; });
   }
 
   /* سيلفي كوكو: صورة بإطاره الحالي وتنزل PNG */
@@ -1852,6 +1877,8 @@ function timeOf(iso) {
         btn.disabled = true;
         var st = petCalc(petRow);
         var xp = (petRow.xp || 0) + 8;
+        logAct('guest', 'pet', g.who);
+        setTimeout(loadPetLog, 900);
         var row = {
           xp: xp, level: 1 + Math.floor(xp / 50),
           mood: clamp((isFinite(st.mood) ? st.mood : 50) + 12, 0, 100),
@@ -1888,6 +1915,8 @@ function timeOf(iso) {
     if (action === 'eat') row.last_fed = new Date().toISOString(); else row.last_played = new Date().toISOString();
     petRow = Object.assign({}, petRow, row);
     paintPet();
+    logAct(action, 'pet', '');
+    setTimeout(loadPetLog, 900);
     sb.from('pet').update(row).eq('id', 1).then(function (r) {
       if (r.error) toast('مش عارف أوصل');
     });
