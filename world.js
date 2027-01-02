@@ -837,7 +837,7 @@
   /* ================= عالم كوكو: الخريطة والأبواب ================= */
   var MAP = { on: false, back: false };
   var WORLDS = [
-    { k: 'teeth', n: 'الحمام', d: 'سنان ورغاوي', img: 'w-room-bath.webp', open: function () { openBath(); } },
+    { k: 'teeth', n: 'الحمام', d: 'كوكو القطة', img: 'w-room-bath-cat.webp', open: function () { openBath(); } },
     { k: 'eat', n: 'المطبخ', d: 'أكل وحاجة سخنة', img: 'w-kitchen.webp', open: function () { openEat(); } },
     { k: 'sleep', n: 'أوضة النوم', d: 'نوم وتغطية', img: 'w-room-night.webp', open: function () { openSleep(); } },
     { k: 'play', n: 'الجنينة', d: 'لعب وجري', img: 'w-room-garden.webp', open: function () { openPlay(); } },
@@ -911,13 +911,32 @@
     var tz = $('#tapZone'); if (tz) tz.classList.remove('on');
     var st = $('#wStream'); if (st) st.classList.remove('on');
     var br = $('#brush'); if (br) { br.classList.remove('hidden'); br.style.display = ''; }
-    bathHint('امسك الفرشة واسحب على سنانه');
-    var n = $('#sceneNote'); if (n) n.textContent = 'كل ما تدعك أكتر، الفرشة بتعمل رغاوي';
+    BATH.ready = true; BATH.prog = 100; bathBar(100);
+    bathHint('دوس على كوكو');
+    var n = $('#sceneNote'); if (n) n.textContent = 'قطة صغيرة، فرو برتقالي، وعيون عسلي';
     $('#sceneWrap').classList.add('on');
     $('#world').classList.add('in-scene');
-    say('يلا نغسل سناني 🪥', 4200);
+    say('أنا كوكو، وده بيتي 🐈', 4200);
     sfx.pop();
   }
+  var CAT = { n: 0 };
+  function catPurr() {
+    if (!BATH.on) return;
+    CAT.n++;
+    var sp = $('#splash');
+    if (sp) { sp.innerHTML = ''; sp.classList.remove('on'); void sp.offsetWidth; sp.classList.add('on'); }
+    var s2 = $('#sceneBath');
+    if (s2) { s2.classList.remove('purr'); void s2.offsetWidth; s2.classList.add('purr'); }
+    sfx.pop();
+    S.mood = clamp(S.mood + 6, 0, 100);
+    S.energy = clamp((S.energy || 60) + 3, 0, 100);
+    addXP(3);
+    bathHint(CAT.n > 2 ? 'كوكو مبسوطة منك' : 'مواء! 🐾');
+    var n = $('#sceneNote'); if (n) n.textContent = 'مزاج +٦';
+    if (CAT.n === 2) say('مياو… تعالى العب معايا', 3000);
+    save(); render(); syncPush('cat');
+  }
+
   function closeBath() {
     BATH.on = false; BATH.drag = false;
     clearTimeout(BATH.idle);
@@ -1483,6 +1502,13 @@
     wirePlay();
     wireGroom();
     wireDress();
+    (function wireCat() {
+      var sc = $('#sceneBath');
+      if (sc) sc.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('.scene-back')) return;
+        catPurr();
+      });
+    })();
     // مزامنة
     petGet().then(function (row) {
       if (!row) return;
