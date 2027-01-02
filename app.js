@@ -1733,6 +1733,7 @@ function timeOf(iso) {
     else if (st.mood > 70) out.push('مزاجي حلو النهاردة.');
     if (petRow.last_by && NAMES[petRow.last_by]) out.push('آخر واحد اهتم بيا ' + NAMES[petRow.last_by] + '.');
     out.push('مستوى ' + ar(petRow.level || 1) + ' ولسه بيكبر.');
+    if (typeof radioRow !== 'undefined' && radioRow && radioRow.playing) out.push('الراديو شغال دلوقتي وأنا مبسوط بالأغاني.');
     $('#pdtext').textContent = out.join(' ');
     var hr = d.getHours();
     var act = hr >= 6 && hr < 10 ? 'صاحي وبيفطر'
@@ -6101,6 +6102,18 @@ function timeOf(iso) {
     $('#playbtn').addEventListener('click', function () { petAct('play'); });
     var psf = $('#petselfie'); if (psf) psf.addEventListener('click', petSelfie);
     var pct = $('#petcert'); if (pct) pct.addEventListener('click', petCert);
+    var pmb = $('#petmsgbtn'); if (pmb) pmb.addEventListener('click', function () {
+      var box = $('#petmsg'); if (!box) return;
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) { var i = $('#petmsgin'); if (i) i.focus(); }
+    });
+    var pms = $('#petmsgsend'); if (pms) pms.addEventListener('click', function () {
+      var i = $('#petmsgin'); if (!i) return;
+      var v = (i.value || '').trim(); if (!v) return;
+      send('كوكو جابلك رسالة: ' + v);
+      i.value = ''; $('#petmsg').classList.add('hidden');
+      toast('كوكو خد الرسالة وطار');
+    });
     paintGuest();
     $('#petrename').addEventListener('click', petRename);
     $('#sqbtn').addEventListener('click', squeeze);
