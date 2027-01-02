@@ -410,7 +410,7 @@ function timeOf(iso) {
         loadDq();
         loadLetters();
         loadLines();
-        loadRecap(); loadForgot();
+        loadRecap(); loadForgot(); loadWhere();
         loadLists();
         loadJar();
         loadSafa();
@@ -651,7 +651,7 @@ function timeOf(iso) {
         }
       }],
       ['dayline', function (p) {
-        loadLines(); loadRecap(); loadForgot();
+        loadLines(); loadRecap(); loadForgot(); loadWhere();
         if (p.new && p.new.who && p.new.who !== me.who) {
           inotify({ ic: 'leaf', t: whoIs(p.new.who) + ' ' + byActor(p.new.who, 'كتب', 'كتبت') + ' سطر النهاردة', b: p.new.line || '', view: 'story' });
         }
@@ -4715,6 +4715,73 @@ function timeOf(iso) {
     var months = Math.floor(days / 30);
     if (months < 12) return 'من ' + ar(months) + ' شهر';
     return 'من ' + ar(Math.floor(months / 12)) + ' سنة';
+  }
+
+  /* الصورة دي كانت فين؟ — لعبة من ذكرياتنا اللي فيها مكان */
+  var WH = { rows: [], score: 0, done: false, cur: null };
+  function loadWhere() {
+    var card = $('#wherecard'); if (!card) return;
+    sb.from('memories').select('at,title,note,place,photo').order('at', { ascending: false }).limit(200).then(function (r) {
+      var rows = (r.data || []).filter(function (m) { return m.place && String(m.place).trim(); });
+      var places = {};
+      rows.forEach(function (m) { places[String(m.place).trim()] = 1; });
+      if (rows.length < 2 || Object.keys(places).length < 3) { card.classList.add('hidden'); return; }
+      WH.rows = rows;
+      card.classList.remove('hidden');
+      try { WH.score = Number(store('mb-whscore') || 0) || 0; } catch (e) { WH.score = 0; }
+      whereRound();
+    }).catch(function () { card.classList.add('hidden'); });
+  }
+  function whereRound() {
+    var body = $('#whbody'), sc = $('#whscore');
+    if (!body) return;
+    if (sc) sc.textContent = WH.score ? 'نقطتك ' + ar(WH.score) : '';
+    var places = [];
+    WH.rows.forEach(function (m) { var p = String(m.place).trim(); if (places.indexOf(p) < 0) places.push(p); });
+    var cur = WH.rows[Math.floor(Math.random() * WH.rows.length)];
+    WH.cur = cur; WH.done = false;
+    var right = String(cur.place).trim();
+    var opts = [right];
+    while (opts.length < 3 && opts.length < places.length) {
+      var p2 = places[Math.floor(Math.random() * places.length)];
+      if (opts.indexOf(p2) < 0) opts.push(p2);
+    }
+    opts.sort(function () { return Math.random() - 0.5; });
+    var q = cur.title || cur.note || 'الذكرى دي';
+    body.innerHTML = (cur.photo ? '<img class="wh-photo" id="whphoto" alt="" loading="lazy">' : '') +
+      '<p class="wh-q">' + esc(q) + ' — كانت فين؟</p><div class="wh-opts" id="whopts">' +
+      opts.map(function (o) { return '<button class="wh-opt" type="button" data-p="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') +
+      '</div>';
+    if (cur.photo) {
+      signedUrl(cur.photo).then(function (u) { var im = $('#whphoto'); if (im && u) im.src = u; });
+    }
+    Array.prototype.forEach.call(body.querySelectorAll('.wh-opt'), function (b) {
+      b.addEventListener('click', function () { whereAnswer(b, right); });
+    });
+  }
+  function whereAnswer(btn, right) {
+    if (WH.done) return;
+    WH.done = true;
+    var ok = btn.getAttribute('data-p') === right;
+    btn.classList.add(ok ? 'right' : 'wrong');
+    Array.prototype.forEach.call(document.querySelectorAll('#whopts .wh-opt'), function (b) {
+      if (b.getAttribute('data-p') === right) b.classList.add('right');
+    });
+    if (ok) {
+      WH.score++;
+      try { store('mb-whscore', String(WH.score)); } catch (e) {}
+      var sc = $('#whscore'); if (sc) sc.textContent = 'نقطتك ' + ar(WH.score);
+      toast('صح 👏');
+    } else {
+      toast('لأ، كانت في ' + right);
+    }
+    var opts = $('#whopts');
+    if (opts && !$('#whnext')) {
+      var nb = document.createElement('button');
+      nb.id = 'whnext'; nb.className = 'wh-next'; nb.type = 'button'; nb.textContent = 'اللي بعدها';
+      nb.onclick = function () { nb.remove(); whereRound(); };
+      opts.parentNode.appendChild(nb);
+    }
   }
 
   function loadRecap() {

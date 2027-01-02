@@ -1983,3 +1983,16 @@ body:not([data-view="home"]) #app{display:none}
   border-radius:14px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
   border:1px solid rgba(226,196,139,.4);background:rgba(226,196,139,.1);color:var(--cream)}
 .album-exp:disabled{opacity:.55}
+
+/* الصورة دي كانت فين؟ */
+.wh-photo{width:100%;max-height:220px;object-fit:cover;border-radius:13px;margin:0 0 10px;display:block}
+.wh-q{font-size:13.5px;line-height:1.7;color:var(--cream);margin:0 0 11px}
+.wh-opts{display:flex;flex-direction:column;gap:7px}
+.wh-opt{padding:10px 12px;border-radius:12px;font-family:inherit;font-size:13px;text-align:right;cursor:pointer;
+  border:1px solid rgba(226,196,139,.26);background:rgba(226,196,139,.06);color:var(--cream)}
+.wh-opt.right{border-color:rgba(120,200,140,.85);background:rgba(120,200,140,.22);font-weight:700}
+.wh-opt.right::before{content:'✓ ';color:#2f7a45;font-weight:800}
+.wh-opt.wrong{border-color:rgba(224,107,127,.8);background:rgba(224,107,127,.16);text-decoration:line-through}
+.wh-opt.wrong::before{content:'✕ ';color:#a3303f;font-weight:800}
+.wh-next{margin-top:11px;width:100%;padding:10px;border-radius:11px;font-family:inherit;font-size:13px;cursor:pointer;
+  border:1px solid rgba(226,196,139,.5);background:rgba(226,196,139,.12);color:var(--gold)}
